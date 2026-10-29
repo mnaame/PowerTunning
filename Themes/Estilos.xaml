@@ -1,8 +1,9 @@
 <!--
   Estilos próprios do app (equivalente ao CSS de um site).
   As cores NÃO ficam aqui: vêm de Themes/Cores.xaml, carregado antes deste arquivo.
-  Os controles comuns (caixa de texto, barra de progresso, rolagem, menu) são desenhados
-  pelo WPF-UI. Os estilos abaixo vão sendo trocados pelos do WPF-UI tela a tela (Fase 1D).
+  Os controles comuns (botões, caixas de texto, interruptores, tabelas, listas, abas, avisos)
+  são desenhados pelo WPF-UI. Aqui ficam só os textos, os cartões e as peças do painel que o
+  WPF-UI não tem (chips, etiquetas, linha clicável, item em cartão, console e o link "Ver o que faz").
   Regra do WPF: um recurso precisa ser declarado ANTES de ser usado com StaticResource.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -47,107 +48,6 @@
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="Margin" Value="0,0,12,12" />
-    </Style>
-
-    <!-- ============ Botões ============ -->
-    <!-- Sem x:Key = estilo "implícito": vale para TODOS os botões do app -->
-    <Style TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource DestaqueBrush}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="14,7" />
-        <Setter Property="Margin" Value="0,0,8,8" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Fundo"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Fundo" Property="Opacity" Value="0.85" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Fundo" Property="Opacity" Value="0.7" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Fundo" Property="Opacity" Value="0.4" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="BotaoSecundario" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource CartaoBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BordaBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
-    </Style>
-
-    <Style x:Key="BotaoPerigo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource PerigoBrush}" />
-    </Style>
-
-    <!-- ============ Interruptor liga/desliga (CheckBox com outro visual) ============ -->
-    <Style x:Key="Interruptor" TargetType="CheckBox">
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="CheckBox">
-                    <Grid Width="44" Height="24" Background="Transparent">
-                        <Border x:Name="Trilho" CornerRadius="12" Background="{StaticResource BordaBrush}" />
-                        <Ellipse x:Name="Bolinha" Width="18" Height="18" Fill="White"
-                                 HorizontalAlignment="Left" Margin="3,0,0,0" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Trilho" Property="Background" Value="{StaticResource DestaqueBrush}" />
-                            <Setter TargetName="Bolinha" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Bolinha" Property="Margin" Value="0,0,3,0" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.4" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- ============ Lista (ListBox) ============ -->
-    <Style TargetType="ListBox">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
-    </Style>
-
-    <Style TargetType="ListBoxItem">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Fundo" Background="{StaticResource CartaoBrush}" CornerRadius="6"
-                            Padding="12,10" Margin="0,0,0,8" BorderThickness="1" BorderBrush="Transparent">
-                        <ContentPresenter />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource BordaBrush}" />
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource DestaqueBrush}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <!-- ============ Tabela (DataGrid) ============ -->
@@ -195,6 +95,34 @@
         </Setter>
     </Style>
 
+    <!--
+      ============ Item de lista em forma de cartão ============
+      Para listas de itens com várias linhas (ex.: adaptadores de rede). Use com
+      ItemContainerStyle="{StaticResource ItemCartao}". A seleção vira uma borda azul,
+      e o texto continua legível (o padrão do WPF-UI pinta o item todo de azul).
+    -->
+    <Style x:Key="ItemCartao" TargetType="ListBoxItem">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Fundo" Background="{StaticResource CartaoBrush}" CornerRadius="6"
+                            Padding="12,10" Margin="0,0,0,8" BorderThickness="1" BorderBrush="Transparent">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource BordaBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource DestaqueBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ============ Console (saída de comandos) ============ -->
     <Style x:Key="Console" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="IsReadOnly" Value="True" />
@@ -206,8 +134,12 @@
         <Setter Property="Padding" Value="8" />
     </Style>
 
-    <!-- ============ Expander ("Ver detalhes") com seta ============ -->
-    <Style TargetType="Expander">
+    <!--
+      ============ Expander em forma de link ("Ver o que este ajuste faz") ============
+      O Expander do WPF-UI é um cartão grande, de largura total; dentro de cada cartão de
+      ajuste ele pesaria demais. Este é só uma seta + texto, e é usado pelo nome (x:Key).
+    -->
+    <Style x:Key="ExpanderLink" TargetType="Expander">
         <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -240,14 +172,6 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-    </Style>
-
-    <!-- Texto de dica dentro de caixas de busca vazias -->
-    <Style x:Key="Dica" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
-        <Setter Property="Margin" Value="9,0,0,0" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
     <!-- ============ Painel (Início e cabeçalho das páginas de ajustes) ============ -->

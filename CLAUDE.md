@@ -23,7 +23,7 @@ O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza são de
 - `Views/`: telas `UserControl` com code-behind simples. `MainWindow` é uma `FluentWindow` com `NavigationView`; cada item aponta para o tipo da tela (`TargetPageType`), e o `ProvedorDeTelas` cria cada tela uma vez, guarda em cache e define a cor do texto (o Frame do menu não a repassa). `AjustesPagina` recebe as categorias; `OtimizarPagina`, `PrivacidadePagina` e `RecursosPagina` são subclasses dela, e a `RedeView` usa uma na aba Otimizações.
 - `Controles/`: `AnelPontuacao` (Path/ArcSegment, DependencyProperty Valor e Classificacao) e `MiniGrafico` (Canvas com Polyline e área, 60 pontos). Para trocar de tela a partir de outra, use `MainWindow.IrPara(typeof(...))`.
 - `Themes/Cores.xaml`: a paleta (único lugar com cores) e a troca de cores do tema do WPF-UI. O azul de destaque do WPF-UI é aplicado em `App.AplicarCorDeDestaque`.
-- `Themes/Estilos.xaml`: estilos próprios (Botao, BotaoSecundario, BotaoPerigo, Interruptor, Chip, Console, Cartao, Dica, Expander, DataGrid), que serão trocados pelos controles do WPF-UI na Fase 1D. Recurso precisa ser declarado antes de ser usado com StaticResource.
+- `Themes/Estilos.xaml`: só o que o WPF-UI não tem (textos, Cartao, Chip, Etiqueta/EtiquetaRisco, LinhaClicavel, ItemCartao, Console, ExpanderLink) e o DataGrid com BasedOn no estilo do WPF-UI. Botões, buscas e interruptores são controles do WPF-UI (`ui:Button` com Appearance Primary/Danger, `ui:TextBox` com PlaceholderText, `ui:ToggleSwitch`, `ui:InfoBar`). Recurso precisa ser declarado antes de ser usado com StaticResource.
 
 ## Regras do projeto
 

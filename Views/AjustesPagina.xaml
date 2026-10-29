@@ -177,7 +177,7 @@
                                         <TextBlock Text="{Binding Modelo.Aviso}" Foreground="{StaticResource AvisoBrush}" FontSize="12"
                                                    Margin="0,4,0,0" TextWrapping="Wrap"
                                                    Visibility="{Binding Modelo.TemAviso, Converter={StaticResource BoolParaVisibilidade}}" />
-                                        <Expander Header="Ver o que este ajuste faz" Margin="0,6,0,0" FontSize="12">
+                                        <Expander Header="Ver o que este ajuste faz" Style="{StaticResource ExpanderLink}" Margin="0,6,0,0" FontSize="12">
                                             <TextBox Text="{Binding Modelo.Detalhes, Mode=OneWay}" Style="{StaticResource Console}"
                                                      FontSize="11" Margin="0,6,0,0" />
                                         </Expander>

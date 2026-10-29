@@ -40,7 +40,8 @@
                         </DockPanel>
                         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,6,0,0"
                                    Text="Selecione um adaptador para trocar o DNS. Todo comando executado aparece no console abaixo." />
-                        <ListBox x:Name="ListaAdaptadores" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="ListaAdaptadores" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 Background="Transparent" ItemContainerStyle="{StaticResource ItemCartao}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel>
