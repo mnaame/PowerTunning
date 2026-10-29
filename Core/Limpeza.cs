@@ -35,116 +35,116 @@ public record ResultadoLimpeza(long BytesLiberados, int ArquivosRemovidos, int F
 
 public static class Limpeza
 {
-    /// <summary>A lista de pastas que o app sabe limpar. Para adicionar uma nova, copie um bloco.</summary>
+    /// <summary>
+    /// A lista de pastas que o app sabe limpar. Para adicionar uma nova, copie um bloco.
+    /// Só entra o que o Windows ou o programa recria sozinho; nada de documentos, senhas ou histórico.
+    /// Os itens que podem fazer falta num diagnóstico vêm desmarcados.
+    /// </summary>
     public static List<AlvoLimpeza> CriarAlvos() =>
     [
         new AlvoLimpeza
         {
-            Nome = "Temporários do usuário",
-            Descricao = "Pasta %TEMP%: sobras de instaladores, atualizações e programas.",
+            Nome = "Arquivos temporários do usuário",
+            Descricao = "A pasta %TEMP% da conta: restos de instaladores, descompactações e programas que não limparam o que usaram.",
             Pastas = [Path.GetTempPath()],
         },
         new AlvoLimpeza
         {
-            Nome = "Temporários do Windows e da Store",
-            Descricao = @"C:\Windows\Temp e arquivos temporários da Microsoft Store e da Xbox Game Bar.",
-            Pastas =
-            [
-                @"%windir%\Temp",
-                @"%localappdata%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalCache",
-                @"%localappdata%\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\TempState",
-                @"%localappdata%\Packages\Microsoft.XboxGamingOverlay_8wekyb3d8bbwe\TempState",
-                @"%localappdata%\Packages\Microsoft.GamingApp_8wekyb3d8bbwe\TempState",
-            ],
+            Nome = "Arquivos temporários do Windows",
+            Descricao = @"C:\Windows\Temp: restos de atualizações, instaladores de driver e serviços do sistema.",
+            Pastas = [@"%windir%\Temp"],
         },
         new AlvoLimpeza
         {
-            Nome = "Cache do Windows Update",
-            Descricao = "Atualizações já instaladas e cache da Otimização de Entrega. O serviço é parado durante a limpeza.",
-            Pastas = [@"%windir%\SoftwareDistribution\Download", @"%windir%\SoftwareDistribution\DeliveryOptimization"],
+            Nome = "Downloads do Windows Update",
+            Descricao = "Pacotes de atualização já instalados e o cache da Otimização de Entrega. Os serviços de atualização são parados durante a limpeza e religados no fim.",
+            Pastas =
+            [
+                @"%windir%\SoftwareDistribution\Download",
+                @"%windir%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache",
+            ],
             Antes = ["net stop wuauserv /y", "net stop bits /y", "net stop dosvc /y"],
-            Depois = ["net start bits", "net start wuauserv"],
+            Depois = ["net start dosvc", "net start bits", "net start wuauserv"],
         },
         new AlvoLimpeza
         {
             Nome = "Cache dos navegadores",
-            Descricao = "Cache de páginas do Chrome, Edge e Firefox (não apaga senhas, histórico nem favoritos). Feche os navegadores antes.",
+            Descricao = "Páginas e scripts guardados pelo Chrome, Edge, Brave e Firefox. Senhas, histórico, favoritos e logins continuam. Feche os navegadores antes.",
             Pastas =
             [
                 @"%localappdata%\Google\Chrome\User Data\*\Cache",
                 @"%localappdata%\Google\Chrome\User Data\*\Code Cache",
                 @"%localappdata%\Microsoft\Edge\User Data\*\Cache",
                 @"%localappdata%\Microsoft\Edge\User Data\*\Code Cache",
+                @"%localappdata%\BraveSoftware\Brave-Browser\User Data\*\Cache",
+                @"%localappdata%\BraveSoftware\Brave-Browser\User Data\*\Code Cache",
                 @"%localappdata%\Mozilla\Firefox\Profiles\*\cache2",
-                @"%localappdata%\Microsoft\Windows\INetCache",
             ],
         },
         new AlvoLimpeza
         {
-            Nome = "Cache de shaders da placa de vídeo",
-            Descricao = "Shaders compilados de jogos (DirectX, NVIDIA, AMD). São recriados; o primeiro jogo depois pode carregar mais devagar.",
+            Nome = "Cache de Discord, Spotify e Steam",
+            Descricao = "Imagens e músicas guardadas por esses apps, que costumam passar de vários GB. Eles baixam de novo o que precisarem. Feche os apps antes.",
             Pastas =
             [
-                @"%localappdata%\D3DSCache",
-                @"%localappdata%\NVIDIA\DXCache",
-                @"%localappdata%\NVIDIA\GLCache",
-                @"%localappdata%\AMD\DxCache",
-                @"%localappdata%\AMD\DxcCache",
+                @"%appdata%\discord\Cache",
+                @"%appdata%\discord\Code Cache",
+                @"%localappdata%\Spotify\Storage",
+                @"%localappdata%\Steam\htmlcache",
             ],
             Selecionado = false,
         },
         new AlvoLimpeza
         {
-            Nome = "Relatórios de erro e despejos de memória",
-            Descricao = "Relatórios WER, dumps de programas travados e relatórios do kernel.",
+            Nome = "Relatórios de erro e despejos de programas",
+            Descricao = "Relatórios que o Windows monta quando um programa trava (WER) e os despejos de memória desses travamentos.",
             Pastas =
             [
                 @"%programdata%\Microsoft\Windows\WER\ReportArchive",
                 @"%programdata%\Microsoft\Windows\WER\ReportQueue",
-                @"%programdata%\Microsoft\Windows\WER\Temp",
                 @"%localappdata%\CrashDumps",
                 @"%windir%\LiveKernelReports",
             ],
         },
         new AlvoLimpeza
         {
-            Nome = "Minidumps de tela azul",
-            Descricao = @"C:\Windows\Minidump. Guarde se estiver investigando telas azuis: é o que se analisa no WinDbg/BlueScreenView.",
-            Pastas = [@"%windir%\Minidump"],
-            Selecionado = false,
-        },
-        new AlvoLimpeza
-        {
-            Nome = "Logs do Windows",
-            Descricao = "Logs do CBS, DISM e da instalação do Windows (Panther). Úteis para diagnosticar falhas de atualização.",
-            Pastas = [@"%windir%\Logs\CBS", @"%windir%\Logs\DISM", @"%windir%\Panther"],
-            Selecionado = false,
-        },
-        new AlvoLimpeza
-        {
-            Nome = "Logs de fabricantes",
-            Descricao = "Logs de Dell SupportAssist, HP, Lenovo Vantage, ASUS e Acer.",
+            Nome = "Cache de shaders de jogos",
+            Descricao = "Shaders já compilados pelo DirectX e pelos drivers NVIDIA e AMD. São recriados; o primeiro jogo depois da limpeza pode engasgar um pouco.",
             Pastas =
             [
-                @"%ProgramData%\Dell\SupportAssist\logs", @"%ProgramData%\Dell\UpdateService\Log", @"%LocalAppData%\Dell\Logs",
-                @"%ProgramData%\HP\Logs", @"%LocalAppData%\HP\Logs",
-                @"%ProgramData%\Lenovo\ImController\Logs", @"%ProgramData%\Lenovo\SystemUpdate\Logs", @"%ProgramData%\Lenovo\Vantage\Logs", @"%LocalAppData%\Lenovo\Logs",
-                @"%ProgramData%\ASUS\Logs", @"%LocalAppData%\ASUS\Logs",
-                @"%ProgramData%\Acer\Logs",
+                @"%localappdata%\D3DSCache",
+                @"%localappdata%\NVIDIA\DXCache",
+                @"%localappdata%\NVIDIA\GLCache",
+                @"%localappdata%\AMD\DxCache",
             ],
+            Selecionado = false,
         },
         new AlvoLimpeza
         {
-            Nome = "Cache de miniaturas",
-            Descricao = "Miniaturas de imagens do Explorer. São recriadas sozinhas; arquivos em uso são ignorados.",
+            Nome = "Miniaturas do Explorer",
+            Descricao = "As miniaturas de fotos e vídeos. Limpe quando elas aparecem erradas ou pretas; o Explorer recria ao abrir as pastas.",
             Pastas = [@"%localappdata%\Microsoft\Windows\Explorer"],
             Padrao = "thumbcache_*.db",
             Selecionado = false,
         },
         new AlvoLimpeza
         {
+            Nome = "Minidumps de tela azul",
+            Descricao = @"C:\Windows\Minidump. Mantenha se o PC está com tela azul: são esses arquivos que mostram qual driver causou o erro.",
+            Pastas = [@"%windir%\Minidump"],
+            Selecionado = false,
+        },
+        new AlvoLimpeza
+        {
+            Nome = "Logs de atualização e instalação do Windows",
+            Descricao = "Logs do CBS, do DISM e da instalação do Windows (Panther). Mantenha se o Windows Update está falhando.",
+            Pastas = [@"%windir%\Logs\CBS", @"%windir%\Logs\DISM", @"%windir%\Panther"],
+            Selecionado = false,
+        },
+        new AlvoLimpeza
+        {
             Nome = "Lixeira",
-            Descricao = "Esvazia a lixeira de todas as unidades. Não tem como desfazer.",
+            Descricao = "Esvazia a lixeira de todas as unidades. Confirme com o cliente: depois não tem como recuperar.",
             EhLixeira = true,
             Selecionado = false,
         },

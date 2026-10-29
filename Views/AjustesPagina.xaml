@@ -120,13 +120,13 @@
                         <TextBlock x:Name="TxtModoWu" Style="{StaticResource TextoSecundario}" Margin="0,2,0,10" />
                         <WrapPanel x:Name="PainelWu">
                             <ui:Button Content="Padrão do Windows" Tag="Padrao" Click="ModoWu_Click"
-                                    ToolTip="Remove todas as políticas de atualização e reativa os serviços" Margin="0,0,8,8" />
+                                    ToolTip="Remove as regras de atualização gravadas pelo Power Tuning e volta os serviços ao padrão. Regras da TI da empresa não são tocadas" Margin="0,0,8,8" />
                             <ui:Button Content="Só segurança" Tag="SoSeguranca" Click="ModoWu_Click"
-                                    ToolTip="Adia atualizações de recurso por 1 ano, mantém correções de segurança e avisa antes de instalar" Margin="0,0,8,8" />
+                                    ToolTip="Fica na versão atual do Windows (ex.: 24H2), recebe as correções mensais de segurança e não reinicia sozinho com alguém usando o PC" Margin="0,0,8,8" />
                             <ui:Button Content="Manual" Tag="Manual" Click="ModoWu_Click"
                                     ToolTip="Avisa antes de baixar e nunca reinicia sozinho com você logado" Margin="0,0,8,8" />
                             <ui:Button Content="Desativado" Appearance="Danger" Tag="Desativado" Click="ModoWu_Click"
-                                    ToolTip="Desliga o Windows Update completamente (não recomendado)" Margin="0,0,8,8" />
+                                    ToolTip="Desliga as atualizações automáticas (não recomendado: o PC fica sem correções de segurança)" Margin="0,0,8,8" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>

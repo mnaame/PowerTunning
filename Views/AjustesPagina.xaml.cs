@@ -400,7 +400,7 @@ public partial class AjustesPagina : UserControl
         var modo = Configuracoes.Obter("windows-update");
         TxtModoWu.Text = "Modo atual: " + (modo switch
         {
-            "SoSeguranca" => "só segurança (atualizações de recurso adiadas por 1 ano)",
+            "SoSeguranca" => "só segurança (fica na versão atual do Windows e recebe as correções mensais)",
             "Manual" => "manual (avisa antes de baixar)",
             "Desativado" => "DESATIVADO",
             "Padrao" => "padrão do Windows",
