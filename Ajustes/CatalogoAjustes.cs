@@ -19,7 +19,7 @@ public static class CatalogoAjustes
         var lista = MeusAjustes.Todos()
             .Concat(Privacidade.Todos())
             .Concat(Desempenho.Todos())
-            .Concat(CatalogoRyTuneX.Todos())
+            .Concat(Usabilidade.Todos())
             .Concat(CatalogoAvancado.Todos())
             .ToList();
 
