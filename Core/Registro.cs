@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>As "raízes" (hives) do registro.</summary>
 public enum Raiz

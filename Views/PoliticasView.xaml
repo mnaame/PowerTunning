@@ -1,4 +1,4 @@
-<UserControl x:Class="PowerTunning.Views.PoliticasView"
+<UserControl x:Class="PowerTuning.Views.PoliticasView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Loaded="Tela_Loaded">
@@ -15,7 +15,7 @@
             <TextBlock Text="Políticas" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,8"
                        Text="Políticas de grupo gravadas no registro. São elas que causam 'Algumas configurações são gerenciadas pela sua organização'. Muitas são criadas pelos próprios Ajustes." />
-            <Border Background="#33E3B341" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+            <Border Background="{StaticResource AvisoFundoBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                 <TextBlock Foreground="{StaticResource AvisoBrush}" TextWrapping="Wrap"
                            Text="Em computadores de empresa (no domínio), as políticas voltam sozinhas no próximo gpupdate e removê-las pode violar regras da TI. Use em PCs pessoais. Antes de remover, o app exporta um backup .reg." />
             </Border>

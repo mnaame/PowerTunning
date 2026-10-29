@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using PowerTunning.Ajustes;
-using PowerTunning.Ajustes.Catalogo;
-using PowerTunning.Core;
+using PowerTuning.Ajustes;
+using PowerTuning.Ajustes.Catalogo;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 /// <summary>Um ajuste + o que o interruptor mostra (ligado? ocupado?).</summary>
 public class AjusteItem : Observavel
@@ -32,20 +32,33 @@ public class AjusteItem : Observavel
     public bool Livre { get => _livre; set => Definir(ref _livre, value); }
 }
 
-public partial class AjustesView : UserControl
+/// <summary>
+/// Página de ajustes reutilizável: mostra só as categorias que recebe.
+/// Otimizar, Privacidade e Recursos são esta mesma página com categorias diferentes
+/// (veja as classes no fim do arquivo), e a tela Rede usa uma para os ajustes de rede.
+/// </summary>
+public partial class AjustesPagina : UserControl
 {
     private readonly List<AjusteItem> _itens;
     private readonly ICollectionView _visao;
+    private readonly bool _mostrarWindowsUpdate;
     private string _categoria = "Todas";
     private bool _estadosLidos;
 
     private static readonly CompareInfo Comparador = new CultureInfo("pt-BR").CompareInfo;
 
-    public AjustesView()
+    public AjustesPagina(string titulo, string descricao, string[] categorias, bool mostrarWindowsUpdate = false)
     {
         InitializeComponent();
 
-        _itens = CatalogoAjustes.Todos.Select(a => new AjusteItem { Modelo = a }).ToList();
+        TxtTitulo.Text = titulo;
+        TxtDescricao.Text = descricao;
+        _mostrarWindowsUpdate = mostrarWindowsUpdate;
+
+        _itens = CatalogoAjustes.Todos
+            .Where(a => categorias.Contains(a.Categoria))
+            .Select(a => new AjusteItem { Modelo = a })
+            .ToList();
 
         // A "visão" agrupa e filtra a lista sem alterar a lista original
         _visao = CollectionViewSource.GetDefaultView(_itens);
@@ -102,13 +115,16 @@ public partial class AjustesView : UserControl
             {
                 Content = $"{categoria} ({total})",
                 Tag = categoria,
-                GroupName = "categorias",
+                GroupName = $"categorias-{TxtTitulo.Text}", // um grupo por página, senão uma desmarca a outra
                 Style = (Style)FindResource("Chip"),
             };
             chip.Checked += Chip_Checked;
             PainelCategorias.Children.Add(chip);
         }
         ((RadioButton)PainelCategorias.Children[0]).IsChecked = true;
+
+        // Com uma categoria só, os chips não ajudam em nada
+        if (categorias.Count == 2) PainelCategorias.Visibility = Visibility.Collapsed;
     }
 
     private void Chip_Checked(object sender, RoutedEventArgs e)
@@ -127,7 +143,8 @@ public partial class AjustesView : UserControl
     {
         _visao.Refresh();
         var semBusca = TxtBusca.Text.Trim().Length == 0;
-        CartaoWindowsUpdate.Visibility = semBusca && _categoria is "Todas" or "Sistema" ? Visibility.Visible : Visibility.Collapsed;
+        CartaoWindowsUpdate.Visibility = _mostrarWindowsUpdate && semBusca && _categoria is "Todas" or "Sistema"
+            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private bool PassaNoFiltro(AjusteItem item)
@@ -191,12 +208,12 @@ public partial class AjustesView : UserControl
         var pendentes = _itens.Where(i => i.Modelo.Risco == Risco.Seguro && !i.Ativo && i.Livre).ToList();
         if (pendentes.Count == 0)
         {
-            TxtStatus.Text = "Todos os ajustes marcados como Seguro já estão ligados.";
+            TxtStatus.Text = "Todos os ajustes desta página marcados como Seguro já estão ligados.";
             return;
         }
 
         var resposta = MessageBox.Show(
-            $"Ligar {pendentes.Count} ajustes marcados como \"Seguro\"?\n\n" +
+            $"Ligar {pendentes.Count} ajustes desta página marcados como \"Seguro\"?\n\n" +
             "Criar um ponto de restauração antes? (recomendado)\n\n" +
             "Sim = criar o ponto e aplicar\nNão = aplicar sem ponto\nCancelar = não fazer nada",
             "Aplicar recomendados", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
@@ -237,7 +254,7 @@ public partial class AjustesView : UserControl
     private async Task<bool> CriarPontoAsync()
     {
         TxtStatus.Text = "Criando ponto de restauração (pode levar até 1 minuto)...";
-        var r = await Sistema.CriarPontoRestauracaoAsync("Power Tunning - antes dos ajustes");
+        var r = await Sistema.CriarPontoRestauracaoAsync("Power Tuning - antes dos ajustes");
         if (r.Sucesso)
         {
             TxtStatus.Text = "Ponto de restauração criado.";
@@ -271,7 +288,7 @@ public partial class AjustesView : UserControl
             "Manual" => "manual (avisa antes de baixar)",
             "Desativado" => "DESATIVADO",
             "Padrao" => "padrão do Windows",
-            _ => "não alterado pelo Power Tunning",
+            _ => "não alterado pelo Power Tuning",
         });
     }
 
@@ -312,3 +329,22 @@ public partial class AjustesView : UserControl
         }
     }
 }
+
+// As páginas do menu. Cada uma é a AjustesPagina com as suas categorias.
+// Elas existem como classes separadas porque o menu (NavigationView) abre as telas pelo tipo.
+
+public class OtimizarPagina() : AjustesPagina(
+    "Otimizar",
+    "Desempenho, jogos, resposta do sistema e Windows Update.",
+    ["Meus ajustes", "Desempenho", "Jogos", "Resposta e uso", "Sistema"],
+    mostrarWindowsUpdate: true);
+
+public class PrivacidadePagina() : AjustesPagina(
+    "Privacidade",
+    "Telemetria do Windows e dos programas, anúncios, histórico e recursos de IA.",
+    ["Privacidade", "Telemetria de programas", "IA e Copilot"]);
+
+public class RecursosPagina() : AjustesPagina(
+    "Recursos",
+    "Aparência, notificações, menu de contexto e acesso remoto.",
+    ["Interface", "Notificações", "Menu de contexto", "Segurança e acesso remoto"]);

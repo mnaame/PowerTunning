@@ -1,15 +1,15 @@
 // ===========================================================================
 //  ARQUIVO GERADO AUTOMATICAMENTE a partir das listas de ajustes do RyTuneX
 //  (github.com/rayenghanmi/RyTuneX, licença AGPL-3.0), convertidas para o
-//  formato do Power Tunning. Nomes e descrições foram escritos em português.
+//  formato do Power Tuning. Nomes e descrições foram escritos em português.
 //
 //  Pode editar à vontade (ex.: corrigir um valor). Para ajustes NOVOS seus,
 //  prefira o arquivo MeusAjustes.cs, que fica separado e organizado.
 // ===========================================================================
-using static PowerTunning.Core.Raiz;
-using static PowerTunning.Ajustes.Acoes;
+using static PowerTuning.Core.Raiz;
+using static PowerTuning.Ajustes.Acoes;
 
-namespace PowerTunning.Ajustes.Catalogo;
+namespace PowerTuning.Ajustes.Catalogo;
 
 public static class CatalogoRyTuneX
 {

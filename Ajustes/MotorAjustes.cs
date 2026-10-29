@@ -1,7 +1,7 @@
-using PowerTunning.Core;
+using PowerTuning.Core;
 using Microsoft.Win32;
 
-namespace PowerTunning.Ajustes;
+namespace PowerTuning.Ajustes;
 
 /// <summary>Resumo de uma execução: quantos passos rodaram e quantos deram aviso.</summary>
 public record ResultadoAjuste(int Passos, int Avisos);

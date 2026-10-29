@@ -1,6 +1,6 @@
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
-/// <summary>Preferências simples do app (texto chave -> valor), em %LocalAppData%\PowerTunning\config.json.</summary>
+/// <summary>Preferências simples do app (texto chave -> valor), em %LocalAppData%\PowerTuning\config.json.</summary>
 public static class Configuracoes
 {
     private static readonly string Arquivo = Path.Combine(Log.Pasta, "config.json");

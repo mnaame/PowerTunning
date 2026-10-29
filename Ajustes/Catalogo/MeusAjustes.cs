@@ -1,7 +1,7 @@
-using static PowerTunning.Core.Raiz;
-using static PowerTunning.Ajustes.Acoes;
+using static PowerTuning.Core.Raiz;
+using static PowerTuning.Ajustes.Acoes;
 
-namespace PowerTunning.Ajustes.Catalogo;
+namespace PowerTuning.Ajustes.Catalogo;
 
 /// <summary>
 /// SEUS AJUSTES. Este arquivo é seu: adicione aqui as opções que você conhece do trabalho.

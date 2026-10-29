@@ -1,11 +1,49 @@
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
-using PowerTunning.Core;
+using PowerTuning.Core;
+using Wpf.Ui.Appearance;
 
-namespace PowerTunning;
+namespace PowerTuning;
 
 public partial class App : Application
 {
+    /// <summary>Fabricante/modelo da VM, ou null em PC físico. A tela Configurações mostra isso.</summary>
+    public static string? MaquinaVirtualDetectada { get; private set; }
+
+    /// <summary>
+    /// Roda uma vez, antes de a janela abrir. Aqui ficam as preparações que precisam
+    /// acontecer antes de qualquer coisa ser desenhada na tela.
+    /// </summary>
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        Log.MigrarPastaAntiga();
+
+        // Em máquina virtual, desenhar pelo processador (sem aceleração da placa de vídeo).
+        // Precisa ser feito antes da primeira janela existir.
+        MaquinaVirtualDetectada = MaquinaVirtual.Detectar();
+        if (MaquinaVirtualDetectada != null)
+        {
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+            Log.Info($"Máquina virtual detectada: {MaquinaVirtualDetectada}. Aceleração de hardware desligada.");
+        }
+
+        AplicarCorDeDestaque();
+        base.OnStartup(e);
+    }
+
+    /// <summary>
+    /// Troca a cor de destaque do WPF-UI (que por padrão copia a do Windows) pelo nosso azul.
+    /// Os 4 tons: cor base, tom de interruptores e do menu, tom dos botões, tom ao clicar e de links.
+    /// </summary>
+    private void AplicarCorDeDestaque()
+    {
+        var azul = (Color)Resources["DestaqueCor"];
+        var azulClaro = (Color)Resources["DestaqueClaroCor"];
+        ApplicationAccentColorManager.Apply(azul, azul, azul, azulClaro);
+    }
+
     /// <summary>
     /// "Rede de segurança": qualquer erro não tratado na interface cai aqui,
     /// vai para o log e mostra uma mensagem, em vez de fechar o app sem explicação.
@@ -15,7 +53,7 @@ public partial class App : Application
         Log.Erro($"Erro não tratado: {e.Exception}");
         MessageBox.Show(
             $"Ocorreu um erro inesperado:\n\n{e.Exception.Message}\n\nDetalhes em:\n{Log.Pasta}\\log.txt",
-            "Power Tunning", MessageBoxButton.OK, MessageBoxImage.Error);
+            "Power Tuning", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

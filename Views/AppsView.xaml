@@ -1,4 +1,4 @@
-<UserControl x:Class="PowerTunning.Views.AppsView"
+<UserControl x:Class="PowerTuning.Views.AppsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Loaded="Tela_Loaded">
@@ -45,7 +45,7 @@
                 <DataGridTemplateColumn Header="" Width="90">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border Background="#2E75B6" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            <Border Background="{StaticResource DestaqueBrush}" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
                                     Margin="8,0,0,0" Visibility="{Binding Sugerido, Converter={StaticResource BoolParaVisibilidade}}">
                                 <TextBlock Text="Sugerido" FontSize="11" Foreground="White" />
                             </Border>

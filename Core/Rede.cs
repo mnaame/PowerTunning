@@ -1,7 +1,7 @@
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 public class AdaptadorInfo
 {

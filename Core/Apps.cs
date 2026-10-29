@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Win32;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>Um app da Microsoft Store (pacote Appx/MSIX) instalado.</summary>
 public class AppStore : Observavel

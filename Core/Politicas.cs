@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>Um valor de política encontrado no registro.</summary>
 public class PoliticaRegistro

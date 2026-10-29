@@ -1,14 +1,14 @@
-# Prompt para o Claude Code — Projeto Power Tunning (v0.2)
+# Prompt para o Claude Code — Projeto Power Tuning (v0.2)
 
-> Como usar: abra o terminal **como administrador** dentro da pasta `PowerTunning`, rode `claude` e cole tudo abaixo da linha.
+> Como usar: abra o terminal **como administrador** dentro da pasta `PowerTuning`, rode `claude` e cole tudo abaixo da linha.
 
 ---
 
-Você vai me ajudar a evoluir o **Power Tunning**, meu primeiro aplicativo desktop: uma ferramenta de otimização para Windows 10/11, que uso para prestar serviço de ajuste em PCs de clientes em **C# + WPF (.NET 10)**, com as funções do RyTuneX (github.com/rayenghanmi/RyTuneX) reescritas no formato do projeto.
+Você vai me ajudar a evoluir o **Power Tuning**, meu primeiro aplicativo desktop: uma ferramenta de otimização para Windows 10/11, que uso para prestar serviço de ajuste em PCs de clientes em **C# + WPF (.NET 10)**, com as funções do RyTuneX (github.com/rayenghanmi/RyTuneX) reescritas no formato do projeto.
 
 ## Quem sou eu
 
-Trabalho com suporte de TI e vou usar o Power Tunning para prestar serviço de otimização em computadores de clientes. Sou **iniciante em programação** e quero construir base sólida, então:
+Trabalho com suporte de TI e vou usar o Power Tuning para prestar serviço de otimização em computadores de clientes. Sou **iniciante em programação** e quero construir base sólida, então:
 
 - Responda sempre em português do Brasil.
 - A cada mudança, explique o que fez, por que, e qual conceito de C#/WPF/Windows está envolvido, em linguagem simples.

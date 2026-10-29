@@ -1,11 +1,11 @@
-using static PowerTunning.Core.Raiz;
-using static PowerTunning.Ajustes.Acoes;
+using static PowerTuning.Core.Raiz;
+using static PowerTuning.Ajustes.Acoes;
 
-namespace PowerTunning.Ajustes.Catalogo;
+namespace PowerTuning.Ajustes.Catalogo;
 
 /// <summary>
 /// Ajustes que no RyTuneX tinham lógica própria (laços, cálculos, scripts) e por isso
-/// foram reescritos à mão aqui, no formato do Power Tunning. Também ficam aqui as
+/// foram reescritos à mão aqui, no formato do Power Tuning. Também ficam aqui as
 /// otimizações de rede, que no RyTuneX moravam dentro da tela de Rede.
 /// </summary>
 public static class CatalogoAvancado
@@ -47,8 +47,9 @@ public static class CatalogoAvancado
         $"New-NetFirewallRule -DisplayName '{regra}' -Direction Outbound -Action Block " +
         $"-Program \"$env:SystemRoot\\System32\\svchost.exe\" -Service '{servico}' -Profile Any | Out-Null }}";
 
+    // Também remove a regra com o nome antigo do app ("Power Tunning"), criada pelas versões até a 0.2
     private static string RemoverRegraFirewall(string regra) =>
-        $"Remove-NetFirewallRule -DisplayName '{regra}' -ErrorAction SilentlyContinue";
+        $"Remove-NetFirewallRule -DisplayName '{regra}','{regra.Replace("Power Tuning", "Power Tunning")}' -ErrorAction SilentlyContinue";
 
     public static List<Ajuste> Todos() =>
     [
@@ -89,7 +90,7 @@ public static class CatalogoAvancado
                 Dword(HKLM, @"SOFTWARE\Policies\Microsoft\AppV\CEIP", "CEIPEnable", 0),
                 Dword(HKLM, @"Software\Policies\Microsoft\Internet Explorer\SQM", "DisableCustomerImprovementProgram", 1),
                 .. TarefasTelemetria.Select(t => Cmd($"schtasks /Change /TN \"{t}\" /Disable")),
-                PS(BloquearServicoNoFirewall("Power Tunning - Bloquear telemetria", "DiagTrack")),
+                PS(BloquearServicoNoFirewall("Power Tuning - Bloquear telemetria", "DiagTrack")),
             ],
             Desligar =
             [
@@ -115,7 +116,7 @@ public static class CatalogoAvancado
                 ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\AppV\CEIP", "CEIPEnable"),
                 ApagarValor(HKLM, @"Software\Policies\Microsoft\Internet Explorer\SQM", "DisableCustomerImprovementProgram"),
                 .. TarefasTelemetria.Select(t => Cmd($"schtasks /Change /TN \"{t}\" /Enable")),
-                PS(RemoverRegraFirewall("Power Tunning - Bloquear telemetria")),
+                PS(RemoverRegraFirewall("Power Tuning - Bloquear telemetria")),
                 // os serviços voltam ao tipo original automaticamente, pelo backup
             ],
         },
@@ -143,7 +144,7 @@ public static class CatalogoAvancado
                 Cmd("sc stop wercplsupport"),
                 Servico("WerSvc", Desativado),
                 Servico("wercplsupport", Desativado),
-                PS(BloquearServicoNoFirewall("Power Tunning - Bloquear relatorio de erros", "WerSvc")),
+                PS(BloquearServicoNoFirewall("Power Tuning - Bloquear relatorio de erros", "WerSvc")),
             ],
             Desligar =
             [
@@ -158,7 +159,7 @@ public static class CatalogoAvancado
                 ApagarValor(HKLM, @"Software\Microsoft\Windows\Windows Error Reporting\Consent", "DefaultOverrideBehavior"),
                 Servico("WerSvc", Manual),
                 Servico("wercplsupport", Manual),
-                PS(RemoverRegraFirewall("Power Tunning - Bloquear relatorio de erros")),
+                PS(RemoverRegraFirewall("Power Tuning - Bloquear relatorio de erros")),
             ],
         },
 

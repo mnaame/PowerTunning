@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using PowerTunning.Core;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 public class ProcessoItem
 {
@@ -88,7 +88,7 @@ public partial class ProcessosView : UserControl
         var criticos = selecionados.Where(p => Criticos.Contains(p.Nome)).Select(p => p.Nome).Distinct().ToList();
         if (criticos.Count > 0)
         {
-            MessageBox.Show($"Estes processos são do sistema e não podem ser finalizados pelo Power Tunning:\n\n{string.Join(", ", criticos)}",
+            MessageBox.Show($"Estes processos são do sistema e não podem ser finalizados pelo Power Tuning:\n\n{string.Join(", ", criticos)}",
                 "Processo protegido", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

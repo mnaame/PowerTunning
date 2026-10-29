@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>
 /// Classe base que "avisa" a tela quando um valor muda.

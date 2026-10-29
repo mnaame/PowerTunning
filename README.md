@@ -1,23 +1,31 @@
-# Power Tunning
+# Power Tuning
 
-Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do Power Tunning, e mais algumas próprias.
+Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.3: traz as funções do RyTuneX, reescritas no formato do Power Tuning, e mais algumas próprias.
 
 ## O que ele faz
+
+São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer, aplicar recomendados e ponto de restauração. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
 
 | Tela | Função |
 |---|---|
 | Início | Windows, build, CPU, RAM, GPU, placa-mãe, BIOS, discos e IP, com CPU/RAM ao vivo |
-| Limpeza | Temporários, cache do Windows Update, navegadores, shaders de GPU, dumps, logs do Windows e de fabricantes, miniaturas e lixeira |
-| Ajustes | **125 ajustes** em 13 categorias, com busca, etiqueta de risco, "ver o que faz", desfazer, aplicar recomendados, ponto de restauração e 4 modos do Windows Update |
-| Apps | Remove apps pré-instalados da Store (com lista de "sugeridos") e desinstala programas |
-| Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
-| Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
+| Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
-| Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
-| Rede | Adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS |
+| Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
+| Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
 | Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria e atalhos de diagnóstico |
+| Limpeza | Temporários, cache do Windows Update, navegadores, shaders de GPU, dumps, logs do Windows e de fabricantes, miniaturas e lixeira |
+| Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos") e desinstala programas |
+| Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
+| Privacidade | Ajustes de Privacidade, Telemetria de programas e IA e Copilot |
+| Recursos | Ajustes de Interface, Notificações, Menu de contexto e Segurança e acesso remoto |
+| Rede | Aba Ferramentas (adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS) e aba Otimizações (ajustes de rede) |
 | Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker |
 | Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
+| Atendimento | Em construção: relatório antes/depois para o cliente |
+| Configurações | Versão, modo de desenho (VM ou PC físico), pasta de dados e créditos |
+
+Em máquina virtual (VMware, VirtualBox, Hyper-V, QEMU/KVM, Parallels) o app detecta sozinho e desliga a aceleração de vídeo, para não abrir com tela preta.
 
 ## Como rodar
 
@@ -31,15 +39,16 @@ Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de cli
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
 
-O executável fica em `publish\PowerTunning.exe` (~62 MB). Ele já leva o .NET dentro, então roda em qualquer PC com Windows 10/11 x64 sem instalar nada: é só copiar para um pendrive. Por estar compactado, leva alguns segundos para abrir.
+O executável fica em `publish\PowerTuning.exe` (~62 MB). Ele já leva o .NET dentro, então roda em qualquer PC com Windows 10/11 x64 sem instalar nada: é só copiar para um pendrive. Por estar compactado, leva alguns segundos para abrir.
 
 ## Estrutura
 
 ```
-PowerTunning/
-├─ App.xaml / MainWindow.xaml   Entrada do app e janela com menu lateral
-├─ Themes/Estilos.xaml          Cores e estilos (o "CSS" do app)
-├─ Views/                       As 12 telas
+PowerTuning/
+├─ App.xaml / MainWindow.xaml   Entrada do app (tema, detecção de VM) e janela com menu lateral
+├─ Themes/Cores.xaml            A paleta azul e preta: o único lugar com cores
+├─ Themes/Estilos.xaml          Estilos próprios (o "CSS" do app)
+├─ Views/                       As telas (AjustesPagina = Otimizar, Privacidade, Recursos e aba da Rede)
 ├─ Core/                        Lógica sem interface (registro, comandos, limpeza, apps, winget, segurança...)
 └─ Ajustes/
    ├─ Acao.cs, Acoes.cs         Tipos de passo: valor de registro, serviço, comando, PowerShell
@@ -83,7 +92,7 @@ O interruptor aparece sozinho. Use "Ver o que este ajuste faz" na tela para conf
 
 ## Segurança e arquivos do app
 
-Tudo fica em `%LocalAppData%\PowerTunning\`:
+Tudo fica em `%LocalAppData%\PowerTuning\`:
 
 - `log.txt`: cada comando e cada valor de registro alterado
 - `backup-ajustes.json`: valores originais antes de ligar cada ajuste (o desligar restaura daqui)
@@ -98,4 +107,6 @@ O teste de estresse (CPU/RAM/GPU) e a remoção completa do Edge do RyTuneX não
 
 ## Créditos e licença
 
-A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do Power Tunning. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o Power Tunning**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido.
+A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do Power Tuning. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o Power Tuning**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido. Deixar o .exe instalado no PC de um cliente já conta como distribuição.
+
+O visual usa o **WPF-UI** (<https://github.com/lepoco/wpfui>), licença **MIT**: uso comercial livre, mantendo o aviso de copyright (está na tela Configurações).

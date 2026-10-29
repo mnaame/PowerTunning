@@ -1,9 +1,9 @@
 using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Controls;
-using PowerTunning.Core;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 public partial class RedeView : UserControl
 {
@@ -12,6 +12,11 @@ public partial class RedeView : UserControl
     public RedeView()
     {
         InitializeComponent();
+
+        AbaOtimizacoes.Content = new AjustesPagina(
+            "Otimizações de rede",
+            "Ajustes da pilha de rede do Windows (Nagle, CTCP, IPv6, NetBIOS...).",
+            ["Rede"]);
     }
 
     private async void Tela_Loaded(object sender, RoutedEventArgs e)

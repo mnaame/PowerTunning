@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>Um item da tela de limpeza (ex.: "Temporários do usuário").</summary>
 public class AlvoLimpeza : Observavel

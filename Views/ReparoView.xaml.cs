@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using PowerTunning.Core;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 public partial class ReparoView : UserControl
 {

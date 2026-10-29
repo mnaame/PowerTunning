@@ -1,6 +1,6 @@
-using PowerTunning.Ajustes.Catalogo;
+using PowerTuning.Ajustes.Catalogo;
 
-namespace PowerTunning.Ajustes;
+namespace PowerTuning.Ajustes;
 
 /// <summary>Junta todos os catálogos num só lugar. A tela de Ajustes lê daqui.</summary>
 public static class CatalogoAjustes

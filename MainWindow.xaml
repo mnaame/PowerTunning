@@ -1,86 +1,91 @@
-<Window x:Class="PowerTunning.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Power Tunning"
-        Width="1180" Height="760" MinWidth="960" MinHeight="600"
-        WindowStartupLocation="CenterScreen"
-        Background="{StaticResource FundoBrush}"
-        Foreground="{StaticResource TextoBrush}"
-        FontFamily="Segoe UI" FontSize="13">
-
-    <Window.Resources>
-        <!-- Ícone do menu (fonte Segoe MDL2 Assets, que já vem no Windows) -->
-        <Style x:Key="IconeMenu" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
-            <Setter Property="Margin" Value="0,0,12,0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-    </Window.Resources>
+<!--
+  Janela principal. FluentWindow = janela do WPF-UI com barra de título escura integrada.
+  WindowBackdropType="None": fundo sólido (o Mica depende do Windows 11 e da placa de vídeo,
+  e numa VM sem aceleração ficaria diferente).
+-->
+<ui:FluentWindow x:Class="PowerTuning.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:views="clr-namespace:PowerTuning.Views"
+                 Title="Power Tuning"
+                 Width="1240" Height="800" MinWidth="980" MinHeight="620"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="None"
+                 WindowCornerPreference="Round"
+                 Background="{DynamicResource ApplicationBackgroundBrush}"
+                 Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                 FontFamily="Segoe UI" FontSize="13">
 
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <!-- ========== Menu lateral ========== -->
-        <Border Background="{StaticResource PainelBrush}" BorderBrush="{StaticResource BordaBrush}" BorderThickness="0,0,1,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="22,24,22,18">
-                    <TextBlock Text="Power Tunning" FontSize="22" FontWeight="Bold" />
-                    <TextBlock Text="Meu otimizador pessoal" Style="{StaticResource TextoSecundario}" FontSize="12" />
+        <!-- Barra de título: arrastar, minimizar, maximizar, fechar -->
+        <ui:TitleBar Title="Power Tuning">
+            <ui:TitleBar.Icon>
+                <ui:SymbolIcon Symbol="Flash24" Foreground="{StaticResource DestaqueBrush}" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <!--
+          Menu lateral. Cada item diz qual tela abrir (TargetPageType).
+          Quem cria as telas é o ProvedorDeTelas, no MainWindow.xaml.cs.
+        -->
+        <ui:NavigationView x:Name="Navegacao" Grid.Row="1"
+                           PaneDisplayMode="Left" OpenPaneLength="232"
+                           IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True"
+                           Transition="FadeIn" TransitionDuration="150">
+
+            <ui:NavigationView.PaneHeader>
+                <StackPanel Margin="16,4,16,12">
+                    <TextBlock Text="Power Tuning" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="Otimização profissional para Windows" FontSize="11"
+                               Foreground="{StaticResource TextoSecBrush}" />
                 </StackPanel>
+            </ui:NavigationView.PaneHeader>
 
-                <StackPanel DockPanel.Dock="Bottom" Margin="22,8,22,16">
-                    <TextBlock x:Name="TxtAdmin" Style="{StaticResource TextoSecundario}" FontSize="11" />
-                    <TextBlock x:Name="TxtVersao" Style="{StaticResource TextoSecundario}" FontSize="11" />
-                </StackPanel>
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="Início" TargetPageType="{x:Type views:InicioView}"
+                                       Icon="{ui:SymbolIcon Home24}" />
+                <ui:NavigationViewItem Content="Otimizar" TargetPageType="{x:Type views:OtimizarPagina}"
+                                       Icon="{ui:SymbolIcon Rocket24}" />
+                <ui:NavigationViewItem Content="Serviços" TargetPageType="{x:Type views:ServicosView}"
+                                       Icon="{ui:SymbolIcon WrenchScrewdriver24}" />
+                <ui:NavigationViewItem Content="Processos" TargetPageType="{x:Type views:ProcessosView}"
+                                       Icon="{ui:SymbolIcon TaskListLtr24}" />
+                <ui:NavigationViewItem Content="Inicialização" TargetPageType="{x:Type views:InicializacaoView}"
+                                       Icon="{ui:SymbolIcon Power24}" />
+                <ui:NavigationViewItem Content="Reparo" TargetPageType="{x:Type views:ReparoView}"
+                                       Icon="{ui:SymbolIcon Wrench24}" />
+                <ui:NavigationViewItem Content="Limpeza" TargetPageType="{x:Type views:LimpezaView}"
+                                       Icon="{ui:SymbolIcon Broom24}" />
+                <ui:NavigationViewItem Content="Apps (debloat)" TargetPageType="{x:Type views:AppsView}"
+                                       Icon="{ui:SymbolIcon Apps24}" />
+                <ui:NavigationViewItem Content="Pacotes" TargetPageType="{x:Type views:PacotesView}"
+                                       Icon="{ui:SymbolIcon BoxMultiple24}" />
+                <ui:NavigationViewItem Content="Privacidade" TargetPageType="{x:Type views:PrivacidadePagina}"
+                                       Icon="{ui:SymbolIcon EyeOff24}" />
+                <ui:NavigationViewItem Content="Recursos" TargetPageType="{x:Type views:RecursosPagina}"
+                                       Icon="{ui:SymbolIcon Options24}" />
+                <ui:NavigationViewItem Content="Rede" TargetPageType="{x:Type views:RedeView}"
+                                       Icon="{ui:SymbolIcon Globe24}" />
+                <ui:NavigationViewItem Content="Segurança" TargetPageType="{x:Type views:SegurancaView}"
+                                       Icon="{ui:SymbolIcon Shield24}" />
+                <ui:NavigationViewItem Content="Políticas" TargetPageType="{x:Type views:PoliticasView}"
+                                       Icon="{ui:SymbolIcon DocumentBulletList24}" />
+                <ui:NavigationViewItem Content="Atendimento" TargetPageType="{x:Type views:AtendimentoView}"
+                                       Icon="{ui:SymbolIcon PersonSupport24}" />
+            </ui:NavigationView.MenuItems>
 
-                <!-- Tag = qual tela abrir -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <RadioButton x:Name="MenuInicio" Style="{StaticResource ItemMenu}" Tag="inicio" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE80F;" /><TextBlock Text="Início" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="limpeza" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE74D;" /><TextBlock Text="Limpeza" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="ajustes" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE713;" /><TextBlock Text="Ajustes" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="apps" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE71D;" /><TextBlock Text="Apps" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="inicializacao" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE7E8;" /><TextBlock Text="Inicialização" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="processos" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE9D9;" /><TextBlock Text="Processos" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="servicos" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE90F;" /><TextBlock Text="Serviços" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="pacotes" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE7B8;" /><TextBlock Text="Pacotes" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="rede" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE774;" /><TextBlock Text="Rede" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="reparo" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE15E;" /><TextBlock Text="Reparo" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="seguranca" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE72E;" /><TextBlock Text="Segurança" /></StackPanel>
-                        </RadioButton>
-                        <RadioButton Style="{StaticResource ItemMenu}" Tag="politicas" Checked="Menu_Checked">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconeMenu}" Text="&#xE8D7;" /><TextBlock Text="Políticas" /></StackPanel>
-                        </RadioButton>
-                    </StackPanel>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <!-- ========== Área onde as telas aparecem ========== -->
-        <ContentControl x:Name="Conteudo" Grid.Column="1" Margin="28,24,28,20" />
+            <!-- Fixo no rodapé do menu -->
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="Configurações" TargetPageType="{x:Type views:ConfiguracoesView}"
+                                       Icon="{ui:SymbolIcon Settings24}" />
+            </ui:NavigationView.FooterMenuItems>
+        </ui:NavigationView>
     </Grid>
-</Window>
+</ui:FluentWindow>

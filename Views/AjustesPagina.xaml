@@ -1,4 +1,4 @@
-<UserControl x:Class="PowerTunning.Views.AjustesView"
+<UserControl x:Class="PowerTuning.Views.AjustesPagina"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Loaded="Tela_Loaded">
@@ -11,9 +11,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- Título e descrição vêm do código (cada página diz os seus) -->
         <StackPanel>
-            <TextBlock Text="Ajustes" Style="{StaticResource Titulo}" />
-            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
+            <TextBlock x:Name="TxtTitulo" Style="{StaticResource Titulo}" />
+            <TextBlock x:Name="TxtDescricao" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
+            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
         </StackPanel>
 
         <!-- Busca + ações gerais -->
@@ -22,7 +24,7 @@
                 <Button Content="Ponto de restauração" Style="{StaticResource BotaoSecundario}" Click="PontoRestauracao_Click"
                         ToolTip="Cria um ponto de restauração do Windows antes de mexer em várias coisas" />
                 <Button Content="Aplicar recomendados" Click="AplicarRecomendados_Click"
-                        ToolTip="Liga todos os ajustes marcados como Seguro" />
+                        ToolTip="Liga os ajustes desta página marcados como Seguro" />
                 <Button Content="Reiniciar Explorer" Style="{StaticResource BotaoSecundario}" Click="ReiniciarExplorer_Click" Margin="0,0,0,8" />
             </StackPanel>
             <Grid Margin="0,0,12,8">

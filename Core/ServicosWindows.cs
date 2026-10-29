@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 public class ServicoItem
 {

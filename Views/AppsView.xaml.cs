@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using PowerTunning.Core;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 public partial class AppsView : UserControl
 {

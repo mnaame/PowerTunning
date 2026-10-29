@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using PowerTunning.Core;
+using PowerTuning.Core;
 
-namespace PowerTunning.Views;
+namespace PowerTuning.Views;
 
 public partial class LimpezaView : UserControl
 {
@@ -81,7 +81,7 @@ public partial class LimpezaView : UserControl
         catch (Exception ex)
         {
             Log.Erro($"Limpeza: {ex}");
-            MessageBox.Show($"Erro durante a limpeza: {ex.Message}", "Power Tunning", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Erro durante a limpeza: {ex.Message}", "Power Tuning", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

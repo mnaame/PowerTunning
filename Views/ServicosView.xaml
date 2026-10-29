@@ -1,4 +1,4 @@
-<UserControl x:Class="PowerTunning.Views.ServicosView"
+<UserControl x:Class="PowerTuning.Views.ServicosView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Loaded="Tela_Loaded">
@@ -13,7 +13,7 @@
 
         <StackPanel>
             <TextBlock Text="Serviços do Windows" Style="{StaticResource Titulo}" />
-            <Border Background="#33E3B341" CornerRadius="6" Padding="12,8" Margin="0,10,0,14">
+            <Border Background="{StaticResource AvisoFundoBrush}" CornerRadius="6" Padding="12,8" Margin="0,10,0,14">
                 <TextBlock Foreground="{StaticResource AvisoBrush}" TextWrapping="Wrap"
                            Text="Cuidado: desativar o serviço errado pode quebrar rede, áudio, impressão ou o Windows Update. Anote o tipo de inicialização original antes de mudar (tudo também fica registrado no log)." />
             </Border>

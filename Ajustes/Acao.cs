@@ -1,7 +1,7 @@
-using PowerTunning.Core;
+using PowerTuning.Core;
 using Microsoft.Win32;
 
-namespace PowerTunning.Ajustes;
+namespace PowerTuning.Ajustes;
 
 /// <summary>Os tipos de passo que um ajuste pode executar.</summary>
 public enum TipoAcao

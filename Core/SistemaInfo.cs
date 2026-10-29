@@ -1,7 +1,7 @@
 using System.Management;
 using System.Runtime.InteropServices;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 public class DiscoInfo
 {

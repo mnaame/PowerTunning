@@ -1,11 +1,11 @@
-using PowerTunning.Core;
+using PowerTuning.Core;
 using Microsoft.Win32;
 
-namespace PowerTunning.Ajustes;
+namespace PowerTuning.Ajustes;
 
 /// <summary>
 /// "Fábrica" de ações: atalhos que deixam o catálogo curto e fácil de ler.
-/// Com "using static PowerTunning.Ajustes.Acoes;" no topo do arquivo, você escreve
+/// Com "using static PowerTuning.Ajustes.Acoes;" no topo do arquivo, você escreve
 /// Dword(HKLM, @"caminho", "Nome", 1) em vez de new Acao { ... } inteiro.
 /// </summary>
 public static class Acoes

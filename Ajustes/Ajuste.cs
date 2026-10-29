@@ -1,4 +1,4 @@
-namespace PowerTunning.Ajustes;
+namespace PowerTuning.Ajustes;
 
 /// <summary>
 /// Uma otimização liga/desliga. "Ligar" e "Desligar" são as listas de passos

@@ -1,4 +1,4 @@
-# CLAUDE.md — contexto do projeto Power Tunning
+# CLAUDE.md — contexto do projeto Power Tuning
 
 Este arquivo é lido automaticamente pelo Claude Code ao abrir esta pasta.
 
@@ -8,7 +8,7 @@ Igor trabalha com suporte de TI e é iniciante em programação. Este é o prime
 
 ## O projeto
 
-Ferramenta de otimização para Windows 10/11, usada para prestar serviço de ajuste em PCs de clientes. Não tem relação com CFTV ou segurança eletrônica; não use exemplos desse ramo nos textos do app. Feita em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
+Ferramenta de otimização para Windows 10/11, usada para prestar serviço de ajuste em PCs de clientes. Não tem relação com CFTV ou segurança eletrônica; não use exemplos desse ramo nos textos do app. Feita em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI), System.ServiceProcess.ServiceController e WPF-UI 4.3 (visual Fluent, MIT). O nome é "Power Tuning" (um "n" só); até a v0.2 era "Power Tunning", e `Log.MigrarPastaAntiga` move a pasta de dados antiga.
 
 - Rodar: `dotnet run` em terminal de administrador.
 - Publicar: `dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish`.
@@ -17,11 +17,12 @@ O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza são de
 
 ## Arquitetura
 
-- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits, raízes HKCU/HKLM/HKCR/HKU), `ComandoRunner` (executa programas escondidos; `ExecutarAoVivoAsync` para saída linha a linha), `Sistema` (PowerShell via -EncodedCommand, reiniciar Explorer, ponto de restauração, abrir atalhos), `Log`, `Backup`/`EstadosSalvos`/`ArquivoJson`/`Configuracoes` (JSON em %LocalAppData%\PowerTunning), `SistemaInfo`, `Limpeza`, `ServicosWindows`, `Rede`, `Apps`, `Inicializacao` (StartupApproved), `Winget` (parser de tabela), `Politicas`, `Seguranca`, `Observavel` (INotifyPropertyChanged), `Formato`.
+- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits, raízes HKCU/HKLM/HKCR/HKU), `ComandoRunner` (executa programas escondidos; `ExecutarAoVivoAsync` para saída linha a linha), `Sistema` (PowerShell via -EncodedCommand, reiniciar Explorer, ponto de restauração, abrir atalhos), `Log`, `Backup`/`EstadosSalvos`/`ArquivoJson`/`Configuracoes` (JSON em %LocalAppData%\PowerTuning), `SistemaInfo`, `Limpeza`, `ServicosWindows`, `Rede`, `Apps`, `Inicializacao` (StartupApproved), `Winget` (parser de tabela), `Politicas`, `Seguranca`, `Observavel` (INotifyPropertyChanged), `Formato`, `MaquinaVirtual` (detecta VM pela chave BIOS; o `App.OnStartup` liga `RenderMode.SoftwareOnly`).
 - `Ajustes/`: `Acao` (record) + `Acoes` (fábrica: Dword, Texto, ApagarValor, ApagarChave, Servico, Cmd, PS...), `Ajuste` (listas Ligar/Desligar, Risco, Categoria), `MotorAjustes` (fotografa valores originais, executa passos, detecta estado pelo registro ou pelo estado salvo, restaura no desligar), `CatalogoAjustes` (junta e ordena; valida Id único).
 - `Ajustes/Catalogo/`: `MeusAjustes.cs` (ajustes do Igor), `CatalogoRyTuneX.cs` (gerado automaticamente; editar com cuidado), `CatalogoAvancado.cs` (complexos e rede), `ModosWindowsUpdate.cs`.
-- `Views/`: 12 telas `UserControl` com code-behind simples. `MainWindow` troca as telas pelo menu e guarda cada uma em cache.
-- `Themes/Estilos.xaml`: cores e estilos (Botao, BotaoSecundario, BotaoPerigo, Interruptor, Chip, Console, Cartao, Dica, Expander, DataGrid). Recurso precisa ser declarado antes de ser usado com StaticResource.
+- `Views/`: telas `UserControl` com code-behind simples. `MainWindow` é uma `FluentWindow` com `NavigationView`; cada item aponta para o tipo da tela (`TargetPageType`), e o `ProvedorDeTelas` cria cada tela uma vez, guarda em cache e define a cor do texto (o Frame do menu não a repassa). `AjustesPagina` recebe as categorias; `OtimizarPagina`, `PrivacidadePagina` e `RecursosPagina` são subclasses dela, e a `RedeView` usa uma na aba Otimizações.
+- `Themes/Cores.xaml`: a paleta (único lugar com cores) e a troca de cores do tema do WPF-UI. O azul de destaque do WPF-UI é aplicado em `App.AplicarCorDeDestaque`.
+- `Themes/Estilos.xaml`: estilos próprios (Botao, BotaoSecundario, BotaoPerigo, Interruptor, Chip, Console, Cartao, Dica, Expander, DataGrid), que serão trocados pelos controles do WPF-UI na Fase 1D. Recurso precisa ser declarado antes de ser usado com StaticResource.
 
 ## Regras do projeto
 

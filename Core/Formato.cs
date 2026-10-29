@@ -1,4 +1,4 @@
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 public static class Formato
 {

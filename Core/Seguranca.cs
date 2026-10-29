@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>Uma linha do painel de segurança.</summary>
 public class ItemSeguranca

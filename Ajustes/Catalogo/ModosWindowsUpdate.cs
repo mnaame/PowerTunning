@@ -2,10 +2,10 @@
 //  ARQUIVO GERADO a partir dos modos de Windows Update do RyTuneX (AGPL-3.0).
 //  Cada método é a lista de passos de um modo; a tela Ajustes mostra os 4 botões.
 // ===========================================================================
-using static PowerTunning.Core.Raiz;
-using static PowerTunning.Ajustes.Acoes;
+using static PowerTuning.Core.Raiz;
+using static PowerTuning.Ajustes.Acoes;
 
-namespace PowerTunning.Ajustes.Catalogo;
+namespace PowerTuning.Ajustes.Catalogo;
 
 public static class ModosWindowsUpdate
 {

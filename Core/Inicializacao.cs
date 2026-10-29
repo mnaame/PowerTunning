@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Win32;
 
-namespace PowerTunning.Core;
+namespace PowerTuning.Core;
 
 /// <summary>Um programa que abre junto com o Windows.</summary>
 public class ItemInicializacao : Observavel

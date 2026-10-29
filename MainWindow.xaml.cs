@@ -1,55 +1,49 @@
-using System.Reflection;
-using System.Security.Principal;
 using System.Windows;
 using System.Windows.Controls;
-using PowerTunning.Views;
+using PowerTuning.Views;
+using Wpf.Ui.Abstractions;
+using Wpf.Ui.Controls;
 
-namespace PowerTunning;
+namespace PowerTuning;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
-    // Cada tela é criada uma vez e guardada aqui, para não perder o estado ao trocar de menu
-    private readonly Dictionary<string, UserControl> _telas = new();
-
     public MainWindow()
     {
         InitializeComponent();
 
-        var versao = Assembly.GetExecutingAssembly().GetName().Version;
-        TxtVersao.Text = $"Versão {versao?.ToString(3)}";
+        // Sem Mica, o WPF-UI pinta o fundo da janela (barra de título e menu) com o
+        // "ApplicationBackgroundBrush" dos recursos DA JANELA. Se não achar, usa um cinza fixo (#202020).
+        Resources["ApplicationBackgroundBrush"] = FindResource("FundoBrush");
 
-        var ehAdmin = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
-        TxtAdmin.Text = ehAdmin ? "Executando como administrador" : "ATENÇÃO: sem permissão de administrador";
+        Navegacao.SetPageProviderService(new ProvedorDeTelas());
 
-        // Marcar aqui (e não no XAML) garante que "Conteudo" já existe quando o evento disparar
-        MenuInicio.IsChecked = true;
+        // Abre o Início quando a janela termina de carregar
+        Loaded += (_, _) => Navegacao.Navigate(typeof(InicioView));
     }
 
-    private void Menu_Checked(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// O menu (NavigationView) pede uma tela pelo tipo, por exemplo typeof(LimpezaView), e
+    /// esta classe entrega. Cada tela é criada uma vez e guardada, para não perder o estado
+    /// (busca digitada, listas carregadas) ao trocar de menu.
+    /// </summary>
+    private sealed class ProvedorDeTelas : INavigationViewPageProvider
     {
-        if (sender is not RadioButton { Tag: string chave }) return;
+        private readonly Dictionary<Type, object> _telas = new();
 
-        if (!_telas.TryGetValue(chave, out var tela))
+        public object? GetPage(Type tipo)
         {
-            tela = chave switch
-            {
-                "inicio" => new InicioView(),
-                "limpeza" => new LimpezaView(),
-                "ajustes" => new AjustesView(),
-                "apps" => new AppsView(),
-                "inicializacao" => new InicializacaoView(),
-                "processos" => new ProcessosView(),
-                "servicos" => new ServicosView(),
-                "pacotes" => new PacotesView(),
-                "rede" => new RedeView(),
-                "reparo" => new ReparoView(),
-                "seguranca" => new SegurancaView(),
-                "politicas" => new PoliticasView(),
-                _ => throw new ArgumentException($"Tela desconhecida: {chave}"),
-            };
-            _telas[chave] = tela;
-        }
+            if (_telas.TryGetValue(tipo, out var tela)) return tela;
 
-        Conteudo.Content = tela;
+            // Activator cria um objeto a partir do tipo, como se fosse "new LimpezaView()"
+            var nova = (UserControl)Activator.CreateInstance(tipo)!;
+            nova.Margin = new Thickness(28, 16, 28, 20); // respiro entre a tela e as bordas
+
+            // A área de conteúdo do menu é um Frame, e o Frame não repassa a cor do texto para a
+            // tela de dentro. Sem esta linha, todo texto sem cor própria sairia preto.
+            nova.SetResourceReference(Control.ForegroundProperty, "TextFillColorPrimaryBrush");
+            _telas[tipo] = nova;
+            return nova;
+        }
     }
 }
