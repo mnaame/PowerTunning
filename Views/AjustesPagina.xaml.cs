@@ -6,6 +6,7 @@ using System.Windows.Data;
 using PowerTuning.Ajustes;
 using PowerTuning.Ajustes.Catalogo;
 using PowerTuning.Core;
+using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace PowerTuning.Views;
 
@@ -17,19 +18,22 @@ public class AjusteItem : Observavel
     // Usado para agrupar a lista por categoria
     public string Categoria => Modelo.Categoria;
 
-    public string CorRisco => Modelo.Risco switch
-    {
-        Risco.Seguro => "#2E75B6",
-        Risco.Visual => "#607D8B",
-        Risco.Moderado => "#C27000",
-        _ => "#B42828",
-    };
+    /// <summary>Ícone do cartão. Um nome digitado errado no catálogo vira a engrenagem, em vez de dar erro.</summary>
+    public SymbolRegular Simbolo =>
+        Enum.TryParse<SymbolRegular>(Modelo.IconeFinal, out var simbolo) ? simbolo : SymbolRegular.Settings20;
+
+    public bool ValePontos => Pontuacao.Pontos(Modelo.Risco) > 0;
+    public string PontosTexto => $"+{Pontuacao.Pontos(Modelo.Risco)} pts";
 
     private bool _ativo;
     public bool Ativo { get => _ativo; set => Definir(ref _ativo, value); }
 
     private bool _livre = true;
     public bool Livre { get => _livre; set => Definir(ref _livre, value); }
+
+    // Tem valor original guardado (o Power Tuning ligou e ainda não desfez)
+    private bool _temBackup;
+    public bool TemBackup { get => _temBackup; set => Definir(ref _temBackup, value); }
 }
 
 /// <summary>
@@ -43,6 +47,7 @@ public partial class AjustesPagina : UserControl
     private readonly ICollectionView _visao;
     private readonly bool _mostrarWindowsUpdate;
     private string _categoria = "Todas";
+    private Preset _preset = Preset.Recomendado;
     private bool _estadosLidos;
 
     private static readonly CompareInfo Comparador = new CultureInfo("pt-BR").CompareInfo;
@@ -67,13 +72,16 @@ public partial class AjustesPagina : UserControl
         ListaAjustes.ItemsSource = _visao;
 
         CriarChips();
+        CriarPresets();
         AtualizarModoWu();
+        AtualizarCabecalho();
     }
 
     private async void Tela_Loaded(object sender, RoutedEventArgs e)
     {
         if (_estadosLidos) return;
         _estadosLidos = true;
+        TxtHardware.Text = await Task.Run(SistemaInfo.ResumoHardware);
         await LerEstadosAsync();
     }
 
@@ -81,9 +89,9 @@ public partial class AjustesPagina : UserControl
     private async Task LerEstadosAsync()
     {
         TxtStatus.Text = "Lendo o estado atual dos ajustes...";
-        var estados = await Task.Run(() => _itens.Select(i => LerEstado(i.Modelo)).ToList());
-        for (var i = 0; i < _itens.Count; i++) _itens[i].Ativo = estados[i];
-        AtualizarResumo();
+        var estados = await Task.Run(() => _itens.Select(i => (LerEstado(i.Modelo), Backup.Existe(i.Modelo.Id))).ToList());
+        for (var i = 0; i < _itens.Count; i++) (_itens[i].Ativo, _itens[i].TemBackup) = estados[i];
+        AtualizarCabecalho();
         TxtStatus.Text = "";
     }
 
@@ -97,9 +105,64 @@ public partial class AjustesPagina : UserControl
         }
     }
 
-    private void AtualizarResumo() =>
-        TxtResumo.Text = $"{_itens.Count} ajustes · {_itens.Count(i => i.Ativo)} ligados. " +
-                         "Ao desligar, o app restaura os valores que estavam antes.";
+    // ---------- Cabeçalho ----------
+
+    /// <summary>Recalcula a nota e os números do cabeçalho. Chamado sempre que um ajuste muda.</summary>
+    private void AtualizarCabecalho()
+    {
+        var (percentual, ganho) = Pontuacao.Nota(_itens.Select(i => (i.Modelo, i.Ativo)));
+        Anel.Valor = percentual;
+        Anel.Classificacao = Pontuacao.Classificar(percentual);
+
+        TxtAtivos.Text = $"Ativos: {_itens.Count(i => i.Ativo)} / {_itens.Count}";
+        EtiquetaGanho.Visibility = ganho > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TxtGanho.Text = $"Ganho: +{ganho} pts";
+
+        TxtRecomendado.Text = $"Recomendado: {_itens.Count(i => i.Modelo.Risco == Risco.Seguro && !i.Ativo)}";
+        TxtRestauracoes.Text = $"Restaurações: {_itens.Count(i => i.TemBackup)}";
+        BtnAplicar.Content = $"Aplicar {_preset.Abreviado()} ({PendentesDoPreset().Count})";
+    }
+
+    /// <summary>Os três botões Rec. / Seguro / Avanç. São RadioButtons: só um fica marcado.</summary>
+    private void CriarPresets()
+    {
+        var dicas = new Dictionary<Preset, string>
+        {
+            [Preset.Recomendado] = "Só os ajustes Seguros.",
+            [Preset.Seguro] = "Seguros e Visuais (aparência).",
+            [Preset.Avancado] = "Seguros e Moderados. Leia os avisos amarelos antes de aplicar.",
+        };
+
+        foreach (var preset in Enum.GetValues<Preset>())
+        {
+            var botao = new RadioButton
+            {
+                Content = preset.Abreviado(),
+                Tag = preset,
+                ToolTip = dicas[preset] + " Ajustes de Cuidado nunca entram em preset.",
+                GroupName = $"presets-{TxtTitulo.Text}",
+                Style = (Style)FindResource("Chip"),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                IsChecked = preset == _preset,
+            };
+            botao.Checked += (_, _) =>
+            {
+                _preset = preset;
+                AtualizarCabecalho();
+            };
+            PainelPresets.Children.Add(botao);
+        }
+    }
+
+    private List<AjusteItem> PendentesDoPreset() =>
+        _itens.Where(i => Pontuacao.EntraNoPreset(i.Modelo.Risco, _preset) && !i.Ativo && i.Livre).ToList();
+
+    /// <summary>Trava (ou libera) os botões que mexem em vários ajustes de uma vez.</summary>
+    private void TravarLote(bool travar)
+    {
+        PainelLote.IsEnabled = !travar;
+        PainelFerramentas.IsEnabled = !travar;
+    }
 
     // ---------- Filtros ----------
 
@@ -133,11 +196,7 @@ public partial class AjustesPagina : UserControl
         AplicarFiltro();
     }
 
-    private void Busca_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        DicaBusca.Visibility = TxtBusca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        AplicarFiltro();
-    }
+    private void Busca_TextChanged(object sender, TextChangedEventArgs e) => AplicarFiltro();
 
     private void AplicarFiltro()
     {
@@ -184,7 +243,7 @@ public partial class AjustesPagina : UserControl
             if (reiniciarExplorer && item.Modelo.ReiniciaExplorer)
                 await Sistema.ReiniciarExplorerAsync();
 
-            item.Ativo = await Task.Run(() => LerEstado(item.Modelo));
+            (item.Ativo, item.TemBackup) = await Task.Run(() => (LerEstado(item.Modelo), Backup.Existe(item.Modelo.Id)));
             TxtStatus.Text = $"\"{item.Modelo.Nome}\" {(ligar ? "ligado" : "desligado")}" +
                              (resultado.Avisos > 0 ? $" com {resultado.Avisos} aviso(s); detalhes no log." : ".");
             return resultado.Avisos;
@@ -199,56 +258,109 @@ public partial class AjustesPagina : UserControl
         finally
         {
             item.Livre = true;
-            AtualizarResumo();
+            AtualizarCabecalho();
         }
     }
 
-    private async void AplicarRecomendados_Click(object sender, RoutedEventArgs e)
+    private async void RestaurarItem_Click(object sender, RoutedEventArgs e)
     {
-        var pendentes = _itens.Where(i => i.Modelo.Risco == Risco.Seguro && !i.Ativo && i.Livre).ToList();
+        if (sender is FrameworkElement { DataContext: AjusteItem item })
+            await AlternarAsync(item, ligar: false, reiniciarExplorer: true);
+    }
+
+    // ---------- Em lote: Aplicar, Visualizar, Reverter ----------
+
+    private async void Aplicar_Click(object sender, RoutedEventArgs e)
+    {
+        var pendentes = PendentesDoPreset();
         if (pendentes.Count == 0)
         {
-            TxtStatus.Text = "Todos os ajustes desta página marcados como Seguro já estão ligados.";
+            TxtStatus.Text = $"Todos os ajustes do preset {_preset.Abreviado()} desta página já estão ligados.";
             return;
         }
 
         var resposta = MessageBox.Show(
-            $"Ligar {pendentes.Count} ajustes desta página marcados como \"Seguro\"?\n\n" +
+            $"Ligar {pendentes.Count} ajustes desta página (preset {_preset.Abreviado()})?\n\n" +
             "Criar um ponto de restauração antes? (recomendado)\n\n" +
             "Sim = criar o ponto e aplicar\nNão = aplicar sem ponto\nCancelar = não fazer nada",
-            "Aplicar recomendados", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            "Aplicar ajustes", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (resposta == MessageBoxResult.Cancel) return;
 
-        PainelBotoes.IsEnabled = false;
+        TravarLote(true);
         try
         {
             if (resposta == MessageBoxResult.Yes && !await CriarPontoAsync()) return;
-
-            var avisos = 0;
-            for (var i = 0; i < pendentes.Count; i++)
-            {
-                avisos += await AlternarAsync(pendentes[i], ligar: true, reiniciarExplorer: false);
-                TxtStatus.Text = $"Aplicando {i + 1} de {pendentes.Count}...";
-            }
-
-            if (pendentes.Any(p => p.Modelo.ReiniciaExplorer)) await Sistema.ReiniciarExplorerAsync();
-
-            TxtStatus.Text = $"{pendentes.Count} ajustes aplicados" + (avisos > 0 ? $" ({avisos} avisos no log)" : "") +
-                             ". Alguns só valem depois de reiniciar o PC.";
+            await AlternarVariosAsync(pendentes, ligar: true);
         }
         finally
         {
-            PainelBotoes.IsEnabled = true;
+            TravarLote(false);
         }
+    }
+
+    private void Visualizar_Click(object sender, RoutedEventArgs e)
+    {
+        var pendentes = PendentesDoPreset();
+        if (pendentes.Count == 0)
+        {
+            MessageBox.Show($"Nada a aplicar: todos os ajustes do preset {_preset.Abreviado()} desta página já estão ligados.",
+                "Visualizar", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // Lista longa não cabe na caixa de mensagem: mostra os 25 primeiros e o total
+        var linhas = pendentes.Take(25).Select(i => $"• {i.Modelo.Nome} ({i.Modelo.RiscoTexto})").ToList();
+        if (pendentes.Count > 25) linhas.Add($"... e mais {pendentes.Count - 25}.");
+
+        MessageBox.Show(
+            $"O botão \"Aplicar {_preset.Abreviado()}\" vai ligar {pendentes.Count} ajustes:\n\n" + string.Join("\n", linhas),
+            "Visualizar", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private async void Reverter_Click(object sender, RoutedEventArgs e)
+    {
+        var alterados = _itens.Where(i => i.TemBackup && i.Livre).ToList();
+        if (alterados.Count == 0)
+        {
+            TxtStatus.Text = "Nenhum ajuste desta página foi ligado pelo Power Tuning. Nada a reverter.";
+            return;
+        }
+
+        if (MessageBox.Show(
+                $"Desfazer {alterados.Count} ajustes desta página ligados pelo Power Tuning?\n\n" +
+                "Os valores que estavam antes serão restaurados.",
+                "Reverter", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        TravarLote(true);
+        try { await AlternarVariosAsync(alterados, ligar: false); }
+        finally { TravarLote(false); }
+    }
+
+    private async Task AlternarVariosAsync(List<AjusteItem> itens, bool ligar)
+    {
+        var avisos = 0;
+        for (var i = 0; i < itens.Count; i++)
+        {
+            avisos += await AlternarAsync(itens[i], ligar, reiniciarExplorer: false);
+            TxtStatus.Text = $"{(ligar ? "Aplicando" : "Revertendo")} {i + 1} de {itens.Count}...";
+        }
+
+        // O Explorer é reiniciado uma vez só, no fim, e não a cada ajuste
+        if (itens.Any(p => p.Modelo.ReiniciaExplorer)) await Sistema.ReiniciarExplorerAsync();
+
+        TxtStatus.Text = $"{itens.Count} ajustes {(ligar ? "aplicados" : "revertidos")}" +
+                         (avisos > 0 ? $" ({avisos} avisos no log)" : "") +
+                         ". Alguns só valem depois de reiniciar o PC.";
     }
 
     // ---------- Ponto de restauração e Explorer ----------
 
     private async void PontoRestauracao_Click(object sender, RoutedEventArgs e)
     {
-        PainelBotoes.IsEnabled = false;
+        TravarLote(true);
         try { await CriarPontoAsync(); }
-        finally { PainelBotoes.IsEnabled = true; }
+        finally { TravarLote(false); }
     }
 
     private async Task<bool> CriarPontoAsync()

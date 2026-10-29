@@ -14,10 +14,35 @@ public class Ajuste
     public string? Aviso { get; init; }             // ex.: "Requer reiniciar o PC"
     public bool ReiniciaExplorer { get; init; }     // reabre a barra de tarefas depois de aplicar
 
+    /// <summary>
+    /// Nome de um ícone do WPF-UI (lista em https://github.com/microsoft/fluentui-system-icons),
+    /// ex.: "Games20". Se ficar vazio, o cartão usa o ícone padrão da categoria.
+    /// </summary>
+    public string? Icone { get; init; }
+
     public List<Acao> Ligar { get; init; } = [];
     public List<Acao> Desligar { get; init; } = [];
 
     public bool TemAviso => !string.IsNullOrWhiteSpace(Aviso);
+
+    public string IconeFinal => Icone ?? IconePadrao(Categoria);
+
+    public static string IconePadrao(string categoria) => categoria switch
+    {
+        "Meus ajustes" => "Star20",
+        "Desempenho" => "Rocket20",
+        "Jogos" => "Games20",
+        "Resposta e uso" => "Timer20",
+        "Rede" => "Globe20",
+        "Privacidade" => "EyeOff20",
+        "Telemetria de programas" => "DataUsage20",
+        "IA e Copilot" => "Sparkle20",
+        "Interface" => "PaintBrush20",
+        "Notificações" => "Alert20",
+        "Menu de contexto" => "TextBulletListSquare20",
+        "Segurança e acesso remoto" => "ShieldLock20",
+        _ => "Settings20", // Sistema e categorias novas
+    };
 
     public string RiscoTexto => Risco switch
     {

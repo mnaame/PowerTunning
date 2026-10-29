@@ -35,8 +35,11 @@
     <SolidColorBrush x:Key="AvisoBrush" Color="{StaticResource AvisoCor}" />
     <SolidColorBrush x:Key="PerigoBrush" Color="{StaticResource PerigoCor}" />
 
-    <!-- Fundo de faixas de aviso (amarelo com 20% de opacidade) -->
+    <!-- Fundos suaves (a cor com 20% de opacidade): faixas de aviso e etiquetas de risco -->
     <SolidColorBrush x:Key="AvisoFundoBrush" Color="{StaticResource AvisoCor}" Opacity="0.2" />
+    <SolidColorBrush x:Key="SucessoFundoBrush" Color="{StaticResource SucessoCor}" Opacity="0.2" />
+    <SolidColorBrush x:Key="DestaqueFundoBrush" Color="{StaticResource DestaqueClaroCor}" Opacity="0.2" />
+    <SolidColorBrush x:Key="PerigoFundoBrush" Color="{StaticResource PerigoCor}" Opacity="0.2" />
 
     <!-- ============ Parte 2: cores do WPF-UI trocadas pelas nossas ============ -->
     <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="{StaticResource FundoCor}" />

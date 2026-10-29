@@ -1,9 +1,19 @@
+<!--
+  Página de ajustes reutilizável (Otimizar, Privacidade, Recursos e a aba Otimizações da Rede).
+    1. Título
+    2. Cabeçalho: nota da página, etiquetas, presets e botões de aplicar/visualizar/reverter
+    3. Busca e chips de categoria
+    4. Lista de cartões, agrupada por categoria (e o cartão do Windows Update no Otimizar)
+-->
 <UserControl x:Class="PowerTuning.Views.AjustesPagina"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles"
              Loaded="Tela_Loaded">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -11,35 +21,100 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Título e descrição vêm do código (cada página diz os seus) -->
-        <StackPanel>
-            <TextBlock x:Name="TxtTitulo" Style="{StaticResource Titulo}" />
-            <TextBlock x:Name="TxtDescricao" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
-            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
-        </StackPanel>
+        <!-- ============ 1. Título (vem do código: cada página diz o seu) ============ -->
+        <TextBlock x:Name="TxtTitulo" Style="{StaticResource Titulo}" Margin="0,0,0,12" />
 
-        <!-- Busca + ações gerais -->
-        <DockPanel Grid.Row="1" Margin="0,14,0,8">
-            <StackPanel x:Name="PainelBotoes" DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Ponto de restauração" Style="{StaticResource BotaoSecundario}" Click="PontoRestauracao_Click"
-                        ToolTip="Cria um ponto de restauração do Windows antes de mexer em várias coisas" />
-                <Button Content="Aplicar recomendados" Click="AplicarRecomendados_Click"
-                        ToolTip="Liga os ajustes desta página marcados como Seguro" />
-                <Button Content="Reiniciar Explorer" Style="{StaticResource BotaoSecundario}" Click="ReiniciarExplorer_Click" Margin="0,0,0,8" />
-            </StackPanel>
-            <Grid Margin="0,0,12,8">
-                <TextBox x:Name="TxtBusca" TextChanged="Busca_TextChanged" VerticalContentAlignment="Center" />
-                <TextBlock x:Name="DicaBusca" Text="Buscar ajuste (ex.: telemetria, mouse, copilot)..." Style="{StaticResource Dica}" />
+        <!-- ============ 2. Cabeçalho ============ -->
+        <Border Grid.Row="1" Style="{StaticResource Cartao}" Padding="20,16" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                    <c:AnelPontuacao x:Name="Anel" Width="96" Height="96" />
+                    <TextBlock Text="Pontuação da página" Style="{StaticResource TextoSecundario}"
+                               FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <WrapPanel>
+                        <Border Style="{StaticResource Etiqueta}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Laptop16" Margin="0,0,6,0" />
+                                <TextBlock x:Name="TxtHardware" Text="..." />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Etiqueta}">
+                            <TextBlock x:Name="TxtAtivos" Text="Ativos: ..." />
+                        </Border>
+                        <Border x:Name="EtiquetaGanho" Style="{StaticResource EtiquetaDestaque}" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Sparkle16" Margin="0,0,6,0" />
+                                <TextBlock x:Name="TxtGanho" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <TextBlock x:Name="TxtDescricao" Style="{StaticResource TextoSecundario}" Margin="0,2,0,8" />
+
+                    <WrapPanel TextElement.FontSize="12" TextElement.Foreground="{StaticResource TextoSecBrush}">
+                        <ui:SymbolIcon Symbol="Checkmark16" Foreground="{StaticResource SucessoBrush}" Margin="0,0,4,0" />
+                        <TextBlock x:Name="TxtRecomendado" Text="Recomendado: ..." Margin="0,0,16,0"
+                                   ToolTip="Ajustes Seguros desta página que ainda estão desligados" />
+                        <ui:SymbolIcon Symbol="History16" Margin="0,0,4,0" />
+                        <TextBlock x:Name="TxtRestauracoes" Text="Restaurações: ..." Margin="0,0,16,0"
+                                   ToolTip="Ajustes ligados pelo Power Tuning cujo valor original está guardado para desfazer" />
+                        <!-- Ícone e texto num StackPanel: assim, se quebrar a linha, descem juntos -->
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Info16" Margin="0,0,4,0" />
+                            <TextBlock Text="Ao desligar, o app restaura os valores que estavam antes." />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+
+                <!-- Presets e ações em lote -->
+                <StackPanel x:Name="PainelLote" Grid.Column="2" Width="250" Margin="24,0,0,0" VerticalAlignment="Center">
+                    <UniformGrid x:Name="PainelPresets" Columns="3" Margin="0,0,0,8" />
+                    <ui:Button x:Name="BtnAplicar" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload20}"
+                               HorizontalAlignment="Stretch" Click="Aplicar_Click" Margin="0,0,0,8"
+                               ToolTip="Liga os ajustes do preset escolhido que ainda estão desligados" />
+                    <UniformGrid Columns="2">
+                        <ui:Button Content="Visualizar" Icon="{ui:SymbolIcon Eye20}" HorizontalAlignment="Stretch"
+                                   Margin="0,0,4,0" Click="Visualizar_Click"
+                                   ToolTip="Mostra a lista do que o botão Aplicar vai ligar" />
+                        <ui:Button Content="Reverter" Icon="{ui:SymbolIcon ArrowUndo20}" HorizontalAlignment="Stretch"
+                                   Margin="4,0,0,0" Click="Reverter_Click"
+                                   ToolTip="Desfaz todos os ajustes desta página ligados pelo Power Tuning" />
+                    </UniformGrid>
+                </StackPanel>
             </Grid>
+        </Border>
+
+        <!-- ============ 3. Busca e ferramentas ============ -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,10">
+            <StackPanel x:Name="PainelFerramentas" DockPanel.Dock="Right" Orientation="Horizontal">
+                <ui:Button Content="Ponto de restauração" Icon="{ui:SymbolIcon Shield20}" Margin="10,0,0,0"
+                           Click="PontoRestauracao_Click"
+                           ToolTip="Cria um ponto de restauração do Windows antes de mexer em várias coisas" />
+                <ui:Button Content="Reiniciar Explorer" Icon="{ui:SymbolIcon ArrowSync20}" Margin="8,0,0,0"
+                           Click="ReiniciarExplorer_Click"
+                           ToolTip="Reabre a barra de tarefas e o Explorador para alguns ajustes visuais valerem" />
+            </StackPanel>
+            <ui:TextBox x:Name="TxtBusca" PlaceholderText="Buscar ajuste (ex.: telemetria, mouse, copilot)..."
+                        Icon="{ui:SymbolIcon Search20}" TextChanged="Busca_TextChanged" />
         </DockPanel>
 
         <!-- Chips de categoria (criados pelo código) -->
-        <WrapPanel x:Name="PainelCategorias" Grid.Row="2" Margin="0,0,0,6" />
+        <WrapPanel x:Name="PainelCategorias" Grid.Row="3" Margin="0,0,0,6" />
 
-        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+        <!-- ============ 4. Lista ============ -->
+        <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- Modos do Windows Update -->
-                <Border x:Name="CartaoWindowsUpdate" Style="{StaticResource Cartao}" Margin="0,8,0,4">
+                <Border x:Name="CartaoWindowsUpdate" Style="{StaticResource Cartao}" Margin="0,8,12,4">
                     <StackPanel>
                         <TextBlock Text="Windows Update" FontSize="14" FontWeight="SemiBold" />
                         <TextBlock x:Name="TxtModoWu" Style="{StaticResource TextoSecundario}" Margin="0,2,0,10" />
@@ -62,26 +137,42 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,10" />
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,14,0,10" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
                     </ItemsControl.GroupStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource Cartao}" Margin="0,0,0,8" Padding="14,12">
+                            <Border Style="{StaticResource Cartao}" Margin="0,0,12,8" Padding="14,12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Modelo.Nome}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
-                                            <Border Background="{Binding CorRisco}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Modelo.RiscoTexto}" FontSize="11" Foreground="White" />
+
+                                    <!-- Ícone num quadrado arredondado -->
+                                    <Border Width="40" Height="40" CornerRadius="8" Background="{StaticResource BordaBrush}"
+                                            VerticalAlignment="Top" Margin="0,0,14,0">
+                                        <ui:SymbolIcon Symbol="{Binding Simbolo}" FontSize="20"
+                                                       Foreground="{StaticResource DestaqueClaroBrush}" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1">
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding Modelo.Nome}" FontWeight="SemiBold" FontSize="14"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <Border Style="{StaticResource EtiquetaRisco}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding Modelo.RiscoTexto}" />
                                             </Border>
-                                        </StackPanel>
+                                            <Border Background="{StaticResource BordaBrush}" CornerRadius="4" Padding="6,1"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding ValePontos, Converter={StaticResource BoolParaVisibilidade}}"
+                                                    ToolTip="Quanto este ajuste soma na pontuação quando ligado">
+                                                <TextBlock Text="{Binding PontosTexto}" FontSize="11" Foreground="{StaticResource TextoSecBrush}" />
+                                            </Border>
+                                        </WrapPanel>
                                         <TextBlock Text="{Binding Modelo.Descricao}" Style="{StaticResource TextoSecundario}" Margin="0,3,0,0" />
                                         <TextBlock Text="{Binding Modelo.Aviso}" Foreground="{StaticResource AvisoBrush}" FontSize="12"
                                                    Margin="0,4,0,0" TextWrapping="Wrap"
@@ -91,9 +182,17 @@
                                                      FontSize="11" Margin="0,6,0,0" />
                                         </Expander>
                                     </StackPanel>
-                                    <CheckBox Grid.Column="1" Style="{StaticResource Interruptor}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                              Click="Interruptor_Click" IsEnabled="{Binding Livre}"
-                                              IsChecked="{Binding Ativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <!-- Interruptor e, quando há valor original guardado, o "Restaurar original" -->
+                                    <StackPanel Grid.Column="2" Margin="16,0,0,0" HorizontalAlignment="Right">
+                                        <ui:ToggleSwitch HorizontalAlignment="Right" Click="Interruptor_Click" IsEnabled="{Binding Livre}"
+                                                         IsChecked="{Binding Ativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ui:Button Content="Restaurar original" Icon="{ui:SymbolIcon ArrowUndo16}"
+                                                   Appearance="Transparent" FontSize="12" Padding="6,3" Margin="0,8,0,0"
+                                                   HorizontalAlignment="Right" Click="RestaurarItem_Click" IsEnabled="{Binding Livre}"
+                                                   Visibility="{Binding TemBackup, Converter={StaticResource BoolParaVisibilidade}}"
+                                                   ToolTip="Desliga o ajuste e devolve os valores que estavam antes de o Power Tuning mexer" />
+                                    </StackPanel>
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -102,6 +201,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <TextBlock x:Name="TxtStatus" Grid.Row="4" Margin="0,10,0,0" Style="{StaticResource TextoSecundario}" />
+        <TextBlock x:Name="TxtStatus" Grid.Row="5" Margin="0,10,0,0" Style="{StaticResource TextoSecundario}" />
     </Grid>
 </UserControl>

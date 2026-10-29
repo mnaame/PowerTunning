@@ -292,6 +292,33 @@
     </Style>
 
     <!--
+      Etiqueta de risco dos cartões de ajuste: a cor muda conforme o Risco do ajuste.
+      DataTrigger = "quando o dado ligado (Binding) tiver este valor, troque estas propriedades".
+      O padrão (sem trigger) é o Seguro, em verde.
+    -->
+    <Style x:Key="EtiquetaRisco" TargetType="Border">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="Background" Value="{StaticResource SucessoFundoBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource SucessoBrush}" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Modelo.Risco}" Value="Visual">
+                <Setter Property="Background" Value="{StaticResource DestaqueFundoBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource DestaqueClaroBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Modelo.Risco}" Value="Moderado">
+                <Setter Property="Background" Value="{StaticResource AvisoFundoBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource AvisoBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Modelo.Risco}" Value="Cuidado">
+                <Setter Property="Background" Value="{StaticResource PerigoFundoBrush}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource PerigoBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
       Linha clicável de lista (cartões Sistema e Ações rápidas): ícone, texto, número e seta.
       É um botão com o visual trocado: o Template diz como ele é desenhado.
     -->

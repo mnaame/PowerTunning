@@ -108,8 +108,15 @@ public static class SistemaInfo
         }
     }
 
-    /// <summary>Resumo curto para o chip do Início: "6 núcleos · 16 GB RAM · SSD · Windows 11".</summary>
-    public static string ResumoHardware()
+    /// <summary>
+    /// Resumo curto para as etiquetas: "6 núcleos · 16 GB RAM · SSD · Windows 11".
+    /// Usa WMI (lento) e não muda com o app aberto: é calculado uma vez e reaproveitado (Lazy).
+    /// </summary>
+    public static string ResumoHardware() => _resumoHardware.Value;
+
+    private static readonly Lazy<string> _resumoHardware = new(MontarResumoHardware);
+
+    private static string MontarResumoHardware()
     {
         var partes = new List<string>();
         var nucleos = Nucleos();

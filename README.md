@@ -4,7 +4,7 @@ Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de cli
 
 ## O que ele faz
 
-São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer, aplicar recomendados e ponto de restauração. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
+São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e ponto de restauração. Cada página mostra a sua pontuação e aplica em lote pelos presets **Rec.** (só Seguros), **Seguro** (Seguros e Visuais) e **Avanç.** (Seguros e Moderados); ajustes de Cuidado nunca entram em preset. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
 
 | Tela | Função |
 |---|---|
