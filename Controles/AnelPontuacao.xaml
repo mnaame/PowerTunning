@@ -1,0 +1,33 @@
+<!--
+  Anel de pontuação: um círculo cinza (a "trilha") e, por cima, um arco azul que vai
+  de 0 a 360 graus conforme o Valor (0 a 100). O arco é calculado no .xaml.cs.
+
+  Tudo é desenhado num quadrado de 120x120 dentro de um Viewbox: o Viewbox estica o
+  desenho para o tamanho que o controle receber (Width/Height), sem perder a nitidez.
+-->
+<UserControl x:Class="PowerTuning.Controles.AnelPontuacao"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="110" Height="110">
+
+    <Viewbox>
+        <Grid Width="120" Height="120">
+            <!-- Trilha: o círculo completo, apagado -->
+            <Ellipse Stroke="{StaticResource BordaBrush}" StrokeThickness="9" Margin="0" />
+
+            <!-- Arco: a parte "preenchida" da nota. Data é montado pelo código. -->
+            <Path x:Name="Arco" Stroke="{StaticResource DestaqueBrush}" StrokeThickness="9"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="TxtValor" Text="--" FontSize="26" FontWeight="Bold"
+                           HorizontalAlignment="Center" />
+                <Border Background="{StaticResource BordaBrush}" CornerRadius="4" Padding="6,1"
+                        HorizontalAlignment="Center" Margin="0,2,0,0">
+                    <TextBlock x:Name="TxtClassificacao" Text="..." FontSize="10"
+                               Foreground="{StaticResource TextoSecBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</UserControl>

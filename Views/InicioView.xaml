@@ -1,93 +1,295 @@
+<!--
+  Painel do Início, de cima para baixo:
+    1. Pontuação de otimização (anel, etiquetas, barras por domínio e atalhos)
+    2. Visão geral do sistema (4 cartões com gráfico dos últimos 60 segundos)
+    3. Sistema (contagens) e Ações rápidas
+    4. Hardware
+  Os botões que levam a outras telas guardam no Tag o tipo da tela ({x:Type ...}).
+-->
 <UserControl x:Class="PowerTuning.Views.InicioView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles"
+             xmlns:v="clr-namespace:PowerTuning.Views"
              Loaded="Tela_Loaded" Unloaded="Tela_Unloaded">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <TextBlock Text="Visão geral" Style="{StaticResource Titulo}" />
-            <TextBlock Text="Informações do computador, atualizadas a cada 2 segundos."
-                       Style="{StaticResource TextoSecundario}" Margin="0,4,0,20" />
 
-            <!-- UniformGrid: divide o espaço em colunas de tamanho igual -->
-            <UniformGrid Columns="2">
-                <Border Style="{StaticResource Cartao}">
+            <!-- ============ 1. Pontuação ============ -->
+            <Border Style="{StaticResource Cartao}" Padding="20" Margin="0,0,12,24">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                        <c:AnelPontuacao x:Name="Anel" />
+                        <TextBlock Text="Pontuação de otimização" Style="{StaticResource TextoSecundario}"
+                                   FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <WrapPanel>
+                            <Border Style="{StaticResource Etiqueta}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Laptop16" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="TxtResumoHardware" Text="Lendo o hardware..." />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Etiqueta}">
+                                <TextBlock x:Name="TxtAtivos" Text="Otimizações ativas: ..." />
+                            </Border>
+                            <Border x:Name="EtiquetaGanho" Style="{StaticResource EtiquetaDestaque}" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Sparkle16" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="TxtGanho" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+
+                        <TextBlock x:Name="TxtFrase" Style="{StaticResource TextoSecundario}" Margin="0,2,0,14"
+                                   Text="Calculando a pontuação..." />
+
+                        <UniformGrid Columns="3">
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock x:Name="TxtDesempenho" Text="Desempenho" FontSize="11" FontWeight="SemiBold" />
+                                <ProgressBar x:Name="BarraDesempenho" Height="4" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,16,0">
+                                <TextBlock x:Name="TxtPrivacidade" Text="Privacidade" FontSize="11" FontWeight="SemiBold" />
+                                <ProgressBar x:Name="BarraPrivacidade" Height="4" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtUsabilidade" Text="Usabilidade" FontSize="11" FontWeight="SemiBold" />
+                                <ProgressBar x:Name="BarraUsabilidade" Height="4" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Width="220" Margin="24,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Ajustar por domínio" Style="{StaticResource TextoSecundario}"
+                                   FontSize="12" Margin="0,0,0,8" />
+                        <ui:Button Tag="{x:Type v:OtimizarPagina}" Click="IrPara_Click" Icon="{ui:SymbolIcon Rocket20}"
+                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,6">
+                            <Grid>
+                                <TextBlock Text="Desempenho" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" />
+                            </Grid>
+                        </ui:Button>
+                        <ui:Button Tag="{x:Type v:PrivacidadePagina}" Click="IrPara_Click" Icon="{ui:SymbolIcon EyeOff20}"
+                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,6">
+                            <Grid>
+                                <TextBlock Text="Privacidade" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" />
+                            </Grid>
+                        </ui:Button>
+                        <ui:Button Tag="{x:Type v:RecursosPagina}" Click="IrPara_Click" Icon="{ui:SymbolIcon Options20}"
+                                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <Grid>
+                                <TextBlock Text="Usabilidade" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" />
+                            </Grid>
+                        </ui:Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ============ 2. Visão geral do sistema (ao vivo) ============ -->
+            <TextBlock Text="Visão geral do sistema" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+            <UniformGrid Columns="4" Margin="0,0,0,12">
+                <Border Style="{StaticResource Cartao}" Padding="0" Height="150">
+                    <Grid>
+                        <c:MiniGrafico x:Name="GraficoCpu" Maximo="100" Height="64" VerticalAlignment="Bottom" />
+                        <StackPanel Margin="16,14">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="DeveloperBoard20" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Uso da CPU" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtCpuValor" Text="--" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock x:Name="TxtCpuDetalhe" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Padding="0" Height="150">
+                    <Grid>
+                        <c:MiniGrafico x:Name="GraficoRam" Maximo="100" Height="64" VerticalAlignment="Bottom" />
+                        <StackPanel Margin="16,14">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Ram20" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Uso da RAM" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtRamValor" Text="--" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock x:Name="TxtRamDetalhe" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Padding="0" Height="150">
+                    <Grid>
+                        <c:MiniGrafico x:Name="GraficoDisco" Maximo="100" Height="64" VerticalAlignment="Bottom" />
+                        <StackPanel Margin="16,14">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="HardDrive20" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Uso do disco" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtDiscoValor" Text="--" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock Text="tempo ativo" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Cartao}" Padding="0" Height="150">
+                    <Grid>
+                        <!-- Rede não tem teto fixo: Maximo 0 = a escala se ajusta ao maior valor dos últimos 60 s -->
+                        <c:MiniGrafico x:Name="GraficoRede" Height="64" VerticalAlignment="Bottom" />
+                        <StackPanel Margin="16,14">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Globe20" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Uso da rede" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtRedeValor" Text="--" FontSize="24" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock x:Name="TxtRedeDetalhe" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </UniformGrid>
+
+            <!-- ============ 3. Sistema e Ações rápidas ============ -->
+            <UniformGrid Columns="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource Cartao}" Padding="0">
                     <StackPanel>
-                        <TextBlock Text="SISTEMA" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtWindows" Style="{StaticResource ValorCartao}" Text="..." />
-                        <TextBlock x:Name="TxtBuild" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
+                        <TextBlock Text="Sistema" FontWeight="SemiBold" Margin="16,14" />
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:AppsView}" Click="IrPara_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="AppsList20" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="1" Text="Programas instalados" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" x:Name="TxtQtdProgramas" Text="..." Margin="0,0,12,0"
+                                           Foreground="{StaticResource TextoSecBrush}" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Grid.Column="3" Symbol="ChevronRight16" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:ProcessosView}" Click="IrPara_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="TaskListLtr20" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="1" Text="Processos" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" x:Name="TxtQtdProcessos" Text="..." Margin="0,0,12,0"
+                                           Foreground="{StaticResource TextoSecBrush}" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Grid.Column="3" Symbol="ChevronRight16" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:ServicosView}" Click="IrPara_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="WrenchScrewdriver20" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="1" Text="Serviços" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" x:Name="TxtQtdServicos" Text="..." Margin="0,0,12,0"
+                                           Foreground="{StaticResource TextoSecBrush}" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Grid.Column="3" Symbol="ChevronRight16" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Cartao}">
+                <Border Style="{StaticResource Cartao}" Padding="0">
                     <StackPanel>
-                        <TextBlock Text="COMPUTADOR" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtComputador" Style="{StaticResource ValorCartao}" Text="..." />
-                        <TextBlock x:Name="TxtLigado" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="PROCESSADOR" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtCpu" Style="{StaticResource ValorCartao}" Text="..." />
-                        <TextBlock x:Name="TxtCpuUso" Style="{StaticResource TextoSecundario}" Margin="0,4,0,6" />
-                        <ProgressBar x:Name="BarraCpu" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtRam" Style="{StaticResource ValorCartao}" Text="..." />
-                        <TextBlock x:Name="TxtRamUso" Style="{StaticResource TextoSecundario}" Margin="0,4,0,6" />
-                        <ProgressBar x:Name="BarraRam" />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtGpu" Style="{StaticResource ValorCartao}" Text="Carregando..." />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="PLACA-MÃE" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtPlacaMae" Style="{StaticResource ValorCartao}" Text="Carregando..." />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="BIOS / UEFI" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtBios" Style="{StaticResource ValorCartao}" Text="Carregando..." />
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Cartao}">
-                    <StackPanel>
-                        <TextBlock Text="REDE" Style="{StaticResource RotuloCartao}" />
-                        <TextBlock x:Name="TxtIp" Style="{StaticResource ValorCartao}" Text="..." />
+                        <TextBlock Text="Ações rápidas" FontWeight="SemiBold" Margin="16,14" />
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:OtimizarPagina}" Click="IrPara_Click">
+                            <Grid>
+                                <ui:SymbolIcon Symbol="Rocket20" HorizontalAlignment="Left" />
+                                <TextBlock Text="Otimizar o sistema" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:ReparoView}" Click="IrPara_Click">
+                            <Grid>
+                                <ui:SymbolIcon Symbol="Wrench20" HorizontalAlignment="Left" />
+                                <TextBlock Text="Reparar problemas do Windows" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource LinhaClicavel}" Tag="{x:Type v:LimpezaView}" Click="IrPara_Click">
+                            <Grid>
+                                <ui:SymbolIcon Symbol="Broom20" HorizontalAlignment="Left" />
+                                <TextBlock Text="Limpar arquivos temporários" Margin="32,0,0,0" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="ChevronRight16" HorizontalAlignment="Right" Foreground="{StaticResource TextoSecBrush}" />
+                            </Grid>
+                        </Button>
                     </StackPanel>
                 </Border>
             </UniformGrid>
 
-            <!-- Discos: a lista é montada pelo código (ItemsSource) -->
-            <Border Style="{StaticResource Cartao}">
+            <!-- ============ 4. Hardware ============ -->
+            <Border Style="{StaticResource Cartao}" Padding="20,16">
                 <StackPanel>
-                    <TextBlock Text="DISCOS" Style="{StaticResource RotuloCartao}" />
+                    <TextBlock Text="Hardware" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="SISTEMA" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtWindows" Text="..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtBuild" Style="{StaticResource TextoSecundario}" FontSize="12" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="COMPUTADOR" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtComputador" Text="..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="TxtLigado" Style="{StaticResource TextoSecundario}" FontSize="12" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="PROCESSADOR" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtCpu" Text="..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="MEMÓRIA RAM" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtRam" Text="..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtGpu" Text="Carregando..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="PLACA-MÃE" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtPlacaMae" Text="Carregando..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="BIOS / UEFI" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtBios" Text="Carregando..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,12">
+                            <TextBlock Text="REDE" Style="{StaticResource RotuloCartao}" />
+                            <TextBlock x:Name="TxtIp" Text="..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </UniformGrid>
+
+                    <!-- Discos: a lista é montada pelo código (ItemsSource) -->
+                    <TextBlock Text="DISCOS" Style="{StaticResource RotuloCartao}" Margin="0,4,0,0" />
                     <ItemsControl x:Name="ListaDiscos">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="0,6,0,10">
+                                <StackPanel Margin="0,6,0,8">
                                     <Grid>
                                         <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" />
                                         <TextBlock Text="{Binding Detalhe}" HorizontalAlignment="Right"
                                                    Style="{StaticResource TextoSecundario}" />
                                     </Grid>
-                                    <ProgressBar Value="{Binding PercentualUsado, Mode=OneWay}" Margin="0,6,0,0" />
+                                    <ProgressBar Value="{Binding PercentualUsado, Mode=OneWay}" Height="4" Margin="0,6,0,0" />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

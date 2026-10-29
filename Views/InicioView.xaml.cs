@@ -1,6 +1,9 @@
+using System.Diagnostics;
+using System.ServiceProcess;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using PowerTuning.Ajustes;
 using PowerTuning.Core;
 
 namespace PowerTuning.Views;
@@ -8,37 +11,31 @@ namespace PowerTuning.Views;
 public partial class InicioView : UserControl
 {
     // DispatcherTimer roda o código na thread da interface, então pode mexer na tela direto
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly MonitorDesempenho _monitor = new();
+    private bool _lendo;         // evita duas leituras ao mesmo tempo, se uma demorar mais de 1 s
+    private int _segundos;
     private bool _infoFixaCarregada;
 
     public InicioView()
     {
         InitializeComponent();
-        _timer.Tick += (_, _) => AtualizarDinamico();
+        _timer.Tick += async (_, _) => await AtualizarAoVivoAsync();
     }
 
     private async void Tela_Loaded(object sender, RoutedEventArgs e)
     {
-        AtualizarDinamico();
         _timer.Start();
-
-        if (_infoFixaCarregada) return;
-        _infoFixaCarregada = true;
-
         try
         {
-            TxtWindows.Text = SistemaInfo.VersaoWindows();
-            TxtBuild.Text = SistemaInfo.BuildWindows();
-            TxtComputador.Text = Environment.MachineName;
-            TxtCpu.Text = SistemaInfo.NomeProcessador();
-            ListaDiscos.ItemsSource = SistemaInfo.Discos();
+            // A pontuação é recalculada sempre que o Início aparece: ajustes podem ter
+            // sido ligados ou desligados nas outras telas
+            await AtualizarPontuacaoAsync();
+            await AtualizarContagensAsync();
 
-            // WMI e rede podem demorar: rodamos fora da thread da interface (Task.Run)
-            // para a janela não "congelar". O await volta para a interface ao terminar.
-            TxtGpu.Text = await Task.Run(() => SistemaInfo.PlacasDeVideo());
-            TxtPlacaMae.Text = await Task.Run(() => SistemaInfo.PlacaMae());
-            TxtBios.Text = await Task.Run(() => SistemaInfo.Bios());
-            TxtIp.Text = await Task.Run(() => Rede.IpPrincipal());
+            if (_infoFixaCarregada) return;
+            _infoFixaCarregada = true;
+            await CarregarHardwareAsync();
         }
         catch (Exception ex)
         {
@@ -48,17 +45,124 @@ public partial class InicioView : UserControl
 
     private void Tela_Unloaded(object sender, RoutedEventArgs e) => _timer.Stop();
 
-    private void AtualizarDinamico()
+    /// <summary>Botões que levam a outra tela: o Tag tem o tipo da tela (ex.: typeof(ReparoView)).</summary>
+    private void IrPara_Click(object sender, RoutedEventArgs e)
     {
-        var cpu = SistemaInfo.UsoCpu();
-        TxtCpuUso.Text = $"{Environment.ProcessorCount} threads · uso atual {cpu:0}%";
-        BarraCpu.Value = cpu;
+        if (sender is FrameworkElement { Tag: Type tela }) MainWindow.IrPara(tela);
+    }
 
-        var (total, emUso, percentual) = SistemaInfo.Memoria();
-        TxtRam.Text = Formato.Bytes(total);
-        TxtRamUso.Text = $"{Formato.Bytes(emUso)} em uso ({percentual}%)";
-        BarraRam.Value = percentual;
+    // ---------- 1. Pontuação ----------
 
-        TxtLigado.Text = $"Usuário {Environment.UserName} · ligado há {SistemaInfo.TempoLigado()}";
+    private async Task AtualizarPontuacaoAsync()
+    {
+        var resultado = await Task.Run(Pontuacao.Calcular);
+
+        Anel.Valor = resultado.Percentual;
+        Anel.Classificacao = resultado.Classificacao;
+        TxtAtivos.Text = $"Otimizações ativas: {resultado.Ativos} / {resultado.Total}";
+
+        EtiquetaGanho.Visibility = resultado.GanhoPossivel > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TxtGanho.Text = $"Ganho possível: +{resultado.GanhoPossivel} pts";
+
+        TxtFrase.Text = resultado.Classificacao switch
+        {
+            "Excelente" => "Este PC já está com quase todos os ajustes seguros e moderados ligados.",
+            "Bom" => "Este PC está bem ajustado. Escolha um domínio ao lado para ver o que ainda falta.",
+            _ => "Ainda há vários ajustes seguros desligados. Escolha um domínio ao lado para começar.",
+        };
+
+        foreach (var nota in resultado.Dominios)
+        {
+            var (texto, barra) = nota.Dominio switch
+            {
+                Dominio.Desempenho => (TxtDesempenho, BarraDesempenho),
+                Dominio.Privacidade => (TxtPrivacidade, BarraPrivacidade),
+                _ => (TxtUsabilidade, BarraUsabilidade),
+            };
+            texto.Text = $"{nota.Dominio}: {nota.Percentual}%";
+            barra.Value = nota.Percentual;
+        }
+    }
+
+    // ---------- 2. Ao vivo ----------
+
+    private async Task AtualizarAoVivoAsync()
+    {
+        if (_lendo) return;
+        _lendo = true;
+        try
+        {
+            var leitura = await Task.Run(_monitor.Ler);
+
+            TxtCpuValor.Text = $"{leitura.Cpu:0}%";
+            TxtCpuDetalhe.Text = $"{Environment.ProcessorCount} threads · ligado há {SistemaInfo.TempoLigado()}";
+            GraficoCpu.Adicionar(leitura.Cpu);
+
+            TxtRamValor.Text = $"{leitura.Ram}%";
+            TxtRamDetalhe.Text = $"{Formato.Bytes(leitura.RamEmUso)} em uso";
+            GraficoRam.Adicionar(leitura.Ram);
+
+            TxtDiscoValor.Text = $"{leitura.Disco:0}%";
+            GraficoDisco.Adicionar(leitura.Disco);
+
+            TxtRedeValor.Text = $"↓ {Formato.Bytes(leitura.RecebidoPorSegundo)}/s";
+            TxtRedeDetalhe.Text = $"↑ {Formato.Bytes(leitura.EnvioPorSegundo)}/s enviados";
+            GraficoRede.Adicionar(leitura.RecebidoPorSegundo + leitura.EnvioPorSegundo);
+
+            // As contagens mudam devagar: basta atualizar a cada 10 segundos
+            if (++_segundos % 10 == 0) await AtualizarContagensAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Início (ao vivo): {ex.Message}");
+        }
+        finally
+        {
+            _lendo = false;
+        }
+    }
+
+    // ---------- 3. Sistema ----------
+
+    private async Task AtualizarContagensAsync()
+    {
+        var (programas, processos, servicos) = await Task.Run(() =>
+        {
+            // Process e ServiceController seguram recursos do Windows: Dispose em cada um
+            var listaProcessos = Process.GetProcesses();
+            var totalProcessos = listaProcessos.Length;
+            foreach (var p in listaProcessos) p.Dispose();
+
+            var listaServicos = ServiceController.GetServices();
+            var totalServicos = listaServicos.Length;
+            foreach (var s in listaServicos) s.Dispose();
+
+            return (Apps.ListarProgramas().Count, totalProcessos, totalServicos);
+        });
+
+        TxtQtdProgramas.Text = programas.ToString();
+        TxtQtdProcessos.Text = processos.ToString();
+        TxtQtdServicos.Text = servicos.ToString();
+    }
+
+    // ---------- 4. Hardware ----------
+
+    private async Task CarregarHardwareAsync()
+    {
+        TxtWindows.Text = SistemaInfo.VersaoWindows();
+        TxtBuild.Text = SistemaInfo.BuildWindows();
+        TxtComputador.Text = Environment.MachineName;
+        TxtLigado.Text = $"Usuário {Environment.UserName}";
+        TxtCpu.Text = SistemaInfo.NomeProcessador();
+        TxtRam.Text = Formato.Bytes(SistemaInfo.Memoria().Total);
+        ListaDiscos.ItemsSource = SistemaInfo.Discos();
+
+        // WMI e rede podem demorar: rodamos fora da thread da interface (Task.Run)
+        // para a janela não "congelar". O await volta para a interface ao terminar.
+        TxtResumoHardware.Text = await Task.Run(SistemaInfo.ResumoHardware);
+        TxtGpu.Text = await Task.Run(SistemaInfo.PlacasDeVideo);
+        TxtPlacaMae.Text = await Task.Run(SistemaInfo.PlacaMae);
+        TxtBios.Text = await Task.Run(SistemaInfo.Bios);
+        TxtIp.Text = await Task.Run(Rede.IpPrincipal);
     }
 }

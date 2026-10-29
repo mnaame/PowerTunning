@@ -8,7 +8,7 @@ São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer, a
 
 | Tela | Função |
 |---|---|
-| Início | Windows, build, CPU, RAM, GPU, placa-mãe, BIOS, discos e IP, com CPU/RAM ao vivo |
+| Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
 | Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
 | Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
@@ -46,6 +46,7 @@ O executável fica em `publish\PowerTuning.exe` (~62 MB). Ele já leva o .NET de
 ```
 PowerTuning/
 ├─ App.xaml / MainWindow.xaml   Entrada do app (tema, detecção de VM) e janela com menu lateral
+├─ Controles/                   Peças reutilizáveis: anel de pontuação e minigráfico
 ├─ Themes/Cores.xaml            A paleta azul e preta: o único lugar com cores
 ├─ Themes/Estilos.xaml          Estilos próprios (o "CSS" do app)
 ├─ Views/                       As telas (AjustesPagina = Otimizar, Privacidade, Recursos e aba da Rede)

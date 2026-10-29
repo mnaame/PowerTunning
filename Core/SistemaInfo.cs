@@ -74,6 +74,53 @@ public static class SistemaInfo
     public static string PlacaMae() => ConsultarWmi("Win32_BaseBoard", "Manufacturer", "Product");
     public static string Bios() => ConsultarWmi("Win32_BIOS", "Manufacturer", "SMBIOSBIOSVersion");
 
+    /// <summary>Núcleos físicos (Environment.ProcessorCount conta threads, que costumam ser o dobro).</summary>
+    public static int Nucleos()
+    {
+        var texto = ConsultarWmi("Win32_Processor", "NumberOfCores");
+        // Com dois processadores físicos, o WMI devolve "8 + 8"
+        return texto.Split('+').Sum(parte => int.TryParse(parte.Trim(), out var n) ? n : 0);
+    }
+
+    /// <summary>
+    /// "SSD" ou "HD" para o disco onde o Windows está instalado. Usa a parte de
+    /// armazenamento do WMI (root\Microsoft\Windows\Storage), a mesma do Get-PhysicalDisk.
+    /// </summary>
+    public static string TipoDiscoDoWindows()
+    {
+        try
+        {
+            var letra = Path.GetPathRoot(Environment.SystemDirectory)![0];
+            const string escopo = @"root\Microsoft\Windows\Storage";
+
+            using var particoes = new ManagementObjectSearcher(escopo, $"SELECT DiskNumber FROM MSFT_Partition WHERE DriveLetter = '{letra}'");
+            var numero = particoes.Get().Cast<ManagementBaseObject>().Select(p => p["DiskNumber"]?.ToString()).FirstOrDefault();
+            if (numero is null) return "";
+
+            using var discos = new ManagementObjectSearcher(escopo, $"SELECT MediaType FROM MSFT_PhysicalDisk WHERE DeviceId = '{numero}'");
+            var tipo = discos.Get().Cast<ManagementBaseObject>().Select(d => Convert.ToInt32(d["MediaType"])).FirstOrDefault();
+            return tipo switch { 4 => "SSD", 3 => "HD", _ => "" }; // 0 = não informado (comum em VM)
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Tipo do disco: {ex.Message}");
+            return "";
+        }
+    }
+
+    /// <summary>Resumo curto para o chip do Início: "6 núcleos · 16 GB RAM · SSD · Windows 11".</summary>
+    public static string ResumoHardware()
+    {
+        var partes = new List<string>();
+        var nucleos = Nucleos();
+        if (nucleos > 0) partes.Add($"{nucleos} núcleos");
+        partes.Add($"{Math.Round(Memoria().Total / 1024.0 / 1024 / 1024)} GB RAM");
+        var disco = TipoDiscoDoWindows();
+        if (disco.Length > 0) partes.Add(disco);
+        partes.Add(VersaoWindows().Contains("Windows 11") ? "Windows 11" : "Windows 10");
+        return string.Join(" · ", partes);
+    }
+
     // ---------- 3) Funções nativas (P/Invoke) ----------
 
     // Estrutura que a função GlobalMemoryStatusEx preenche (copiada da documentação da Microsoft)

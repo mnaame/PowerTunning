@@ -23,6 +23,15 @@ public partial class MainWindow : FluentWindow
     }
 
     /// <summary>
+    /// Abre uma tela pelo menu, como se o usuário tivesse clicado nele (o item fica marcado).
+    /// Uso, de qualquer tela: MainWindow.IrPara(typeof(LimpezaView)).
+    /// </summary>
+    public static void IrPara(Type tela)
+    {
+        if (Application.Current.MainWindow is MainWindow janela) janela.Navegacao.Navigate(tela);
+    }
+
+    /// <summary>
     /// O menu (NavigationView) pede uma tela pelo tipo, por exemplo typeof(LimpezaView), e
     /// esta classe entrega. Cada tela é criada uma vez e guardada, para não perder o estado
     /// (busca digitada, listas carregadas) ao trocar de menu.

@@ -274,4 +274,46 @@
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
 
+    <!-- ============ Painel (Início e cabeçalho das páginas de ajustes) ============ -->
+
+    <!-- Etiqueta informativa (não clicável): "Otimizações ativas 74/114" -->
+    <Style x:Key="Etiqueta" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BordaBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="0,0,8,6" />
+        <Setter Property="TextElement.FontSize" Value="12" />
+    </Style>
+
+    <!-- Mesma etiqueta em azul, para o número que mais importa -->
+    <Style x:Key="EtiquetaDestaque" TargetType="Border" BasedOn="{StaticResource Etiqueta}">
+        <Setter Property="Background" Value="{StaticResource DestaqueBrush}" />
+        <Setter Property="TextElement.Foreground" Value="White" />
+    </Style>
+
+    <!--
+      Linha clicável de lista (cartões Sistema e Ações rápidas): ícone, texto, número e seta.
+      É um botão com o visual trocado: o Template diz como ele é desenhado.
+    -->
+    <Style x:Key="LinhaClicavel" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Fundo" Background="Transparent" BorderBrush="{StaticResource BordaBrush}"
+                            BorderThickness="0,1,0,0" Padding="16,12">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fundo" Property="Background" Value="{StaticResource BordaBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>
