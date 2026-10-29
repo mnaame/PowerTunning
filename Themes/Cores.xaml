@@ -55,5 +55,7 @@
     <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="{StaticResource SucessoCor}" />
     <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="{StaticResource AvisoCor}" />
     <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{StaticResource PerigoCor}" />
+    <!-- Botões Appearance="Danger" -->
+    <Color x:Key="PaletteRedColor">#E5484D</Color>
 
 </ResourceDictionary>

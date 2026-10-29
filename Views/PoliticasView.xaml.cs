@@ -40,11 +40,7 @@ public partial class PoliticasView : UserControl
         }
     }
 
-    private void Busca_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        DicaBusca.Visibility = TxtBusca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        AplicarFiltro();
-    }
+    private void Busca_TextChanged(object sender, TextChangedEventArgs e) => AplicarFiltro();
 
     private void AplicarFiltro()
     {

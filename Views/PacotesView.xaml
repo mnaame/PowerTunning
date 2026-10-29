@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerTuning.Views.PacotesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              Loaded="Tela_Loaded">
     <Grid>
         <Grid.RowDefinitions>
@@ -25,11 +26,9 @@
         </WrapPanel>
 
         <DockPanel x:Name="PainelBusca" Grid.Row="2" Margin="0,0,0,10" Visibility="Collapsed">
-            <Button DockPanel.Dock="Right" Content="Buscar" Margin="8,0,0,0" Click="Buscar_Click" />
-            <Grid>
-                <TextBox x:Name="TxtBusca" KeyDown="TxtBusca_KeyDown" VerticalContentAlignment="Center" TextChanged="Busca_TextChanged" />
-                <TextBlock x:Name="DicaBusca" Text="Nome do programa (ex.: anydesk, 7zip, vlc) e Enter..." Style="{StaticResource Dica}" />
-            </Grid>
+            <ui:Button Appearance="Primary" DockPanel.Dock="Right" Content="Buscar" Margin="8,0,0,0" Click="Buscar_Click" />
+            <ui:TextBox x:Name="TxtBusca" KeyDown="TxtBusca_KeyDown"
+                    PlaceholderText="Nome do programa (ex.: anydesk, 7zip, vlc) e Enter..." Icon="{ui:SymbolIcon Search20}" />
         </DockPanel>
 
         <DataGrid x:Name="Grade" Grid.Row="3">
@@ -43,12 +42,12 @@
         </DataGrid>
 
         <WrapPanel x:Name="PainelAcoes" Grid.Row="4" Margin="0,12,0,4">
-            <Button x:Name="BtnInstalar" Content="Instalar selecionado" Tag="install" Click="Acao_Click" />
-            <Button x:Name="BtnAtualizar" Content="Atualizar selecionado" Tag="upgrade" Click="Acao_Click" />
-            <Button x:Name="BtnAtualizarTodos" Content="Atualizar todos" Click="AtualizarTodos_Click" />
-            <Button x:Name="BtnDesinstalar" Content="Desinstalar selecionado" Style="{StaticResource BotaoPerigo}" Tag="uninstall" Click="Acao_Click" />
-            <Button Content="Recarregar" Style="{StaticResource BotaoSecundario}" Click="Recarregar_Click" />
-            <Button x:Name="BtnCancelar" Content="Cancelar" Style="{StaticResource BotaoSecundario}" Click="Cancelar_Click" IsEnabled="False" />
+            <ui:Button Appearance="Primary" x:Name="BtnInstalar" Content="Instalar selecionado" Tag="install" Click="Acao_Click" Margin="0,0,8,8" />
+            <ui:Button Appearance="Primary" x:Name="BtnAtualizar" Content="Atualizar selecionado" Tag="upgrade" Click="Acao_Click" Margin="0,0,8,8" />
+            <ui:Button Appearance="Primary" x:Name="BtnAtualizarTodos" Content="Atualizar todos" Click="AtualizarTodos_Click" Margin="0,0,8,8" />
+            <ui:Button x:Name="BtnDesinstalar" Content="Desinstalar selecionado" Appearance="Danger" Tag="uninstall" Click="Acao_Click" Margin="0,0,8,8" />
+            <ui:Button Content="Recarregar" Click="Recarregar_Click" Margin="0,0,8,8" />
+            <ui:Button x:Name="BtnCancelar" Content="Cancelar" Click="Cancelar_Click" IsEnabled="False" Margin="0,0,8,8" />
         </WrapPanel>
 
         <TextBox x:Name="TxtConsole" Grid.Row="5" Style="{StaticResource Console}" />

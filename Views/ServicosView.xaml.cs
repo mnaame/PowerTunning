@@ -39,7 +39,7 @@ public partial class ServicosView : UserControl
             _servicos.Clear();
             foreach (var servico in lista) _servicos.Add(servico);
 
-            TxtContagem.Text = $"{_servicos.Count} serviços";
+            AtualizarContagem();
             TxtStatus.Text = "";
 
             if (selecionarNome != null)
@@ -66,6 +66,16 @@ public partial class ServicosView : UserControl
     private void Busca_TextChanged(object sender, TextChangedEventArgs e)
     {
         _visao?.Refresh();
+        AtualizarContagem();
+    }
+
+    /// <summary>Título com o total, ou "12 de 281" quando há busca.</summary>
+    private void AtualizarContagem()
+    {
+        var visiveis = _visao.Cast<object>().Count();
+        TxtTitulo.Text = visiveis == _servicos.Count
+            ? $"Serviços ({_servicos.Count})"
+            : $"Serviços ({visiveis} de {_servicos.Count})";
     }
 
     private ServicoItem? Selecionado()

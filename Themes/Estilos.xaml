@@ -151,45 +151,21 @@
     </Style>
 
     <!-- ============ Tabela (DataGrid) ============ -->
-    <Style TargetType="DataGrid">
-        <Setter Property="Background" Value="{StaticResource CartaoBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
-        <Setter Property="RowBackground" Value="{StaticResource CartaoBrush}" />
-        <Setter Property="AlternatingRowBackground" Value="{StaticResource FundoBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BordaBrush}" />
-        <Setter Property="GridLinesVisibility" Value="None" />
-        <Setter Property="HeadersVisibility" Value="Column" />
+    <!--
+      O visual vem do WPF-UI: BasedOn="{StaticResource {x:Type DataGrid}}" quer dizer
+      "comece pelo estilo padrão do DataGrid (o do WPF-UI) e mude só isto". Aqui ficam só as
+      regras de comportamento, iguais em todas as tabelas do app.
+    -->
+    <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
         <Setter Property="AutoGenerateColumns" Value="False" />
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="SelectionMode" Value="Single" />
         <Setter Property="CanUserAddRows" Value="False" />
-        <Setter Property="RowHeight" Value="30" />
-        <Style.Resources>
-            <!-- Cor da linha selecionada (com e sem foco) -->
-            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource DestaqueCor}" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource DestaqueCor}" Opacity="0.6" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White" />
-        </Style.Resources>
-    </Style>
-
-    <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="DataGridColumnHeader">
-                    <Border Background="{StaticResource CartaoBrush}" Padding="8,8"
-                            BorderBrush="{StaticResource BordaBrush}" BorderThickness="0,0,0,1">
-                        <ContentPresenter VerticalAlignment="Center" />
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style TargetType="DataGridCell">
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="GridLinesVisibility" Value="None" />
+        <Setter Property="RowHeight" Value="34" />
+        <Setter Property="Background" Value="{StaticResource CartaoBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BordaBrush}" />
     </Style>
 
     <!-- ============ Chip (filtro de categoria) ============ -->

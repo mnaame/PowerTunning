@@ -62,18 +62,21 @@ public partial class ProcessosView : UserControl
                          $"{_processos.Sum(p => p.Threads)} threads. Clique no título da coluna para ordenar.";
     }
 
-    private void Busca_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        DicaBusca.Visibility = TxtBusca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        AplicarFiltro();
-    }
+    private void Busca_TextChanged(object sender, TextChangedEventArgs e) => AplicarFiltro();
 
     private void AplicarFiltro()
     {
         if (Grade.ItemsSource == null) return;
         var termo = TxtBusca.Text.Trim();
-        CollectionViewSource.GetDefaultView(Grade.ItemsSource).Filter = o =>
+        var visao = CollectionViewSource.GetDefaultView(Grade.ItemsSource);
+        visao.Filter = o =>
             o is ProcessoItem p && (termo.Length == 0 || p.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase) || p.Pid.ToString() == termo);
+
+        // Título com o total, ou "12 de 165" quando há filtro
+        var visiveis = visao.Cast<object>().Count();
+        TxtTitulo.Text = visiveis == _processos.Count
+            ? $"Processos ({_processos.Count})"
+            : $"Processos ({visiveis} de {_processos.Count})";
     }
 
     private async void Finalizar_Click(object sender, RoutedEventArgs e)

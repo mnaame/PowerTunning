@@ -65,9 +65,6 @@ public partial class PacotesView : UserControl
         }
     }
 
-    private void Busca_TextChanged(object sender, TextChangedEventArgs e) =>
-        DicaBusca.Visibility = TxtBusca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-
     private async void TxtBusca_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) await BuscarAsync();
@@ -139,8 +136,11 @@ public partial class PacotesView : UserControl
 
     private void Escrever(string texto)
     {
-        // Linhas de barra de progresso do winget (█▒) poluem o console; mostramos só o resto
+        // O winget desenha animações que poluem o console: a barra de progresso (█▒) e o
+        // "girar" (linhas com um único - \ | /). Mostramos só o resto. Uma linha "-----"
+        // inteira é o separador da tabela do winget e continua aparecendo.
         if (texto.Contains('█') || texto.Contains('▒')) return;
+        if (texto.Trim() is "-" or "\\" or "|" or "/") return;
         TxtConsole.AppendText(texto + Environment.NewLine);
         TxtConsole.ScrollToEnd();
     }
