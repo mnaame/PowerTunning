@@ -20,7 +20,7 @@ public static class CatalogoAjustes
             .Concat(Privacidade.Todos())
             .Concat(Desempenho.Todos())
             .Concat(Usabilidade.Todos())
-            .Concat(CatalogoAvancado.Todos())
+            .Concat(RedeOtimizacoes.Todos())
             .ToList();
 
         // Proteção contra Id repetido (fácil de acontecer ao copiar um bloco)

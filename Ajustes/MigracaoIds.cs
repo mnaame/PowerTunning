@@ -104,6 +104,13 @@ public static class MigracaoIds
         ["AutomaticRestartSignOn"] = "SegLoginAposAtualizacao",
         ["WPBT"] = "SegWpbt",
         ["VBS"] = "SegSemVbs",
+
+        // ----- Fase R4: Rede -----
+        ["P2PDelivery"] = "RedeEntregaP2P",
+        ["NetworkThrottling"] = "RedeLimiteMultimidia",
+        ["IPv6"] = "RedePreferirIPv4",
+        ["Nagle"] = "RedeNagle",
+        ["NetBIOS"] = "RedeNetBios",
     };
 
     public static void Aplicar()
