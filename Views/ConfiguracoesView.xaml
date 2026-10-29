@@ -6,7 +6,27 @@
         <StackPanel>
             <TextBlock Text="Configurações" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,16"
-                       Text="Dados da sua empresa para o relatório de atendimento entram aqui na Parte 2." />
+                       Text="Dados da sua empresa para o relatório do cliente, informações do app e créditos." />
+
+            <!-- ========== Empresa (cabeçalho do relatório) ========== -->
+            <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
+                <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Building20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Sua empresa (aparece no relatório do cliente)" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                    <TextBlock Text="Nome da empresa" Style="{StaticResource RotuloCartao}" />
+                    <ui:TextBox x:Name="TxtEmpresa" PlaceholderText="Ex.: Info Rápida Assistência Técnica" Margin="0,0,0,10" />
+                    <TextBlock Text="Contato" Style="{StaticResource RotuloCartao}" />
+                    <ui:TextBox x:Name="TxtContato" PlaceholderText="Ex.: (11) 99999-0000 · contato@empresa.com.br" Margin="0,0,0,10" />
+                    <TextBlock Text="Técnico responsável" Style="{StaticResource RotuloCartao}" />
+                    <ui:TextBox x:Name="TxtTecnico" PlaceholderText="Seu nome" Margin="0,0,0,12" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button Content="Salvar" Appearance="Primary" Icon="{ui:SymbolIcon Save20}" Click="SalvarEmpresa_Click" />
+                        <TextBlock x:Name="TxtEmpresaSalva" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
             <!-- ========== Sobre ========== -->
             <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">

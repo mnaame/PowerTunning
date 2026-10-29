@@ -24,6 +24,10 @@ public partial class ConfiguracoesView : UserControl
             : "PC físico: desenho com aceleração da placa de vídeo.";
 
         TxtPasta.Text = $"Dados e log: {Log.Pasta}";
+
+        TxtEmpresa.Text = Configuracoes.Obter(Relatorio.ChaveEmpresa) ?? "";
+        TxtContato.Text = Configuracoes.Obter(Relatorio.ChaveContato) ?? "";
+        TxtTecnico.Text = Configuracoes.Obter(Relatorio.ChaveTecnico) ?? "";
         Loaded += async (_, _) => await AtualizarAntigosAsync();
     }
 
@@ -56,6 +60,14 @@ public partial class ConfiguracoesView : UserControl
             TxtAntigos.Text = $"Erro: {ex.Message}";
             Log.Erro($"Ajustes antigos: {ex}");
         }
+    }
+
+    private void SalvarEmpresa_Click(object sender, RoutedEventArgs e)
+    {
+        Configuracoes.Definir(Relatorio.ChaveEmpresa, TxtEmpresa.Text.Trim());
+        Configuracoes.Definir(Relatorio.ChaveContato, TxtContato.Text.Trim());
+        Configuracoes.Definir(Relatorio.ChaveTecnico, TxtTecnico.Text.Trim());
+        TxtEmpresaSalva.Text = "Salvo. Vale para os próximos relatórios (e ao reabrir os antigos).";
     }
 
     private void AbrirPasta_Click(object sender, RoutedEventArgs e)

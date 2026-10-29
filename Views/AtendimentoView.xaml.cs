@@ -273,8 +273,6 @@ public partial class AtendimentoView : UserControl
                                    $"{sessao.Inicio:dd/MM/yyyy HH:mm} até {sessao.Fim:HH:mm} · " +
                                    $"{Atendimento.LerAcoes(sessao.Pasta).Count} ações registradas";
         ListaComparacao.ItemsSource = Comparacao.Comparar(antes, depois);
-        BtnAbrirRelatorio.Visibility = File.Exists(Path.Combine(sessao.Pasta, "relatorio.html"))
-            ? Visibility.Visible : Visibility.Collapsed;
 
         Atualizar();
         Rolagem.ScrollToTop();
@@ -291,9 +289,19 @@ public partial class AtendimentoView : UserControl
         Atualizar();
     }
 
+    /// <summary>Refaz o relatório antes de abrir: assim ele pega os dados da empresa mais recentes.</summary>
     private void AbrirRelatorio_Click(object sender, RoutedEventArgs e)
     {
-        if (_resultadoAberto is { } sessao) Sistema.Abrir(Path.Combine(sessao.Pasta, "relatorio.html"));
+        if (_resultadoAberto is not { } sessao) return;
+        try
+        {
+            Sistema.Abrir(Relatorio.Gerar(sessao));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Não foi possível gerar o relatório:\n\n{ex.Message}", "Relatório", MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Erro($"Relatório: {ex}");
+        }
     }
 
     private void AbrirPastaResultado_Click(object sender, RoutedEventArgs e)

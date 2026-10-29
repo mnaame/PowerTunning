@@ -151,6 +151,10 @@ public static class Atendimento
 
         Encerrar(sessao, "Concluído", depois.Data);
         Log.Info($"Atendimento concluído: {sessao.Cliente}");
+
+        // O relatório sai junto. Se falhar, o atendimento continua encerrado e dá para gerar depois.
+        try { Relatorio.Gerar(sessao); }
+        catch (Exception ex) { Log.Erro($"Gerar relatório: {ex}"); }
         return sessao;
     }
 
