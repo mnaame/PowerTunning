@@ -17,6 +17,7 @@ public static class CatalogoAjustes
     private static readonly Lazy<List<Ajuste>> _todos = new(() =>
     {
         var lista = MeusAjustes.Todos()
+            .Concat(Privacidade.Todos())
             .Concat(CatalogoRyTuneX.Todos())
             .Concat(CatalogoAvancado.Todos())
             .ToList();

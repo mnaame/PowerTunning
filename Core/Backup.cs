@@ -41,6 +41,52 @@ public static class Backup
         var dados = ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo);
         if (dados.Remove(idAjuste)) ArquivoJson.Gravar(Arquivo, dados);
     }
+
+    /// <summary>
+    /// Junta "novos" à foto do ajuste, sem trocar os valores que já estavam guardados.
+    /// Se o ajuste ainda não tinha foto, grava a lista inteira.
+    /// </summary>
+    public static void Complementar(string idAjuste, List<ValorSalvo> novos)
+    {
+        var dados = ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo);
+        if (!dados.TryGetValue(idAjuste, out var atuais))
+        {
+            dados[idAjuste] = novos;
+        }
+        else
+        {
+            var faltando = novos.Where(n => !atuais.Any(a => MesmoValor(a, n))).ToList();
+            if (faltando.Count == 0) return;
+            atuais.AddRange(faltando);
+        }
+        ArquivoJson.Gravar(Arquivo, dados);
+    }
+
+    /// <summary>
+    /// Passa a foto de um Id antigo para um Id novo (usado quando o catálogo é reescrito).
+    /// Se os dois existirem, junta: o que já estava no Id novo tem preferência.
+    /// </summary>
+    public static bool RenomearId(string antigo, string novo)
+    {
+        var dados = ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo);
+        if (!dados.Remove(antigo, out var valores)) return false;
+
+        if (dados.TryGetValue(novo, out var atuais))
+            atuais.AddRange(valores.Where(v => !atuais.Any(a => MesmoValor(a, v))));
+        else
+            dados[novo] = valores;
+
+        ArquivoJson.Gravar(Arquivo, dados);
+        return true;
+    }
+
+    /// <summary>Ids que têm foto guardada (inclusive de ajustes que não existem mais no catálogo).</summary>
+    public static List<string> Ids() => ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo).Keys.ToList();
+
+    private static bool MesmoValor(ValorSalvo a, ValorSalvo b) =>
+        a.Raiz == b.Raiz &&
+        string.Equals(a.Caminho, b.Caminho, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(a.Nome, b.Nome, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
@@ -59,6 +105,16 @@ public static class EstadosSalvos
         var dados = ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo);
         dados[idAjuste] = ligado;
         ArquivoJson.Gravar(Arquivo, dados);
+    }
+
+    /// <summary>Passa o estado de um Id antigo para um novo. Vários antigos num novo: ligado se algum estava.</summary>
+    public static bool RenomearId(string antigo, string novo)
+    {
+        var dados = ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo);
+        if (!dados.Remove(antigo, out var ligado)) return false;
+        dados[novo] = ligado || (dados.TryGetValue(novo, out var atual) && atual);
+        ArquivoJson.Gravar(Arquivo, dados);
+        return true;
     }
 }
 

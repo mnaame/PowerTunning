@@ -59,9 +59,10 @@ public static class MotorAjustes
         {
             Log.Info($"===== LIGANDO: {ajuste.Id} ({ajuste.Nome})");
 
-            // Só fotografa na PRIMEIRA vez, para preservar o estado realmente original
-            if (!Backup.Existe(ajuste.Id))
-                Backup.Guardar(ajuste.Id, Fotografar(ajuste));
+            // Valores já fotografados nunca são trocados (guardam o estado realmente original).
+            // Só entram na foto os valores que ainda não estavam lá: isso cobre um ajuste
+            // que ganhou passos novos numa versão nova do app.
+            Backup.Complementar(ajuste.Id, Fotografar(ajuste));
 
             var avisos = await ExecutarAsync(ajuste.Ligar);
             EstadosSalvos.Definir(ajuste.Id, true);

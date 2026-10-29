@@ -1,0 +1,66 @@
+using PowerTuning.Core;
+
+namespace PowerTuning.Ajustes;
+
+/// <summary>
+/// Quando um ajuste é reescrito e ganha um Id novo, o backup dos valores originais (e o
+/// estado salvo) continua gravado com o Id antigo. Sem esta conversão, o app perderia a
+/// referência para desfazer o que já foi aplicado num PC.
+///
+/// Roda uma vez a cada abertura do app (App.OnStartup). É seguro repetir: depois da
+/// primeira vez, os Ids antigos não existem mais nos arquivos e nada acontece.
+/// </summary>
+public static class MigracaoIds
+{
+    /// <summary>Id antigo → Id novo. Vários antigos podem apontar para o mesmo novo (ajustes que viraram um só).</summary>
+    private static readonly Dictionary<string, string> Mapa = new()
+    {
+        // ----- Fase R1: Privacidade, Telemetria de programas, IA e Copilot -----
+        ["AdvertisingID"] = "PrivIdAnuncios",
+        ["TailoredExperiences"] = "PrivDicasPersonalizadas",
+        ["CloudOptimizedContent"] = "PrivConteudoPromocional",
+        ["FeedbackNotifications"] = "PrivPedidosFeedback",
+        ["DiagnosticsToast"] = "PrivPedidosFeedback",
+        ["HandwritingDataSharing"] = "PrivDigitacao",
+        ["TextInputDataCollection"] = "PrivDigitacao",
+        ["InputPersonalization"] = "PrivDigitacao",
+        ["OnlineSpeechPrivacy"] = "PrivFalaOnline",
+        ["ClipboardSync"] = "PrivSincronizacao",
+        ["MessageSync"] = "PrivSincronizacao",
+        ["Cdp"] = "PrivEntreDispositivos",
+        ["VoiceActivation"] = "PrivAtivacaoVoz",
+        ["FindMyDevice"] = "PrivEncontrarDispositivo",
+        ["LocationFeatures"] = "PrivLocalizacao",
+        ["WebSearchResults"] = "PrivBuscaSemWeb",
+        ["Cortana"] = "PrivHistoricoBusca",
+        ["AppLaunchTracking"] = "PrivRastrearApps",
+        ["TimelineHistory"] = "PrivHistoricoAtividades",
+        ["TelemetryServices"] = "PrivServicosTelemetria",
+        ["EdgeTelemetry"] = "TelEdge",
+        ["EdgeDiscoverBar"] = "IAEdge",
+        ["ChromeTelemetry"] = "TelChrome",
+        ["FirefoxTelemetry"] = "TelFirefox",
+        ["NvidiaTelemetry"] = "TelNvidia",
+        ["VisualStudioTelemetry"] = "TelVisualStudio",
+        ["CoPilotAI"] = "IACopilot",
+        ["WindowsRecall"] = "IARecall",
+        ["WindowsAI"] = "IAAppsWindows",
+    };
+
+    public static void Aplicar()
+    {
+        try
+        {
+            foreach (var (antigo, novo) in Mapa)
+            {
+                var moveuBackup = Backup.RenomearId(antigo, novo);
+                var moveuEstado = EstadosSalvos.RenomearId(antigo, novo);
+                if (moveuBackup || moveuEstado) Log.Info($"Migração de Id: {antigo} -> {novo}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Migração de Ids: {ex}");
+        }
+    }
+}

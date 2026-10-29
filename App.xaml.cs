@@ -19,6 +19,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         Log.MigrarPastaAntiga();
+        Ajustes.MigracaoIds.Aplicar(); // backups de ajustes que mudaram de Id no catálogo novo
 
         // Em máquina virtual, desenhar pelo processador (sem aceleração da placa de vídeo).
         // Precisa ser feito antes da primeira janela existir.
