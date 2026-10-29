@@ -97,7 +97,7 @@ O interruptor aparece sozinho. Use "Ver o que este ajuste faz" na tela para conf
 
 ## Relatório para o cliente
 
-Ao finalizar um atendimento, o app gera `relatorio.html` na pasta do atendimento (`%LocalAppData%\PowerTuningtendimentos\AAAA-MM-DD_Cliente_OS\`): destaques, tabela antes/depois, o que foi feito com horário, recomendações automáticas e o equipamento. Para mandar em PDF, abra o relatório, aperte **Ctrl + P** e escolha **"Salvar como PDF"** (o visual já está preparado para A4). Preencha o nome da empresa, o contato e o técnico em Configurações.
+Ao finalizar um atendimento, o app gera `relatorio.html` na pasta do atendimento (`%LocalAppData%\PowerTuning\atendimentos\AAAA-MM-DD_Cliente_OS\`): destaques, tabela antes/depois, o que foi feito com horário, recomendações automáticas e o equipamento. Para mandar em PDF, abra o relatório, aperte **Ctrl + P** e escolha **"Salvar como PDF"** (o visual já está preparado para A4). Preencha o nome da empresa, o contato e o técnico em Configurações.
 
 ## Segurança e arquivos do app
 
