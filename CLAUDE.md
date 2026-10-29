@@ -4,11 +4,11 @@ Este arquivo é lido automaticamente pelo Claude Code ao abrir esta pasta.
 
 ## Sobre o dono do projeto
 
-Igor trabalha com suporte de TI (CFTV, redes, servidores) e é iniciante em programação. Este é o primeiro app desktop dele. Responda sempre em português do Brasil, explique cada mudança de forma didática (o que mudou, por que, e qual conceito de C#/WPF está por trás) e prefira soluções usadas no mercado.
+Igor trabalha com suporte de TI e é iniciante em programação. Este é o primeiro app desktop dele. Responda sempre em português do Brasil, explique cada mudança de forma didática (o que mudou, por que, e qual conceito de C#/WPF está por trás) e prefira soluções usadas no mercado.
 
 ## O projeto
 
-Otimizador pessoal para Windows 10/11 em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
+Ferramenta de otimização para Windows 10/11, usada para prestar serviço de ajuste em PCs de clientes. Não tem relação com CFTV ou segurança eletrônica; não use exemplos desse ramo nos textos do app. Feita em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
 
 - Rodar: `dotnet run` em terminal de administrador.
 - Publicar: `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`.

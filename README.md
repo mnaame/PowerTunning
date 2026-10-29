@@ -1,6 +1,6 @@
 # Power Tunning
 
-Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do Power Tunning, e mais algumas próprias.
+Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do Power Tunning, e mais algumas próprias.
 
 ## O que ele faz
 

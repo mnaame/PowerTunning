@@ -34,7 +34,7 @@ public static class MeusAjustes
             Categoria = "Meus ajustes",
             Risco = Risco.Visual,
             Nome = "Mostrar segundos no relógio da barra de tarefas",
-            Descricao = "Exibe hh:mm:ss no relógio. Prático para conferir horário de câmeras e gravações do DVR.",
+            Descricao = "Exibe hh:mm:ss no relógio. Útil para quem precisa conferir o horário com precisão.",
             ReiniciaExplorer = true,
             Ligar =
             [

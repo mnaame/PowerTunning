@@ -250,7 +250,7 @@ public static class CatalogoAvancado
             Risco = Risco.Seguro,
             Nome = "Desativar SMBv1 (servidor)",
             Descricao = "Desliga a versão 1 do compartilhamento de arquivos, a mesma explorada pelo ransomware WannaCry.",
-            Aviso = "Requer reiniciar o PC. DVRs e NAS muito antigos que só falam SMBv1 deixam de acessar pastas deste PC.",
+            Aviso = "Requer reiniciar o PC. Impressoras, NAS e outros equipamentos muito antigos que só falam SMBv1 deixam de acessar pastas deste PC.",
             Ligar = [Dword(HKLM, @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters", "SMB1", 0)],
             Desligar = [ApagarValor(HKLM, @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters", "SMB1")],
         },

@@ -39,7 +39,7 @@ public partial class ReparoView : UserControl
 
         if (tarefa == "bateria")
         {
-            var arquivo = Path.Combine(Path.GetTempPath(), "igortune-bateria.html");
+            var arquivo = Path.Combine(Path.GetTempPath(), "powertunning-bateria.html");
             var r = await ComandoRunner.ExecutarAsync("powercfg.exe", $"/batteryreport /output \"{arquivo}\"");
             if (r.Sucesso && File.Exists(arquivo)) Sistema.Abrir(arquivo);
             else Escrever("Relatório de bateria indisponível (este PC provavelmente não tem bateria).");
