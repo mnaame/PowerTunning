@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using IgorTune.Core;
+using PowerTunning.Core;
 
-namespace IgorTune.Views;
+namespace PowerTunning.Views;
 
 public class ProcessoItem
 {
@@ -88,7 +88,7 @@ public partial class ProcessosView : UserControl
         var criticos = selecionados.Where(p => Criticos.Contains(p.Nome)).Select(p => p.Nome).Distinct().ToList();
         if (criticos.Count > 0)
         {
-            MessageBox.Show($"Estes processos são do sistema e não podem ser finalizados pelo IgorTune:\n\n{string.Join(", ", criticos)}",
+            MessageBox.Show($"Estes processos são do sistema e não podem ser finalizados pelo Power Tunning:\n\n{string.Join(", ", criticos)}",
                 "Processo protegido", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }

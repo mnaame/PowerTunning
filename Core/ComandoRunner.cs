@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>Resultado de um comando: código de saída e o texto que ele imprimiu.</summary>
 public record ResultadoComando(int CodigoSaida, string Saida, string Erro)

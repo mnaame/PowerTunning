@@ -1,13 +1,13 @@
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>
-/// Registro de tudo que o app faz, em %LocalAppData%\IgorTune\log.txt.
+/// Registro de tudo que o app faz, em %LocalAppData%\PowerTunning\log.txt.
 /// Em suporte isso é ouro: quando algo der errado, você sabe exatamente o que foi executado.
 /// </summary>
 public static class Log
 {
     public static string Pasta { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IgorTune");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PowerTunning");
 
     private static readonly string Arquivo = Path.Combine(Pasta, "log.txt");
 

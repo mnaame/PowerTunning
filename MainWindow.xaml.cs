@@ -2,9 +2,9 @@ using System.Reflection;
 using System.Security.Principal;
 using System.Windows;
 using System.Windows.Controls;
-using IgorTune.Views;
+using PowerTunning.Views;
 
-namespace IgorTune;
+namespace PowerTunning;
 
 public partial class MainWindow : Window
 {

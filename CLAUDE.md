@@ -1,4 +1,4 @@
-# CLAUDE.md — contexto do projeto IgorTune
+# CLAUDE.md — contexto do projeto Power Tunning
 
 Este arquivo é lido automaticamente pelo Claude Code ao abrir esta pasta.
 
@@ -17,7 +17,7 @@ O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza são de
 
 ## Arquitetura
 
-- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits, raízes HKCU/HKLM/HKCR/HKU), `ComandoRunner` (executa programas escondidos; `ExecutarAoVivoAsync` para saída linha a linha), `Sistema` (PowerShell via -EncodedCommand, reiniciar Explorer, ponto de restauração, abrir atalhos), `Log`, `Backup`/`EstadosSalvos`/`ArquivoJson`/`Configuracoes` (JSON em %LocalAppData%\IgorTune), `SistemaInfo`, `Limpeza`, `ServicosWindows`, `Rede`, `Apps`, `Inicializacao` (StartupApproved), `Winget` (parser de tabela), `Politicas`, `Seguranca`, `Observavel` (INotifyPropertyChanged), `Formato`.
+- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits, raízes HKCU/HKLM/HKCR/HKU), `ComandoRunner` (executa programas escondidos; `ExecutarAoVivoAsync` para saída linha a linha), `Sistema` (PowerShell via -EncodedCommand, reiniciar Explorer, ponto de restauração, abrir atalhos), `Log`, `Backup`/`EstadosSalvos`/`ArquivoJson`/`Configuracoes` (JSON em %LocalAppData%\PowerTunning), `SistemaInfo`, `Limpeza`, `ServicosWindows`, `Rede`, `Apps`, `Inicializacao` (StartupApproved), `Winget` (parser de tabela), `Politicas`, `Seguranca`, `Observavel` (INotifyPropertyChanged), `Formato`.
 - `Ajustes/`: `Acao` (record) + `Acoes` (fábrica: Dword, Texto, ApagarValor, ApagarChave, Servico, Cmd, PS...), `Ajuste` (listas Ligar/Desligar, Risco, Categoria), `MotorAjustes` (fotografa valores originais, executa passos, detecta estado pelo registro ou pelo estado salvo, restaura no desligar), `CatalogoAjustes` (junta e ordena; valida Id único).
 - `Ajustes/Catalogo/`: `MeusAjustes.cs` (ajustes do Igor), `CatalogoRyTuneX.cs` (gerado automaticamente; editar com cuidado), `CatalogoAvancado.cs` (complexos e rede), `ModosWindowsUpdate.cs`.
 - `Views/`: 12 telas `UserControl` com code-behind simples. `MainWindow` troca as telas pelo menu e guarda cada uma em cache.

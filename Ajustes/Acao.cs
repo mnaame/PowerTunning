@@ -1,7 +1,7 @@
-using IgorTune.Core;
+using PowerTunning.Core;
 using Microsoft.Win32;
 
-namespace IgorTune.Ajustes;
+namespace PowerTunning.Ajustes;
 
 /// <summary>Os tipos de passo que um ajuste pode executar.</summary>
 public enum TipoAcao

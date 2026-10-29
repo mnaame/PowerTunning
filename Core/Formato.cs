@@ -1,4 +1,4 @@
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 public static class Formato
 {

@@ -1,7 +1,7 @@
-using IgorTune.Core;
+using PowerTunning.Core;
 using Microsoft.Win32;
 
-namespace IgorTune.Ajustes;
+namespace PowerTunning.Ajustes;
 
 /// <summary>Resumo de uma execução: quantos passos rodaram e quantos deram aviso.</summary>
 public record ResultadoAjuste(int Passos, int Avisos);

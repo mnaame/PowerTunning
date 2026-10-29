@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
-using IgorTune.Core;
+using PowerTunning.Core;
 
-namespace IgorTune.Views;
+namespace PowerTunning.Views;
 
 public partial class InicioView : UserControl
 {

@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>Um valor de política encontrado no registro.</summary>
 public class PoliticaRegistro

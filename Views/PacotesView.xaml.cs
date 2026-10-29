@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using IgorTune.Core;
+using PowerTunning.Core;
 
-namespace IgorTune.Views;
+namespace PowerTunning.Views;
 
 public partial class PacotesView : UserControl
 {

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>Ações gerais do Windows usadas por várias telas.</summary>
 public static class Sistema

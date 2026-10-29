@@ -1,6 +1,6 @@
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
-/// <summary>Preferências simples do app (texto chave -> valor), em %LocalAppData%\IgorTune\config.json.</summary>
+/// <summary>Preferências simples do app (texto chave -> valor), em %LocalAppData%\PowerTunning\config.json.</summary>
 public static class Configuracoes
 {
     private static readonly string Arquivo = Path.Combine(Log.Pasta, "config.json");

@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 public class ServicoItem
 {

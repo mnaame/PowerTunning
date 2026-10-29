@@ -1,11 +1,11 @@
-using static IgorTune.Core.Raiz;
-using static IgorTune.Ajustes.Acoes;
+using static PowerTunning.Core.Raiz;
+using static PowerTunning.Ajustes.Acoes;
 
-namespace IgorTune.Ajustes.Catalogo;
+namespace PowerTunning.Ajustes.Catalogo;
 
 /// <summary>
 /// Ajustes que no RyTuneX tinham lógica própria (laços, cálculos, scripts) e por isso
-/// foram reescritos à mão aqui, no formato do IgorTune. Também ficam aqui as
+/// foram reescritos à mão aqui, no formato do Power Tunning. Também ficam aqui as
 /// otimizações de rede, que no RyTuneX moravam dentro da tela de Rede.
 /// </summary>
 public static class CatalogoAvancado
@@ -89,7 +89,7 @@ public static class CatalogoAvancado
                 Dword(HKLM, @"SOFTWARE\Policies\Microsoft\AppV\CEIP", "CEIPEnable", 0),
                 Dword(HKLM, @"Software\Policies\Microsoft\Internet Explorer\SQM", "DisableCustomerImprovementProgram", 1),
                 .. TarefasTelemetria.Select(t => Cmd($"schtasks /Change /TN \"{t}\" /Disable")),
-                PS(BloquearServicoNoFirewall("IgorTune - Bloquear telemetria", "DiagTrack")),
+                PS(BloquearServicoNoFirewall("Power Tunning - Bloquear telemetria", "DiagTrack")),
             ],
             Desligar =
             [
@@ -115,7 +115,7 @@ public static class CatalogoAvancado
                 ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\AppV\CEIP", "CEIPEnable"),
                 ApagarValor(HKLM, @"Software\Policies\Microsoft\Internet Explorer\SQM", "DisableCustomerImprovementProgram"),
                 .. TarefasTelemetria.Select(t => Cmd($"schtasks /Change /TN \"{t}\" /Enable")),
-                PS(RemoverRegraFirewall("IgorTune - Bloquear telemetria")),
+                PS(RemoverRegraFirewall("Power Tunning - Bloquear telemetria")),
                 // os serviços voltam ao tipo original automaticamente, pelo backup
             ],
         },
@@ -143,7 +143,7 @@ public static class CatalogoAvancado
                 Cmd("sc stop wercplsupport"),
                 Servico("WerSvc", Desativado),
                 Servico("wercplsupport", Desativado),
-                PS(BloquearServicoNoFirewall("IgorTune - Bloquear relatorio de erros", "WerSvc")),
+                PS(BloquearServicoNoFirewall("Power Tunning - Bloquear relatorio de erros", "WerSvc")),
             ],
             Desligar =
             [
@@ -158,7 +158,7 @@ public static class CatalogoAvancado
                 ApagarValor(HKLM, @"Software\Microsoft\Windows\Windows Error Reporting\Consent", "DefaultOverrideBehavior"),
                 Servico("WerSvc", Manual),
                 Servico("wercplsupport", Manual),
-                PS(RemoverRegraFirewall("IgorTune - Bloquear relatorio de erros")),
+                PS(RemoverRegraFirewall("Power Tunning - Bloquear relatorio de erros")),
             ],
         },
 

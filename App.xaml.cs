@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Threading;
-using IgorTune.Core;
+using PowerTunning.Core;
 
-namespace IgorTune;
+namespace PowerTunning;
 
 public partial class App : Application
 {
@@ -15,7 +15,7 @@ public partial class App : Application
         Log.Erro($"Erro não tratado: {e.Exception}");
         MessageBox.Show(
             $"Ocorreu um erro inesperado:\n\n{e.Exception.Message}\n\nDetalhes em:\n{Log.Pasta}\\log.txt",
-            "IgorTune", MessageBoxButton.OK, MessageBoxImage.Error);
+            "Power Tunning", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

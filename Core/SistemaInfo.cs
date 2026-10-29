@@ -1,7 +1,7 @@
 using System.Management;
 using System.Runtime.InteropServices;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 public class DiscoInfo
 {

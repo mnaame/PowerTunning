@@ -1,11 +1,11 @@
-using IgorTune.Core;
+using PowerTunning.Core;
 using Microsoft.Win32;
 
-namespace IgorTune.Ajustes;
+namespace PowerTunning.Ajustes;
 
 /// <summary>
 /// "Fábrica" de ações: atalhos que deixam o catálogo curto e fácil de ler.
-/// Com "using static IgorTune.Ajustes.Acoes;" no topo do arquivo, você escreve
+/// Com "using static PowerTunning.Ajustes.Acoes;" no topo do arquivo, você escreve
 /// Dword(HKLM, @"caminho", "Nome", 1) em vez de new Acao { ... } inteiro.
 /// </summary>
 public static class Acoes

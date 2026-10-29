@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>As "raízes" (hives) do registro.</summary>
 public enum Raiz

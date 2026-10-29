@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Win32;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>Como um valor do registro estava ANTES de aplicarmos um ajuste.</summary>
 public class ValorSalvo
@@ -16,7 +16,7 @@ public class ValorSalvo
 
 /// <summary>
 /// Guarda o estado original dos ajustes em um arquivo JSON
-/// (%LocalAppData%\IgorTune\backup-ajustes.json), para o "desligar" voltar
+/// (%LocalAppData%\PowerTunning\backup-ajustes.json), para o "desligar" voltar
 /// exatamente ao que estava antes. JSON é o formato padrão de troca de dados
 /// em APIs, o mesmo que você vê no n8n e em integrações.
 /// </summary>

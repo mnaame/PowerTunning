@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using IgorTune.Ajustes;
-using IgorTune.Ajustes.Catalogo;
-using IgorTune.Core;
+using PowerTunning.Ajustes;
+using PowerTunning.Ajustes.Catalogo;
+using PowerTunning.Core;
 
-namespace IgorTune.Views;
+namespace PowerTunning.Views;
 
 /// <summary>Um ajuste + o que o interruptor mostra (ligado? ocupado?).</summary>
 public class AjusteItem : Observavel
@@ -237,7 +237,7 @@ public partial class AjustesView : UserControl
     private async Task<bool> CriarPontoAsync()
     {
         TxtStatus.Text = "Criando ponto de restauração (pode levar até 1 minuto)...";
-        var r = await Sistema.CriarPontoRestauracaoAsync("IgorTune - antes dos ajustes");
+        var r = await Sistema.CriarPontoRestauracaoAsync("Power Tunning - antes dos ajustes");
         if (r.Sucesso)
         {
             TxtStatus.Text = "Ponto de restauração criado.";
@@ -271,7 +271,7 @@ public partial class AjustesView : UserControl
             "Manual" => "manual (avisa antes de baixar)",
             "Desativado" => "DESATIVADO",
             "Padrao" => "padrão do Windows",
-            _ => "não alterado pelo IgorTune",
+            _ => "não alterado pelo Power Tunning",
         });
     }
 

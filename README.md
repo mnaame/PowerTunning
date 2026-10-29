@@ -1,6 +1,6 @@
-# IgorTune
+# Power Tunning
 
-Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do IgorTune, e mais algumas próprias.
+Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do Power Tunning, e mais algumas próprias.
 
 ## O que ele faz
 
@@ -31,12 +31,12 @@ Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Versão 
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-O executável fica em `publish\IgorTune.exe` e precisa do .NET 10 Desktop Runtime. Para rodar em qualquer PC sem instalar nada (~70 MB), use `--self-contained true -p:IncludeNativeLibrariesForSelfExtract=true`.
+O executável fica em `publish\PowerTunning.exe` e precisa do .NET 10 Desktop Runtime. Para rodar em qualquer PC sem instalar nada (~70 MB), use `--self-contained true -p:IncludeNativeLibrariesForSelfExtract=true`.
 
 ## Estrutura
 
 ```
-IgorTune/
+PowerTunning/
 ├─ App.xaml / MainWindow.xaml   Entrada do app e janela com menu lateral
 ├─ Themes/Estilos.xaml          Cores e estilos (o "CSS" do app)
 ├─ Views/                       As 12 telas
@@ -83,7 +83,7 @@ O interruptor aparece sozinho. Use "Ver o que este ajuste faz" na tela para conf
 
 ## Segurança e arquivos do app
 
-Tudo fica em `%LocalAppData%\IgorTune\`:
+Tudo fica em `%LocalAppData%\PowerTunning\`:
 
 - `log.txt`: cada comando e cada valor de registro alterado
 - `backup-ajustes.json`: valores originais antes de ligar cada ajuste (o desligar restaura daqui)
@@ -98,4 +98,4 @@ O teste de estresse (CPU/RAM/GPU) e a remoção completa do Edge do RyTuneX não
 
 ## Créditos e licença
 
-A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do IgorTune. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o IgorTune**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido.
+A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do Power Tunning. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o Power Tunning**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido.

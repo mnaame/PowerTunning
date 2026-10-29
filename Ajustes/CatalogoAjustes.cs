@@ -1,6 +1,6 @@
-using IgorTune.Ajustes.Catalogo;
+using PowerTunning.Ajustes.Catalogo;
 
-namespace IgorTune.Ajustes;
+namespace PowerTunning.Ajustes;
 
 /// <summary>Junta todos os catálogos num só lugar. A tela de Ajustes lê daqui.</summary>
 public static class CatalogoAjustes

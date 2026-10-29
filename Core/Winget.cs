@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 public class PacoteWinget
 {

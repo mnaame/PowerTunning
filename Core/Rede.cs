@@ -1,7 +1,7 @@
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 public class AdaptadorInfo
 {

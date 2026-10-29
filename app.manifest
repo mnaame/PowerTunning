@@ -5,7 +5,7 @@
   mexer em HKLM, serviços ou na pasta C:\Windows\Temp.
 -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <assemblyIdentity version="1.0.0.0" name="IgorTune.app" />
+  <assemblyIdentity version="1.0.0.0" name="PowerTunning.app" />
 
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>

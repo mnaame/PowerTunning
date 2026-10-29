@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using IgorTune.Core;
+using PowerTunning.Core;
 
-namespace IgorTune.Views;
+namespace PowerTunning.Views;
 
 public partial class SegurancaView : UserControl
 {

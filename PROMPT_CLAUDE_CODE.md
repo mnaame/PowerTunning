@@ -1,10 +1,10 @@
-# Prompt para o Claude Code — Projeto IgorTune (v0.2)
+# Prompt para o Claude Code — Projeto Power Tunning (v0.2)
 
-> Como usar: abra o terminal **como administrador** dentro da pasta `IgorTune`, rode `claude` e cole tudo abaixo da linha.
+> Como usar: abra o terminal **como administrador** dentro da pasta `PowerTunning`, rode `claude` e cole tudo abaixo da linha.
 
 ---
 
-Você vai me ajudar a evoluir o **IgorTune**, meu primeiro aplicativo desktop: um otimizador pessoal para Windows 10/11 em **C# + WPF (.NET 10)**, com as funções do RyTuneX (github.com/rayenghanmi/RyTuneX) reescritas no formato do projeto.
+Você vai me ajudar a evoluir o **Power Tunning**, meu primeiro aplicativo desktop: um otimizador pessoal para Windows 10/11 em **C# + WPF (.NET 10)**, com as funções do RyTuneX (github.com/rayenghanmi/RyTuneX) reescritas no formato do projeto.
 
 ## Quem sou eu
 

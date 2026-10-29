@@ -1,7 +1,7 @@
-using static IgorTune.Core.Raiz;
-using static IgorTune.Ajustes.Acoes;
+using static PowerTunning.Core.Raiz;
+using static PowerTunning.Ajustes.Acoes;
 
-namespace IgorTune.Ajustes.Catalogo;
+namespace PowerTunning.Ajustes.Catalogo;
 
 /// <summary>
 /// SEUS AJUSTES. Este arquivo é seu: adicione aqui as opções que você conhece do trabalho.

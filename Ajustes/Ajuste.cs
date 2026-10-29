@@ -1,4 +1,4 @@
-namespace IgorTune.Ajustes;
+namespace PowerTunning.Ajustes;
 
 /// <summary>
 /// Uma otimização liga/desliga. "Ligar" e "Desligar" são as listas de passos

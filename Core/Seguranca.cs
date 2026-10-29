@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace IgorTune.Core;
+namespace PowerTunning.Core;
 
 /// <summary>Uma linha do painel de segurança.</summary>
 public class ItemSeguranca
