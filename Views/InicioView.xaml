@@ -61,6 +61,13 @@
 
                 <Border Style="{StaticResource Cartao}">
                     <StackPanel>
+                        <TextBlock Text="BIOS / UEFI" Style="{StaticResource RotuloCartao}" />
+                        <TextBlock x:Name="TxtBios" Style="{StaticResource ValorCartao}" Text="Carregando..." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Cartao}">
+                    <StackPanel>
                         <TextBlock Text="REDE" Style="{StaticResource RotuloCartao}" />
                         <TextBlock x:Name="TxtIp" Style="{StaticResource ValorCartao}" Text="..." />
                     </StackPanel>

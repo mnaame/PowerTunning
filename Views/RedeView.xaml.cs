@@ -119,6 +119,19 @@ public partial class RedeView : UserControl
         await Ocupado(() => RodarAsync("netsh.exe", "winsock reset"));
     }
 
+    private async void ResetTcpIp_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Confirmar("Resetar a pilha TCP/IP volta as configurações de IP de todas as placas ao padrão (IPs fixos são perdidos!). Exige reiniciar o PC. Continuar?"))
+            return;
+
+        await Ocupado(() => RodarAsync("netsh.exe", "int ip reset"));
+    }
+
+    private void Abrir_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string alvo }) Sistema.Abrir(alvo);
+    }
+
     private async void Dns_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string opcao }) return;

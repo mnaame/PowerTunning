@@ -1,8 +1,11 @@
 <UserControl x:Class="IgorTune.Views.AjustesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Tela_Loaded">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -10,51 +13,93 @@
 
         <StackPanel>
             <TextBlock Text="Ajustes" Style="{StaticResource Titulo}" />
-            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,16"
-                       Text="Cada interruptor altera valores do registro. Ao desligar, o app restaura o valor original que estava antes." />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <Button Content="Reiniciar Explorer" Style="{StaticResource BotaoSecundario}" Click="ReiniciarExplorer_Click" />
-                <Button Content="Recarregar estado" Style="{StaticResource BotaoSecundario}" Click="Recarregar_Click" />
-            </StackPanel>
+            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0" />
         </StackPanel>
 
-        <!-- Lista de categorias; dentro de cada uma, a lista de ajustes -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <ItemsControl x:Name="ListaGrupos">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Margin="0,8,0,8">
-                            <TextBlock Text="{Binding Categoria}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
-                            <ItemsControl ItemsSource="{Binding Itens}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8" Padding="14,12">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Modelo.Nome}" FontWeight="SemiBold" FontSize="14" />
-                                                    <TextBlock Text="{Binding Modelo.Descricao}" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
-                                                    <TextBlock Text="{Binding Modelo.Aviso}" Foreground="{StaticResource AvisoBrush}" FontSize="12"
-                                                               Margin="0,4,0,0" TextWrapping="Wrap"
-                                                               Visibility="{Binding Modelo.TemAviso, Converter={StaticResource BoolParaVisibilidade}}" />
-                                                </StackPanel>
-                                                <CheckBox Grid.Column="1" Style="{StaticResource Interruptor}" VerticalAlignment="Center"
-                                                          Margin="16,0,0,0" Click="Interruptor_Click"
-                                                          IsChecked="{Binding Ativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+        <!-- Busca + ações gerais -->
+        <DockPanel Grid.Row="1" Margin="0,14,0,8">
+            <StackPanel x:Name="PainelBotoes" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Ponto de restauração" Style="{StaticResource BotaoSecundario}" Click="PontoRestauracao_Click"
+                        ToolTip="Cria um ponto de restauração do Windows antes de mexer em várias coisas" />
+                <Button Content="Aplicar recomendados" Click="AplicarRecomendados_Click"
+                        ToolTip="Liga todos os ajustes marcados como Seguro" />
+                <Button Content="Reiniciar Explorer" Style="{StaticResource BotaoSecundario}" Click="ReiniciarExplorer_Click" Margin="0,0,0,8" />
+            </StackPanel>
+            <Grid Margin="0,0,12,8">
+                <TextBox x:Name="TxtBusca" TextChanged="Busca_TextChanged" VerticalContentAlignment="Center" />
+                <TextBlock x:Name="DicaBusca" Text="Buscar ajuste (ex.: telemetria, mouse, copilot)..." Style="{StaticResource Dica}" />
+            </Grid>
+        </DockPanel>
+
+        <!-- Chips de categoria (criados pelo código) -->
+        <WrapPanel x:Name="PainelCategorias" Grid.Row="2" Margin="0,0,0,6" />
+
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Modos do Windows Update -->
+                <Border x:Name="CartaoWindowsUpdate" Style="{StaticResource Cartao}" Margin="0,8,0,4">
+                    <StackPanel>
+                        <TextBlock Text="Windows Update" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TxtModoWu" Style="{StaticResource TextoSecundario}" Margin="0,2,0,10" />
+                        <WrapPanel x:Name="PainelWu">
+                            <Button Content="Padrão do Windows" Style="{StaticResource BotaoSecundario}" Tag="Padrao" Click="ModoWu_Click"
+                                    ToolTip="Remove todas as políticas de atualização e reativa os serviços" />
+                            <Button Content="Só segurança" Style="{StaticResource BotaoSecundario}" Tag="SoSeguranca" Click="ModoWu_Click"
+                                    ToolTip="Adia atualizações de recurso por 1 ano, mantém correções de segurança e avisa antes de instalar" />
+                            <Button Content="Manual" Style="{StaticResource BotaoSecundario}" Tag="Manual" Click="ModoWu_Click"
+                                    ToolTip="Avisa antes de baixar e nunca reinicia sozinho com você logado" />
+                            <Button Content="Desativado" Style="{StaticResource BotaoPerigo}" Tag="Desativado" Click="ModoWu_Click"
+                                    ToolTip="Desliga o Windows Update completamente (não recomendado)" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Lista agrupada por categoria (CollectionView + GroupStyle) -->
+                <ItemsControl x:Name="ListaAjustes">
+                    <ItemsControl.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,10" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ItemsControl.GroupStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Cartao}" Margin="0,0,0,8" Padding="14,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Modelo.Nome}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" />
+                                            <Border Background="{Binding CorRisco}" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Modelo.RiscoTexto}" FontSize="11" Foreground="White" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Modelo.Descricao}" Style="{StaticResource TextoSecundario}" Margin="0,3,0,0" />
+                                        <TextBlock Text="{Binding Modelo.Aviso}" Foreground="{StaticResource AvisoBrush}" FontSize="12"
+                                                   Margin="0,4,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding Modelo.TemAviso, Converter={StaticResource BoolParaVisibilidade}}" />
+                                        <Expander Header="Ver o que este ajuste faz" Margin="0,6,0,0" FontSize="12">
+                                            <TextBox Text="{Binding Modelo.Detalhes, Mode=OneWay}" Style="{StaticResource Console}"
+                                                     FontSize="11" Margin="0,6,0,0" />
+                                        </Expander>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="1" Style="{StaticResource Interruptor}" VerticalAlignment="Top" Margin="16,2,0,0"
+                                              Click="Interruptor_Click" IsEnabled="{Binding Livre}"
+                                              IsChecked="{Binding Ativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </ScrollViewer>
 
-        <TextBlock x:Name="TxtStatus" Grid.Row="2" Margin="0,10,0,0" Style="{StaticResource TextoSecundario}" />
+        <TextBlock x:Name="TxtStatus" Grid.Row="4" Margin="0,10,0,0" Style="{StaticResource TextoSecundario}" />
     </Grid>
 </UserControl>

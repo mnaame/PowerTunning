@@ -1,83 +1,101 @@
 # IgorTune
 
-Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Inspirado no RyTuneX, mas escrito do zero e pensado para aprender.
+Otimizador pessoal para Windows 10/11, feito em **C# + WPF (.NET 10)**. Versão 0.2: traz as funções do RyTuneX, reescritas no formato do IgorTune, e mais algumas próprias.
 
-## O que ele faz (versão 0.1)
+## O que ele faz
 
 | Tela | Função |
 |---|---|
-| Início | Windows, build, CPU, RAM, GPU, placa-mãe, discos e IP, com uso de CPU/RAM ao vivo |
-| Limpeza | Temporários do usuário e do Windows, relatórios de erro, cache de miniaturas e lixeira |
-| Ajustes | 13 ajustes de registro (desempenho, privacidade, Explorer) com liga/desliga e desfazer |
-| Serviços | Lista todos os serviços, com busca, mudança de inicialização, iniciar e parar |
-| Rede | Adaptadores, ping, flush DNS, renovar IP, reset Winsock e troca de DNS |
+| Início | Windows, build, CPU, RAM, GPU, placa-mãe, BIOS, discos e IP, com CPU/RAM ao vivo |
+| Limpeza | Temporários, cache do Windows Update, navegadores, shaders de GPU, dumps, logs do Windows e de fabricantes, miniaturas e lixeira |
+| Ajustes | **125 ajustes** em 13 categorias, com busca, etiqueta de risco, "ver o que faz", desfazer, aplicar recomendados, ponto de restauração e 4 modos do Windows Update |
+| Apps | Remove apps pré-instalados da Store (com lista de "sugeridos") e desinstala programas |
+| Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
+| Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
+| Serviços | Busca, mudar inicialização, iniciar e parar |
+| Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
+| Rede | Adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS |
+| Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria e atalhos de diagnóstico |
+| Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker |
+| Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
 
-## Como rodar pela primeira vez
+## Como rodar
 
-1. Instale o **.NET 10 SDK**: <https://dotnet.microsoft.com/download> (escolha "SDK", Windows x64).
-2. Abra o **Terminal como administrador** (botão direito no Iniciar > Terminal (Admin)). O app exige admin; sem isso o `dotnet run` falha com o erro 740.
-3. Entre na pasta do projeto e rode:
+1. Instale o **.NET 10 SDK**: <https://dotnet.microsoft.com/download>.
+2. Abra o **Terminal como administrador** (o app exige admin; sem isso o `dotnet run` dá erro 740).
+3. Na pasta do projeto: `dotnet run`
 
-```powershell
-cd C:\caminho\para\IgorTune
-dotnet run
-```
-
-Na primeira vez o .NET baixa os pacotes do NuGet; demora um pouco.
-
-### Gerar o seu .exe
+### Gerar o .exe
 
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-O executável fica em `publish\IgorTune.exe`. Ele precisa do **.NET 10 Desktop Runtime** instalado na máquina. Para um .exe que roda em qualquer PC sem instalar nada (fica com ~70 MB), troque `--self-contained false` por `--self-contained true` e adicione `-p:IncludeNativeLibrariesForSelfExtract=true`.
+O executável fica em `publish\IgorTune.exe` e precisa do .NET 10 Desktop Runtime. Para rodar em qualquer PC sem instalar nada (~70 MB), use `--self-contained true -p:IncludeNativeLibrariesForSelfExtract=true`.
 
-### Editor recomendado
-
-**Visual Studio Community** (grátis) com a carga de trabalho "Desenvolvimento para desktop com .NET": tem o designer visual do XAML e o depurador. Abra o `IgorTune.csproj`. Como o app pede admin, abra o Visual Studio como administrador para depurar.
-
-## Estrutura do projeto
+## Estrutura
 
 ```
 IgorTune/
-├─ IgorTune.csproj        Configuração do projeto (versão do .NET, pacotes)
-├─ app.manifest           Pede permissão de administrador ao abrir
-├─ App.xaml(.cs)          Ponto de entrada; carrega o tema e trata erros globais
-├─ MainWindow.xaml(.cs)   Janela com menu lateral; troca as telas
-├─ Themes/Estilos.xaml    Cores e visual de botões, interruptores, tabelas (o "CSS")
-├─ Views/                 As 5 telas (XAML = visual, .xaml.cs = comportamento)
-├─ Core/                  Lógica sem interface: registro, comandos, limpeza, serviços, rede, log
-└─ Ajustes/               Catálogo de ajustes de registro e o motor de aplicar/desfazer
+├─ App.xaml / MainWindow.xaml   Entrada do app e janela com menu lateral
+├─ Themes/Estilos.xaml          Cores e estilos (o "CSS" do app)
+├─ Views/                       As 12 telas
+├─ Core/                        Lógica sem interface (registro, comandos, limpeza, apps, winget, segurança...)
+└─ Ajustes/
+   ├─ Acao.cs, Acoes.cs         Tipos de passo: valor de registro, serviço, comando, PowerShell
+   ├─ Ajuste.cs                 Um ajuste = lista "Ligar" + lista "Desligar"
+   ├─ MotorAjustes.cs           Executa, verifica estado, faz backup e desfaz
+   ├─ CatalogoAjustes.cs        Junta os catálogos abaixo
+   └─ Catalogo/
+      ├─ MeusAjustes.cs         ← SEUS ajustes. Comece por aqui.
+      ├─ CatalogoRyTuneX.cs     105 ajustes gerados a partir do RyTuneX
+      ├─ CatalogoAvancado.cs    Ajustes complexos e de rede, escritos à mão
+      └─ ModosWindowsUpdate.cs  Os 4 modos do Windows Update
 ```
 
-A regra de organização: **Views só cuidam da tela; a lógica fica em Core/Ajustes**. Isso permite, no futuro, reaproveitar a lógica numa versão de linha de comando ou num serviço.
+## Como adicionar um ajuste seu
 
-## Como adicionar um ajuste novo
-
-Abra `Ajustes/CatalogoAjustes.cs`, copie um bloco `new Ajuste { ... }` e troque os dados. Exemplo:
+Abra `Ajustes/Catalogo/MeusAjustes.cs`, copie o bloco de exemplo e troque os dados:
 
 ```csharp
 new Ajuste
 {
-    Id = "meu-ajuste",                 // único, sem espaços
-    Categoria = "Desempenho",          // categoria nova cria um grupo novo na tela
+    Id = "MeuAjuste",
+    Categoria = "Meus ajustes",
+    Risco = Risco.Seguro,
     Nome = "Nome que aparece na tela",
     Descricao = "O que ele faz, em uma frase.",
-    Aviso = "Requer reiniciar o PC.",  // opcional
-    Valores =
+    Ligar =
     [
-        // Dword(raiz, caminho, nome, valor ao ligar, valor padrão do Windows ou null se não existir)
-        Dword(Raiz.HKLM, @"SOFTWARE\Caminho\Da\Chave", "NomeDoValor", 1, null),
+        Dword(HKLM, @"SOFTWARE\Caminho\Da\Chave", "NomeDoValor", 1),
+        Servico("NomeDoServico", Desativado),
+        Cmd("powercfg /change monitor-timeout-ac 0"),
+    ],
+    Desligar =
+    [
+        ApagarValor(HKLM, @"SOFTWARE\Caminho\Da\Chave", "NomeDoValor"),
+        Servico("NomeDoServico", Manual),
     ],
 },
 ```
 
-A tela monta o interruptor sozinha. Teste antes no regedit de uma máquina virtual.
+O interruptor aparece sozinho. Use "Ver o que este ajuste faz" na tela para conferir os passos.
 
-## Segurança
+## Segurança e arquivos do app
 
-- Ao ligar um ajuste, o valor original é salvo em `%LocalAppData%\IgorTune\backup-ajustes.json`; ao desligar, ele é restaurado.
-- Tudo que o app executa fica em `%LocalAppData%\IgorTune\log.txt`.
-- A limpeza recusa pastas perigosas (raiz do disco, Windows, perfil do usuário etc.), mesmo que uma variável de ambiente esteja errada.
-- Teste em máquina virtual antes de usar em máquinas de trabalho ou de clientes.
+Tudo fica em `%LocalAppData%\IgorTune\`:
+
+- `log.txt`: cada comando e cada valor de registro alterado
+- `backup-ajustes.json`: valores originais antes de ligar cada ajuste (o desligar restaura daqui)
+- `estado-ajustes.json`: ajustes feitos só com comandos (sem como ler do registro)
+- `backups-politicas\`: arquivos .reg exportados antes de remover políticas
+
+Antes de mudanças grandes, use **Ajustes > Ponto de restauração**. Teste em máquina virtual antes de usar em PCs de clientes.
+
+## Fora desta versão
+
+O teste de estresse (CPU/RAM/GPU) e a remoção completa do Edge do RyTuneX não foram trazidos. Podem entrar numa versão futura.
+
+## Créditos e licença
+
+A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do IgorTune. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o IgorTune**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido.

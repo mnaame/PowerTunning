@@ -1,4 +1,3 @@
-using System.IO;
 using System.Management;
 using System.Runtime.InteropServices;
 
@@ -73,6 +72,7 @@ public static class SistemaInfo
 
     public static string PlacasDeVideo() => ConsultarWmi("Win32_VideoController", "Name");
     public static string PlacaMae() => ConsultarWmi("Win32_BaseBoard", "Manufacturer", "Product");
+    public static string Bios() => ConsultarWmi("Win32_BIOS", "Manufacturer", "SMBIOSBIOSVersion");
 
     // ---------- 3) Funções nativas (P/Invoke) ----------
 

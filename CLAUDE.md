@@ -8,25 +8,27 @@ Igor trabalha com suporte de TI (CFTV, redes, servidores) e é iniciante em prog
 
 ## O projeto
 
-Otimizador pessoal para Windows 10/11, inspirado no RyTuneX (rayenghanmi/RyTuneX), mas escrito do zero. Não copie código do RyTuneX (licença AGPL v3); use-o só como referência de ideias.
+Otimizador pessoal para Windows 10/11 em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
 
-- Stack: C# 12+, WPF, .NET 10 (`net10.0-windows`), x64, roda como administrador (`app.manifest`).
-- Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
-- Rodar: `dotnet run` em terminal de administrador. Publicar: `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`.
+- Rodar: `dotnet run` em terminal de administrador.
+- Publicar: `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`.
+
+O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza são derivados do RyTuneX (AGPL-3.0). Mantenha o crédito no README. Se o projeto for distribuído, precisa ser sob AGPL-3.0.
 
 ## Arquitetura
 
-- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits), `ComandoRunner` (executa programas escondidos capturando saída com página de código OEM), `Log`, `Backup` (JSON em %LocalAppData%\IgorTune), `SistemaInfo` (registro + WMI + P/Invoke kernel32), `Limpeza` (com trava `PastaSegura`), `ServicosWindows`, `Rede`, `Observavel` (base INotifyPropertyChanged), `Formato`.
-- `Ajustes/`: `Ajuste` + `ValorRegistro` (modelo), `CatalogoAjustes` (lista declarativa de todos os ajustes), `MotorAjustes` (aplicar com backup, verificar, reverter para backup ou padrão do Windows).
-- `Views/`: 5 telas `UserControl` (Inicio, Limpeza, Ajustes, Servicos, Rede) com code-behind simples. `MainWindow` troca as telas por um menu de RadioButtons e guarda cada tela em cache.
-- `Themes/Estilos.xaml`: todas as cores e estilos. Recurso precisa ser declarado antes de ser usado com StaticResource.
+- `Core/`: lógica sem interface. `Registro` (API Microsoft.Win32, visão 64 bits, raízes HKCU/HKLM/HKCR/HKU), `ComandoRunner` (executa programas escondidos; `ExecutarAoVivoAsync` para saída linha a linha), `Sistema` (PowerShell via -EncodedCommand, reiniciar Explorer, ponto de restauração, abrir atalhos), `Log`, `Backup`/`EstadosSalvos`/`ArquivoJson`/`Configuracoes` (JSON em %LocalAppData%\IgorTune), `SistemaInfo`, `Limpeza`, `ServicosWindows`, `Rede`, `Apps`, `Inicializacao` (StartupApproved), `Winget` (parser de tabela), `Politicas`, `Seguranca`, `Observavel` (INotifyPropertyChanged), `Formato`.
+- `Ajustes/`: `Acao` (record) + `Acoes` (fábrica: Dword, Texto, ApagarValor, ApagarChave, Servico, Cmd, PS...), `Ajuste` (listas Ligar/Desligar, Risco, Categoria), `MotorAjustes` (fotografa valores originais, executa passos, detecta estado pelo registro ou pelo estado salvo, restaura no desligar), `CatalogoAjustes` (junta e ordena; valida Id único).
+- `Ajustes/Catalogo/`: `MeusAjustes.cs` (ajustes do Igor), `CatalogoRyTuneX.cs` (gerado automaticamente; editar com cuidado), `CatalogoAvancado.cs` (complexos e rede), `ModosWindowsUpdate.cs`.
+- `Views/`: 12 telas `UserControl` com code-behind simples. `MainWindow` troca as telas pelo menu e guarda cada uma em cache.
+- `Themes/Estilos.xaml`: cores e estilos (Botao, BotaoSecundario, BotaoPerigo, Interruptor, Chip, Console, Cartao, Dica, Expander, DataGrid). Recurso precisa ser declarado antes de ser usado com StaticResource.
 
 ## Regras do projeto
 
 1. Lógica nova vai em `Core/` ou `Ajustes/`; a View só chama e mostra o resultado.
-2. Toda alteração no sistema precisa ser reversível ou ter confirmação (MessageBox YesNo) e ser registrada com `Log.Info`.
-3. Ajustes de registro sempre pelo catálogo (`CatalogoAjustes`), nunca escrevendo direto na View.
-4. Operações demoradas (disco, WMI, rede, serviços) rodam em `Task.Run` e a View fica responsiva; botões ficam desabilitados enquanto algo roda.
-5. Comandos externos sempre via `ComandoRunner.ExecutarAsync(programa, argumentos)`, chamando o .exe direto (sem `cmd /c`).
-6. Nomes de classes, métodos e comentários em português, como o resto do código.
+2. Toda alteração no sistema deve ser reversível ou pedir confirmação (MessageBox), e ser registrada com `Log.Info`.
+3. Ajuste novo de registro/serviço/comando entra como `new Ajuste` em `MeusAjustes.cs`, usando as funções de `Acoes`. Nunca escrever no registro direto da View.
+4. Operações demoradas rodam em `Task.Run` ou são async; a janela nunca congela; botões ficam desabilitados enquanto algo roda.
+5. Comandos externos via `ComandoRunner` ou `Sistema.PowerShellAsync`, nunca montando strings com dados digitados pelo usuário sem escapar aspas.
+6. Nomes de classes, métodos e comentários em português, no estilo dos arquivos existentes.
 7. Antes de terminar uma tarefa, rode `dotnet build` e corrija todos os erros e avisos.

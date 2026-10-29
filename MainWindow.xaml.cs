@@ -36,8 +36,15 @@ public partial class MainWindow : Window
                 "inicio" => new InicioView(),
                 "limpeza" => new LimpezaView(),
                 "ajustes" => new AjustesView(),
+                "apps" => new AppsView(),
+                "inicializacao" => new InicializacaoView(),
+                "processos" => new ProcessosView(),
                 "servicos" => new ServicosView(),
+                "pacotes" => new PacotesView(),
                 "rede" => new RedeView(),
+                "reparo" => new ReparoView(),
+                "seguranca" => new SegurancaView(),
+                "politicas" => new PoliticasView(),
                 _ => throw new ArgumentException($"Tela desconhecida: {chave}"),
             };
             _telas[chave] = tela;

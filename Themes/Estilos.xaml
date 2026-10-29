@@ -252,4 +252,86 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <!-- ============ Chip (filtro de categoria) ============ -->
+    <Style x:Key="Chip" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Fundo" Background="{StaticResource PainelBrush}" BorderBrush="{StaticResource BordaBrush}"
+                            BorderThickness="1" CornerRadius="14" Padding="12,5">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource DestaqueBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Fundo" Property="Background" Value="{StaticResource DestaqueBrush}" />
+                            <Setter TargetName="Fundo" Property="BorderBrush" Value="{StaticResource DestaqueBrush}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ============ Console (saída de comandos) ============ -->
+    <Style x:Key="Console" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Background" Value="#12121A" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+
+    <!-- ============ Expander ("Ver detalhes") com seta ============ -->
+    <Style TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton Cursor="Hand" HorizontalAlignment="Left" Content="{TemplateBinding Header}"
+                                      IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                                        <TextBlock x:Name="Seta" FontFamily="Segoe MDL2 Assets" Text="&#xE76C;" FontSize="10"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ContentPresenter VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Seta" Property="Text" Value="&#xE70D;" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="Corpo" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Corpo" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Texto de dica dentro de caixas de busca vazias -->
+    <Style x:Key="Dica" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource TextoSecBrush}" />
+        <Setter Property="Margin" Value="9,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
 </ResourceDictionary>

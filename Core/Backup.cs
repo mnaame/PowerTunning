@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
 
@@ -17,50 +16,81 @@ public class ValorSalvo
 
 /// <summary>
 /// Guarda o estado original dos ajustes em um arquivo JSON
-/// (%LocalAppData%\IgorTune\backup-ajustes.json), para o botão "desligar" desfazer
-/// exatamente o que fizemos. JSON é o formato padrão de troca de dados em APIs,
-/// o mesmo que você vê no n8n e em integrações.
+/// (%LocalAppData%\IgorTune\backup-ajustes.json), para o "desligar" voltar
+/// exatamente ao que estava antes. JSON é o formato padrão de troca de dados
+/// em APIs, o mesmo que você vê no n8n e em integrações.
 /// </summary>
 public static class Backup
 {
     private static readonly string Arquivo = Path.Combine(Log.Pasta, "backup-ajustes.json");
-    private static readonly JsonSerializerOptions OpcoesJson = new() { WriteIndented = true };
 
-    public static bool Existe(string idAjuste) => Carregar().ContainsKey(idAjuste);
+    public static bool Existe(string idAjuste) => ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo).ContainsKey(idAjuste);
 
     public static List<ValorSalvo>? Obter(string idAjuste) =>
-        Carregar().TryGetValue(idAjuste, out var valores) ? valores : null;
+        ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo).TryGetValue(idAjuste, out var v) ? v : null;
 
     public static void Guardar(string idAjuste, List<ValorSalvo> valores)
     {
-        var dados = Carregar();
+        var dados = ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo);
         dados[idAjuste] = valores;
-        Salvar(dados);
+        ArquivoJson.Gravar(Arquivo, dados);
     }
 
     public static void Remover(string idAjuste)
     {
-        var dados = Carregar();
-        if (dados.Remove(idAjuste)) Salvar(dados);
+        var dados = ArquivoJson.Ler<Dictionary<string, List<ValorSalvo>>>(Arquivo);
+        if (dados.Remove(idAjuste)) ArquivoJson.Gravar(Arquivo, dados);
+    }
+}
+
+/// <summary>
+/// Lembra quais ajustes foram ligados, para os casos em que não dá para descobrir
+/// lendo o registro (ex.: ajustes feitos só com comandos, como "powercfg -h off").
+/// </summary>
+public static class EstadosSalvos
+{
+    private static readonly string Arquivo = Path.Combine(Log.Pasta, "estado-ajustes.json");
+
+    public static bool? Obter(string idAjuste) =>
+        ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo).TryGetValue(idAjuste, out var ligado) ? ligado : null;
+
+    public static void Definir(string idAjuste, bool ligado)
+    {
+        var dados = ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo);
+        dados[idAjuste] = ligado;
+        ArquivoJson.Gravar(Arquivo, dados);
+    }
+}
+
+/// <summary>Ler/gravar qualquer objeto em JSON, com tratamento de arquivo inexistente ou corrompido.</summary>
+public static class ArquivoJson
+{
+    private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true };
+    private static readonly object Trava = new();
+
+    public static T Ler<T>(string arquivo) where T : new()
+    {
+        lock (Trava)
+        {
+            try
+            {
+                if (!File.Exists(arquivo)) return new T();
+                return JsonSerializer.Deserialize<T>(File.ReadAllText(arquivo)) ?? new T();
+            }
+            catch (Exception ex)
+            {
+                Log.Erro($"JSON ilegível ({arquivo}): {ex.Message}");
+                return new T();
+            }
+        }
     }
 
-    private static Dictionary<string, List<ValorSalvo>> Carregar()
+    public static void Gravar<T>(string arquivo, T dados)
     {
-        try
+        lock (Trava)
         {
-            if (!File.Exists(Arquivo)) return new();
-            return JsonSerializer.Deserialize<Dictionary<string, List<ValorSalvo>>>(File.ReadAllText(Arquivo)) ?? new();
+            Directory.CreateDirectory(Path.GetDirectoryName(arquivo)!);
+            File.WriteAllText(arquivo, JsonSerializer.Serialize(dados, Opcoes));
         }
-        catch (Exception ex)
-        {
-            Log.Erro($"Backup ilegível: {ex.Message}");
-            return new();
-        }
-    }
-
-    private static void Salvar(Dictionary<string, List<ValorSalvo>> dados)
-    {
-        Directory.CreateDirectory(Log.Pasta);
-        File.WriteAllText(Arquivo, JsonSerializer.Serialize(dados, OpcoesJson));
     }
 }

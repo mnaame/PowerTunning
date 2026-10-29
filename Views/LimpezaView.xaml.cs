@@ -25,13 +25,12 @@ public partial class LimpezaView : UserControl
             foreach (var alvo in _alvos)
             {
                 alvo.Tamanho = "...";
-                alvo.Bytes = await Task.Run(() => alvo.EhLixeira
-                    ? Limpeza.TamanhoLixeira()
-                    : alvo.Pastas.Sum(pasta => Limpeza.CalcularTamanho(pasta, alvo.Padrao)));
+                alvo.Bytes = await Task.Run(() => Limpeza.CalcularTamanho(alvo));
                 alvo.Tamanho = Formato.Bytes(alvo.Bytes);
                 total += alvo.Bytes;
             }
-            TxtResultado.Text = $"Total encontrado: {Formato.Bytes(total)}";
+            var selecionado = _alvos.Where(a => a.Selecionado).Sum(a => a.Bytes);
+            TxtResultado.Text = $"Total encontrado: {Formato.Bytes(total)} (selecionados: {Formato.Bytes(selecionado)})";
         }
         catch (Exception ex)
         {
@@ -65,6 +64,7 @@ public partial class LimpezaView : UserControl
         {
             foreach (var alvo in selecionados)
             {
+                TxtResultado.Text = $"Limpando: {alvo.Nome}...";
                 if (alvo.EhLixeira)
                 {
                     var antes = Limpeza.TamanhoLixeira();
@@ -73,12 +73,9 @@ public partial class LimpezaView : UserControl
                     continue;
                 }
 
-                foreach (var pasta in alvo.Pastas)
-                {
-                    var resultado = await Task.Run(() => Limpeza.LimparPasta(pasta, alvo.Padrao));
-                    liberado += resultado.BytesLiberados;
-                    falhas += resultado.Falhas;
-                }
+                var resultado = await Limpeza.LimparAlvoAsync(alvo);
+                liberado += resultado.BytesLiberados;
+                falhas += resultado.Falhas;
             }
         }
         catch (Exception ex)

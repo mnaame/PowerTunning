@@ -1,0 +1,84 @@
+<UserControl x:Class="IgorTune.Views.AppsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Tela_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Apps" Style="{StaticResource Titulo}" />
+            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12"
+                       Text="Remova apps que vêm instalados com o Windows (bloatware) ou desinstale programas. Os marcados como Sugerido podem ser removidos sem medo." />
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <RadioButton x:Name="AbaStore" Content="Apps da Store" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
+            <RadioButton x:Name="AbaProgramas" Content="Programas instalados" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
+        </WrapPanel>
+
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+            <TextBox x:Name="TxtBusca" TextChanged="Busca_TextChanged" VerticalContentAlignment="Center" />
+            <TextBlock x:Name="DicaBusca" Text="Filtrar por nome..." Style="{StaticResource Dica}" />
+        </Grid>
+
+        <!-- Apps da Store -->
+        <DataGrid x:Name="GradeStore" Grid.Row="3">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="" Width="40">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding Selecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="App" Binding="{Binding NomeAmigavel}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Pacote" Binding="{Binding Nome}" Width="260" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Versão" Binding="{Binding Versao}" Width="120" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTemplateColumn Header="" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="#2E75B6" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Margin="8,0,0,0" Visibility="{Binding Sugerido, Converter={StaticResource BoolParaVisibilidade}}">
+                                <TextBlock Text="Sugerido" FontSize="11" Foreground="White" />
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Programas Win32 -->
+        <DataGrid x:Name="GradeProgramas" Grid.Row="3" Visibility="Collapsed">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Programa" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Editor" Binding="{Binding Editor}" Width="220" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Versão" Binding="{Binding Versao}" Width="130" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Tamanho" Binding="{Binding Tamanho}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Ações -->
+        <WrapPanel x:Name="AcoesStore" Grid.Row="4" Margin="0,12,0,0">
+            <Button Content="Marcar sugeridos" Style="{StaticResource BotaoSecundario}" Click="MarcarSugeridos_Click" />
+            <Button Content="Desmarcar todos" Style="{StaticResource BotaoSecundario}" Click="Desmarcar_Click" />
+            <Button Content="Recarregar" Style="{StaticResource BotaoSecundario}" Click="Recarregar_Click" />
+            <Button Content="Remover selecionados" Style="{StaticResource BotaoPerigo}" Click="RemoverStore_Click" />
+            <CheckBox x:Name="ChkProvisionado" Content="Impedir que voltem em contas novas" VerticalAlignment="Center" Margin="8,0,0,8"
+                      Foreground="{StaticResource TextoBrush}" IsChecked="True" />
+        </WrapPanel>
+        <WrapPanel x:Name="AcoesProgramas" Grid.Row="4" Margin="0,12,0,0" Visibility="Collapsed">
+            <Button Content="Recarregar" Style="{StaticResource BotaoSecundario}" Click="Recarregar_Click" />
+            <Button Content="Desinstalar selecionado" Style="{StaticResource BotaoPerigo}" Click="Desinstalar_Click" />
+        </WrapPanel>
+
+        <TextBlock x:Name="TxtStatus" Grid.Row="5" Margin="0,4,0,0" Style="{StaticResource TextoSecundario}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,58 @@
+<UserControl x:Class="IgorTune.Views.SegurancaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Tela_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="140" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Segurança" Style="{StaticResource Titulo}" />
+            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12"
+                       Text="Checklist de segurança do PC. Itens em amarelo merecem atenção. Se você usa outro antivírus, o Defender aparece desligado e isso é normal." />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="ListaItens">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cartao}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Icone}" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{Binding Cor}"
+                                           VerticalAlignment="Top" Margin="0,2,12,0" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Nome}" Style="{StaticResource RotuloCartao}" />
+                                    <TextBlock Text="{Binding Estado}" Style="{StaticResource ValorCartao}" Foreground="{Binding Cor}" />
+                                    <TextBlock Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <WrapPanel x:Name="PainelAcoes" Grid.Row="2" Margin="0,12,0,8">
+            <Button Content="Verificar novamente" Style="{StaticResource BotaoSecundario}" Click="Atualizar_Click" />
+            <Button Content="Verificação rápida (Defender)" Click="VerificacaoRapida_Click" />
+            <Button Content="Atualizar definições" Style="{StaticResource BotaoSecundario}" Click="AtualizarDefinicoes_Click" />
+            <Button Content="Abrir Segurança do Windows" Style="{StaticResource BotaoSecundario}" Tag="windowsdefender:" Click="Abrir_Click" />
+            <Button Content="Firewall avançado" Style="{StaticResource BotaoSecundario}" Tag="wf.msc" Click="Abrir_Click" />
+        </WrapPanel>
+
+        <TextBox x:Name="TxtConsole" Grid.Row="3" Style="{StaticResource Console}" />
+    </Grid>
+</UserControl>

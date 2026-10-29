@@ -54,12 +54,14 @@
                                 HorizontalAlignment="Stretch" Click="FlushDns_Click" />
                         <Button Content="Renovar IP (DHCP)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
                                 HorizontalAlignment="Stretch" Click="RenovarIp_Click" />
-                        <Button Content="Resetar Winsock" Style="{StaticResource BotaoPerigo}" Margin="0"
+                        <Button Content="Resetar Winsock" Style="{StaticResource BotaoPerigo}" Margin="0,0,0,8"
                                 HorizontalAlignment="Stretch" Click="Winsock_Click" />
+                        <Button Content="Resetar TCP/IP" Style="{StaticResource BotaoPerigo}" Margin="0"
+                                HorizontalAlignment="Stretch" Click="ResetTcpIp_Click" />
                     </StackPanel>
                 </Border>
 
-                <Border Style="{StaticResource Cartao}" Margin="0">
+                <Border Style="{StaticResource Cartao}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="DNS DO ADAPTADOR SELECIONADO" Style="{StaticResource RotuloCartao}" />
                         <Button Content="Automático (DHCP)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
@@ -68,6 +70,18 @@
                                 HorizontalAlignment="Stretch" Tag="google" Click="Dns_Click" />
                         <Button Content="Cloudflare (1.1.1.1)" Style="{StaticResource BotaoSecundario}" Margin="0"
                                 HorizontalAlignment="Stretch" Tag="cloudflare" Click="Dns_Click" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Cartao}" Margin="0">
+                    <StackPanel>
+                        <TextBlock Text="ATALHOS DO WINDOWS" Style="{StaticResource RotuloCartao}" />
+                        <Button Content="Conexões de rede (ncpa.cpl)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                HorizontalAlignment="Stretch" Tag="ncpa.cpl" Click="Abrir_Click" />
+                        <Button Content="Configurações de rede" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                HorizontalAlignment="Stretch" Tag="ms-settings:network" Click="Abrir_Click" />
+                        <TextBlock Style="{StaticResource TextoSecundario}" FontSize="12"
+                                   Text="Otimizações de rede (Nagle, CTCP, IPv6, NetBIOS...) ficam em Ajustes &gt; Rede." />
                     </StackPanel>
                 </Border>
             </StackPanel>

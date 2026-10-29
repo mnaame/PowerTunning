@@ -1,0 +1,50 @@
+<UserControl x:Class="IgorTune.Views.InicializacaoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Tela_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Inicialização" Style="{StaticResource Titulo}" />
+            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12"
+                       Text="Programas que abrem junto com o Windows. Desativar é reversível (mesmo mecanismo do Gerenciador de Tarefas); remover apaga o item." />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <TextBox x:Name="TxtBusca" TextChanged="Busca_TextChanged" VerticalContentAlignment="Center" />
+            <TextBlock x:Name="DicaBusca" Text="Filtrar por nome ou empresa..." Style="{StaticResource Dica}" />
+        </Grid>
+
+        <DataGrid x:Name="Grade" Grid.Row="2">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Ativo" Width="70">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource Interruptor}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      IsChecked="{Binding Ativo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Click="Interruptor_Click" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="200" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Empresa" Binding="{Binding Editor}" Width="160" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Onde está" Binding="{Binding Local}" Width="210" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Comando" Binding="{Binding Comando}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <WrapPanel x:Name="PainelAcoes" Grid.Row="3" Margin="0,12,0,0">
+            <Button Content="Recarregar" Style="{StaticResource BotaoSecundario}" Click="Recarregar_Click" />
+            <Button Content="Abrir local do arquivo" Style="{StaticResource BotaoSecundario}" Click="AbrirLocal_Click" />
+            <Button Content="Remover da inicialização" Style="{StaticResource BotaoPerigo}" Click="Remover_Click" />
+        </WrapPanel>
+
+        <TextBlock x:Name="TxtStatus" Grid.Row="4" Margin="0,4,0,0" Style="{StaticResource TextoSecundario}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,128 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using IgorTune.Core;
+
+namespace IgorTune.Views;
+
+public partial class ReparoView : UserControl
+{
+    private CancellationTokenSource? _cancelamento;
+
+    // Script do reset do Windows Update: renomeia (não apaga) para poder voltar se precisar
+    private const string ScriptResetWu = """
+        $servicos = 'wuauserv','cryptSvc','bits','msiserver'
+        foreach ($s in $servicos) { Write-Output "Parando $s..."; Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
+        $data = Get-Date -Format 'yyyyMMdd-HHmmss'
+        foreach ($p in "$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2") {
+            if (Test-Path $p) { Rename-Item -Path $p -NewName ((Split-Path $p -Leaf) + ".old-$data") -ErrorAction Continue; Write-Output "Renomeado: $p" }
+        }
+        foreach ($s in $servicos) { Write-Output "Iniciando $s..."; Start-Service -Name $s -ErrorAction SilentlyContinue }
+        Write-Output 'Pronto. Tente o Windows Update novamente.'
+        """;
+
+    public ReparoView()
+    {
+        InitializeComponent();
+    }
+
+    private async void Executar_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string tarefa }) return;
+
+        if (tarefa == "reset-wu" && MessageBox.Show(
+                "Resetar os componentes do Windows Update?\n\nO histórico de atualizações exibido nas Configurações será zerado (as atualizações instaladas continuam).",
+                "Resetar Windows Update", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        if (tarefa == "bateria")
+        {
+            var arquivo = Path.Combine(Path.GetTempPath(), "igortune-bateria.html");
+            var r = await ComandoRunner.ExecutarAsync("powercfg.exe", $"/batteryreport /output \"{arquivo}\"");
+            if (r.Sucesso && File.Exists(arquivo)) Sistema.Abrir(arquivo);
+            else Escrever("Relatório de bateria indisponível (este PC provavelmente não tem bateria).");
+            return;
+        }
+
+        (string Programa, string Argumentos, Encoding? Codificacao) comando = tarefa switch
+        {
+            "dism-scan" => ("dism.exe", "/Online /Cleanup-Image /ScanHealth", null),
+            "dism-restore" => ("dism.exe", "/Online /Cleanup-Image /RestoreHealth", null),
+            "dism-cleanup" => ("dism.exe", "/Online /Cleanup-Image /StartComponentCleanup", null),
+            "sfc" => ("sfc.exe", "/scannow", Encoding.Unicode), // o SFC escreve em UTF-16
+            "chkdsk" => ("chkdsk.exe", "C: /scan", null),
+            "reset-wu" => ("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " +
+                                             Convert.ToBase64String(Encoding.Unicode.GetBytes(ScriptResetWu)), null),
+            _ => ("", "", null),
+        };
+        if (comando.Programa.Length == 0) return;
+
+        await ExecutarAoVivoAsync(comando.Programa, comando.Argumentos, comando.Codificacao,
+            ((Button)sender).Content?.ToString() ?? tarefa);
+    }
+
+    private async Task ExecutarAoVivoAsync(string programa, string argumentos, Encoding? codificacao, string titulo)
+    {
+        _cancelamento = new CancellationTokenSource();
+        PainelReparo.IsEnabled = false;
+        BtnCancelar.IsEnabled = true;
+        BarraProgresso.IsIndeterminate = true;
+        TxtProgresso.Text = $"Executando: {titulo}...";
+        Escrever($"> {programa} {(programa == "powershell.exe" ? "(script de reset do Windows Update)" : argumentos)}");
+
+        try
+        {
+            var codigo = await ComandoRunner.ExecutarAoVivoAsync(programa, argumentos,
+                linha => Dispatcher.Invoke(() => ReceberLinha(linha)), codificacao, _cancelamento.Token);
+            Escrever(codigo == 0 ? "Concluído com sucesso.\n" : $"Terminou com código {codigo}.\n");
+            TxtProgresso.Text = $"{titulo}: terminou (código {codigo}).";
+        }
+        catch (Exception ex)
+        {
+            Escrever($"Erro: {ex.Message}");
+            TxtProgresso.Text = "Erro.";
+        }
+        finally
+        {
+            PainelReparo.IsEnabled = true;
+            BtnCancelar.IsEnabled = false;
+            BarraProgresso.IsIndeterminate = false;
+            BarraProgresso.Value = 0;
+            _cancelamento = null;
+        }
+    }
+
+    /// <summary>Linhas com porcentagem viram barra de progresso em vez de encher o console.</summary>
+    private void ReceberLinha(string linha)
+    {
+        var porcento = Regex.Match(linha, @"(\d{1,3}(?:[.,]\d)?)\s?%");
+        if (porcento.Success && linha.Length < 120)
+        {
+            if (double.TryParse(porcento.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var valor))
+            {
+                BarraProgresso.IsIndeterminate = false;
+                BarraProgresso.Value = Math.Clamp(valor, 0, 100);
+            }
+            TxtProgresso.Text = linha.Trim(' ', '[', ']', '=');
+            return;
+        }
+        Escrever(linha);
+    }
+
+    private void Cancelar_Click(object sender, RoutedEventArgs e) => _cancelamento?.Cancel();
+
+    private void Abrir_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string alvo }) return;
+        var partes = alvo.Split(' ', 2);
+        Sistema.Abrir(partes[0], partes.Length > 1 ? partes[1] : null);
+    }
+
+    private void Escrever(string texto)
+    {
+        TxtConsole.AppendText(texto + Environment.NewLine);
+        TxtConsole.ScrollToEnd();
+    }
+}

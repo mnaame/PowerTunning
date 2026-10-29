@@ -37,6 +37,7 @@ public partial class InicioView : UserControl
             // para a janela não "congelar". O await volta para a interface ao terminar.
             TxtGpu.Text = await Task.Run(() => SistemaInfo.PlacasDeVideo());
             TxtPlacaMae.Text = await Task.Run(() => SistemaInfo.PlacaMae());
+            TxtBios.Text = await Task.Run(() => SistemaInfo.Bios());
             TxtIp.Text = await Task.Run(() => Rede.IpPrincipal());
         }
         catch (Exception ex)
