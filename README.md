@@ -28,10 +28,10 @@ Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de cli
 ### Gerar o .exe
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
 
-O executável fica em `publish\PowerTunning.exe` e precisa do .NET 10 Desktop Runtime. Para rodar em qualquer PC sem instalar nada (~70 MB), use `--self-contained true -p:IncludeNativeLibrariesForSelfExtract=true`.
+O executável fica em `publish\PowerTunning.exe` (~62 MB). Ele já leva o .NET dentro, então roda em qualquer PC com Windows 10/11 x64 sem instalar nada: é só copiar para um pendrive. Por estar compactado, leva alguns segundos para abrir.
 
 ## Estrutura
 

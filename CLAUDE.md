@@ -11,7 +11,7 @@ Igor trabalha com suporte de TI e é iniciante em programação. Este é o prime
 Ferramenta de otimização para Windows 10/11, usada para prestar serviço de ajuste em PCs de clientes. Não tem relação com CFTV ou segurança eletrônica; não use exemplos desse ramo nos textos do app. Feita em C# 12+ / WPF / .NET 10 (`net10.0-windows`, x64), rodando como administrador (`app.manifest`). Pacotes NuGet: System.Management (WMI) e System.ServiceProcess.ServiceController.
 
 - Rodar: `dotnet run` em terminal de administrador.
-- Publicar: `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish`.
+- Publicar: `dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish`.
 
 O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza são derivados do RyTuneX (AGPL-3.0). Mantenha o crédito no README. Se o projeto for distribuído, precisa ser sob AGPL-3.0.
 
