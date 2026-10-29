@@ -209,6 +209,28 @@ public static class MotorAjustes
         return fotos;
     }
 
+    /// <summary>
+    /// Restaura a foto guardada de um Id e apaga o backup. Serve para ajustes que saíram do
+    /// catálogo, mas cujos valores originais ficaram guardados (ver AjustesAntigos).
+    /// </summary>
+    public static async Task<int> RestaurarBackupAsync(string idAjuste)
+    {
+        await Fila.WaitAsync();
+        try
+        {
+            var originais = Backup.Obter(idAjuste);
+            if (originais == null) return 0;
+            Log.Info($"===== RESTAURANDO BACKUP ANTIGO: {idAjuste}");
+            var avisos = await RestaurarAsync(originais);
+            Backup.Remover(idAjuste);
+            return avisos;
+        }
+        finally
+        {
+            Fila.Release();
+        }
+    }
+
     private static async Task<int> RestaurarAsync(List<ValorSalvo> originais)
     {
         var avisos = 0;

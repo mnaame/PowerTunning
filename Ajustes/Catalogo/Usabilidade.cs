@@ -678,6 +678,8 @@ public static class Usabilidade
             [
                 ApagarValor(HKLM, @"SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity"),
                 ApagarValor(HKLM, @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled"),
+                // Versões até a 0.3 também desligavam o hipervisor; "auto" é o padrão do Windows
+                Cmd("bcdedit /set hypervisorlaunchtype auto"),
             ],
         },
     ];

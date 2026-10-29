@@ -27,6 +27,21 @@
                 </StackPanel>
             </Border>
 
+            <!-- ========== Ajustes de versões antigas ========== -->
+            <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="History20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Ajustes de versões antigas" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
+                               Text="Até a versão 0.3, o catálogo tinha ajustes que saíram (mitos, obsoletos ou que baixavam a segurança). Se algum deles foi aplicado neste PC, aqui dá para devolver o que estava antes." />
+                    <TextBlock x:Name="TxtAntigos" Text="Verificando..." Margin="0,0,0,10" />
+                    <ui:Button x:Name="BtnDesfazerAntigos" Content="Desfazer restos de versões antigas" Icon="{ui:SymbolIcon ArrowUndo20}"
+                               HorizontalAlignment="Left" IsEnabled="False" Click="DesfazerAntigos_Click" />
+                </StackPanel>
+            </Border>
+
             <!-- ========== Créditos e licenças ========== -->
             <Border Style="{StaticResource Cartao}" Margin="0" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
                 <StackPanel>
@@ -34,10 +49,6 @@
                         <ui:SymbolIcon Symbol="Info20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
                         <TextBlock Text="Créditos e licenças" FontWeight="SemiBold" FontSize="14" />
                     </StackPanel>
-                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
-                        <Run FontWeight="SemiBold" Text="RyTuneX" />
-                        <Run Text="(github.com/rayenghanmi/RyTuneX), de Rayen Ghanmi, licença AGPL-3.0: origem do catálogo de ajustes, dos modos do Windows Update e dos alvos de limpeza." />
-                    </TextBlock>
                     <TextBlock TextWrapping="Wrap">
                         <Run FontWeight="SemiBold" Text="WPF-UI" />
                         <Run Text="(github.com/lepoco/wpfui), licença MIT: controles e visual Fluent." />

@@ -1,20 +1,20 @@
 # Power Tuning
 
-Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.3: traz as funções do RyTuneX, reescritas no formato do Power Tuning, e mais algumas próprias.
+Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.4: catálogo de ajustes próprio, escrito a partir da documentação da Microsoft.
 
 ## O que ele faz
 
-São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e ponto de restauração. Cada página mostra a sua pontuação e aplica em lote pelos presets **Rec.** (só Seguros), **Seguro** (Seguros e Visuais) e **Avanç.** (Seguros e Moderados); ajustes de Cuidado nunca entram em preset. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
+São **100 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e ponto de restauração. Cada página mostra a sua pontuação e aplica em lote pelos presets **Rec.** (só Seguros), **Seguro** (Seguros e Visuais) e **Avanç.** (Seguros e Moderados); ajustes de Cuidado nunca entram em preset. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
 
 | Tela | Função |
 |---|---|
 | Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
-| Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso e Sistema, mais os 4 modos do Windows Update |
+| Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
 | Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
 | Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
 | Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria e atalhos de diagnóstico |
-| Limpeza | Temporários, cache do Windows Update, navegadores, shaders de GPU, dumps, logs do Windows e de fabricantes, miniaturas e lixeira |
+| Limpeza | Temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, logs e lixeira |
 | Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos") e desinstala programas |
 | Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
 | Privacidade | Ajustes de Privacidade, Telemetria de programas e IA e Copilot |
@@ -23,7 +23,7 @@ São **125 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 | Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker |
 | Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
 | Atendimento | Em construção: relatório antes/depois para o cliente |
-| Configurações | Versão, modo de desenho (VM ou PC físico), pasta de dados e créditos |
+| Configurações | Versão, modo de desenho (VM ou PC físico), pasta de dados, desfazer ajustes de versões antigas e créditos |
 
 Em máquina virtual (VMware, VirtualBox, Hyper-V, QEMU/KVM, Parallels) o app detecta sozinho e desliga a aceleração de vídeo, para não abrir com tela preta.
 
@@ -56,10 +56,14 @@ PowerTuning/
    ├─ Ajuste.cs                 Um ajuste = lista "Ligar" + lista "Desligar"
    ├─ MotorAjustes.cs           Executa, verifica estado, faz backup e desfaz
    ├─ CatalogoAjustes.cs        Junta os catálogos abaixo
+   ├─ MigracaoIds.cs            Converte backups quando um ajuste muda de Id
+   ├─ AjustesAntigos.cs         Desfaz ajustes que saíram do catálogo
    └─ Catalogo/
       ├─ MeusAjustes.cs         ← SEUS ajustes. Comece por aqui.
-      ├─ CatalogoRyTuneX.cs     105 ajustes gerados a partir do RyTuneX
-      ├─ CatalogoAvancado.cs    Ajustes complexos e de rede, escritos à mão
+      ├─ Privacidade.cs         Privacidade, telemetria de programas, IA e Copilot
+      ├─ Desempenho.cs          Desempenho, jogos, resposta e uso, energia
+      ├─ Usabilidade.cs         Interface, notificações, menu de contexto, sistema, segurança
+      ├─ RedeOtimizacoes.cs     Ajustes de rede
       └─ ModosWindowsUpdate.cs  Os 4 modos do Windows Update
 ```
 
@@ -100,14 +104,14 @@ Tudo fica em `%LocalAppData%\PowerTuning\`:
 - `estado-ajustes.json`: ajustes feitos só com comandos (sem como ler do registro)
 - `backups-politicas\`: arquivos .reg exportados antes de remover políticas
 
-Antes de mudanças grandes, use **Ajustes > Ponto de restauração**. Teste em máquina virtual antes de usar em PCs de clientes.
+Antes de mudanças grandes, use o botão **Ponto de restauração** das páginas de ajustes (o "Aplicar" em lote também oferece criar um). Teste em máquina virtual antes de usar em PCs de clientes.
 
 ## Fora desta versão
 
-O teste de estresse (CPU/RAM/GPU) e a remoção completa do Edge do RyTuneX não foram trazidos. Podem entrar numa versão futura.
+Ainda não existem um teste de estresse (CPU/RAM/GPU) nem a remoção completa do Edge. Podem entrar numa versão futura.
 
 ## Créditos e licença
 
-A lista de ajustes de registro, os modos do Windows Update e os alvos de limpeza foram extraídos do **RyTuneX** (<https://github.com/rayenghanmi/RyTuneX>, de Rayen Ghanmi), licenciado sob **AGPL-3.0**, e convertidos para o formato do Power Tuning. Para uso pessoal não há obrigação nenhuma. **Se um dia você publicar ou distribuir o Power Tuning**, ele precisa ser distribuído também sob a AGPL-3.0, com o código-fonte disponível e este crédito mantido. Deixar o .exe instalado no PC de um cliente já conta como distribuição.
+O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza foram escritos para o Power Tuning a partir da documentação oficial da Microsoft (políticas de grupo e Policy CSP) e das políticas publicadas pelo Google, pela Mozilla e pelos fabricantes. Até a versão 0.3 eles vinham do RyTuneX (AGPL-3.0); a versão 0.4 substituiu todo esse conteúdo.
 
 O visual usa o **WPF-UI** (<https://github.com/lepoco/wpfui>), licença **MIT**: uso comercial livre, mantendo o aviso de copyright (está na tela Configurações).

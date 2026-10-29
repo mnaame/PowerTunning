@@ -17,7 +17,7 @@ public record ResultadoComando(int CodigoSaida, string Saida, string Erro)
 
 /// <summary>
 /// Executa programas de linha de comando (ipconfig, netsh, sc, sfc, winget...) escondidos
-/// e captura o que eles escrevem. É o mesmo princípio do "StartInCmd" do RyTuneX.
+/// e captura o que eles escrevem (saída e erros), sem abrir janela preta na tela.
 /// </summary>
 public static class ComandoRunner
 {

@@ -13,9 +13,8 @@ public enum Raiz
 
 /// <summary>
 /// Leitura e escrita no registro usando a API do .NET (Microsoft.Win32.Registry).
-/// Diferença para o RyTuneX: ele roda "reg add" via cmd.exe. Aqui falamos direto
-/// com o Windows, o que é mais rápido, dá erros mais claros e permite LER o valor
-/// atual (para saber se o ajuste já está ligado).
+/// Em vez de rodar "reg add" pelo cmd.exe, falamos direto com o Windows: é mais rápido,
+/// dá erros mais claros e permite LER o valor atual (para saber se o ajuste já está ligado).
 /// </summary>
 public static class Registro
 {

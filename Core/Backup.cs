@@ -107,6 +107,16 @@ public static class EstadosSalvos
         ArquivoJson.Gravar(Arquivo, dados);
     }
 
+    /// <summary>Ids marcados como ligados.</summary>
+    public static List<string> Ligados() =>
+        ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo).Where(e => e.Value).Select(e => e.Key).ToList();
+
+    public static void Remover(string idAjuste)
+    {
+        var dados = ArquivoJson.Ler<Dictionary<string, bool>>(Arquivo);
+        if (dados.Remove(idAjuste)) ArquivoJson.Gravar(Arquivo, dados);
+    }
+
     /// <summary>Passa o estado de um Id antigo para um novo. Vários antigos num novo: ligado se algum estava.</summary>
     public static bool RenomearId(string antigo, string novo)
     {

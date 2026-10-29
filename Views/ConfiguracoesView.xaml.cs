@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Security.Principal;
 using System.Windows;
 using System.Windows.Controls;
+using PowerTuning.Ajustes;
 using PowerTuning.Core;
 
 namespace PowerTuning.Views;
@@ -23,6 +24,38 @@ public partial class ConfiguracoesView : UserControl
             : "PC físico: desenho com aceleração da placa de vídeo.";
 
         TxtPasta.Text = $"Dados e log: {Log.Pasta}";
+        Loaded += async (_, _) => await AtualizarAntigosAsync();
+    }
+
+    private async Task AtualizarAntigosAsync()
+    {
+        var pendentes = await Task.Run(AjustesAntigos.Pendentes);
+        TxtAntigos.Text = pendentes.Count == 0
+            ? "Nada a desfazer neste PC."
+            : $"{pendentes.Count} ajuste(s) antigo(s) aplicado(s) aqui: {string.Join(", ", pendentes)}.";
+        BtnDesfazerAntigos.IsEnabled = pendentes.Count > 0;
+    }
+
+    private async void DesfazerAntigos_Click(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show("Devolver os valores originais dos ajustes de versões antigas listados?\n\n" +
+                            "Alguns só valem depois de reiniciar o PC.",
+                "Ajustes de versões antigas", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        BtnDesfazerAntigos.IsEnabled = false;
+        TxtAntigos.Text = "Desfazendo...";
+        try
+        {
+            var avisos = await Task.Run(AjustesAntigos.DesfazerTudoAsync);
+            await AtualizarAntigosAsync();
+            if (avisos > 0) TxtAntigos.Text += $" ({avisos} aviso(s); detalhes no log.)";
+        }
+        catch (Exception ex)
+        {
+            TxtAntigos.Text = $"Erro: {ex.Message}";
+            Log.Erro($"Ajustes antigos: {ex}");
+        }
     }
 
     private void AbrirPasta_Click(object sender, RoutedEventArgs e)
