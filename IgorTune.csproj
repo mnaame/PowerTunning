@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Arquivo de projeto: diz ao .NET COMO compilar o app.
+    - WinExe: gera um .exe de janela (sem console preto atrás)
+    - net10.0-windows: usa o .NET 10 com recursos exclusivos do Windows
+    - UseWPF: habilita a biblioteca de interface WPF
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>IgorTune</AssemblyName>
+    <RootNamespace>IgorTune</RootNamespace>
+    <Version>0.1.0</Version>
+    <PlatformTarget>x64</PlatformTarget>
+
+    <!-- O manifest pede permissão de administrador ao abrir (o "escudo" do UAC) -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- Bibliotecas extras baixadas do NuGet (o "loja de pacotes" do .NET) -->
+  <ItemGroup>
+    <!-- Consultas WMI: placa de vídeo, placa-mãe etc. -->
+    <PackageReference Include="System.Management" Version="10.0.*" />
+    <!-- Listar, iniciar e parar serviços do Windows -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.*" />
+  </ItemGroup>
+
+</Project>

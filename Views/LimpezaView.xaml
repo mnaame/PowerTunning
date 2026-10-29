@@ -1,0 +1,48 @@
+<UserControl x:Class="IgorTune.Views.LimpezaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Limpeza" Style="{StaticResource Titulo}" />
+            <TextBlock Text="Analise primeiro para ver quanto espaço cada item ocupa. Arquivos em uso são pulados automaticamente."
+                       Style="{StaticResource TextoSecundario}" Margin="0,4,0,16" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button x:Name="BtnAnalisar" Content="Analisar" Style="{StaticResource BotaoSecundario}" Click="Analisar_Click" />
+                <Button x:Name="BtnLimpar" Content="Limpar selecionados" Click="Limpar_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="ListaAlvos">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cartao}" Margin="0,0,0,8" Padding="14,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding Selecionado, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" FontSize="14" />
+                                    <TextBlock Text="{Binding Descricao}" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Tamanho}" FontSize="15" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="16,0,4,0" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock x:Name="TxtResultado" Grid.Row="2" Margin="0,10,0,0" Style="{StaticResource TextoSecundario}" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,54 @@
+<UserControl x:Class="IgorTune.Views.ServicosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="Tela_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Serviços do Windows" Style="{StaticResource Titulo}" />
+            <Border Background="#33E3B341" CornerRadius="6" Padding="12,8" Margin="0,10,0,14">
+                <TextBlock Foreground="{StaticResource AvisoBrush}" TextWrapping="Wrap"
+                           Text="Cuidado: desativar o serviço errado pode quebrar rede, áudio, impressão ou o Windows Update. Anote o tipo de inicialização original antes de mudar (tudo também fica registrado no log)." />
+            </Border>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Button DockPanel.Dock="Right" Content="Atualizar lista" Style="{StaticResource BotaoSecundario}"
+                    Margin="8,0,0,0" Click="Atualizar_Click" />
+            <TextBlock x:Name="TxtContagem" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                       Style="{StaticResource TextoSecundario}" />
+            <TextBox x:Name="TxtBusca" TextChanged="Busca_TextChanged" />
+        </DockPanel>
+
+        <DataGrid x:Name="Grade" Grid.Row="2">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Nome exibido" Binding="{Binding NomeExibicao}" Width="*"
+                                    ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Nome do serviço" Binding="{Binding Nome}" Width="190"
+                                    ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110"
+                                    ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Inicialização" Binding="{Binding Inicializacao}" Width="160"
+                                    ElementStyle="{StaticResource CelulaTexto}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <WrapPanel x:Name="PainelAcoes" Grid.Row="3" Margin="0,12,0,0">
+            <Button Content="Automático" Style="{StaticResource BotaoSecundario}" Tag="auto" Click="MudarInicio_Click" />
+            <Button Content="Manual" Style="{StaticResource BotaoSecundario}" Tag="demand" Click="MudarInicio_Click" />
+            <Button Content="Desativar" Style="{StaticResource BotaoPerigo}" Tag="disabled" Click="MudarInicio_Click" />
+            <Button Content="Iniciar" Click="Iniciar_Click" />
+            <Button Content="Parar" Style="{StaticResource BotaoPerigo}" Click="Parar_Click" />
+        </WrapPanel>
+
+        <TextBlock x:Name="TxtStatus" Grid.Row="4" Margin="0,4,0,0" Style="{StaticResource TextoSecundario}" />
+    </Grid>
+</UserControl>
