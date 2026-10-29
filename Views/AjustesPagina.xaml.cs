@@ -65,6 +65,10 @@ public partial class AjustesPagina : UserControl
             .Select(a => new AjusteItem { Modelo = a })
             .ToList();
 
+        // Nome de ícone digitado errado no catálogo vira engrenagem na tela; o log avisa qual foi
+        foreach (var item in _itens.Where(i => !Enum.IsDefined(typeof(SymbolRegular), i.Modelo.IconeFinal)))
+            Log.Erro($"Ícone inexistente no ajuste {item.Modelo.Id}: {item.Modelo.IconeFinal}");
+
         // A "visão" agrupa e filtra a lista sem alterar a lista original
         _visao = CollectionViewSource.GetDefaultView(_itens);
         _visao.GroupDescriptions.Add(new PropertyGroupDescription(nameof(AjusteItem.Categoria)));
@@ -447,8 +451,8 @@ public partial class AjustesPagina : UserControl
 
 public class OtimizarPagina() : AjustesPagina(
     "Otimizar",
-    "Desempenho, jogos, resposta do sistema e Windows Update.",
-    ["Meus ajustes", "Desempenho", "Jogos", "Resposta e uso", "Sistema"],
+    "Desempenho, jogos, resposta do sistema, energia e Windows Update.",
+    ["Meus ajustes", "Desempenho", "Jogos", "Resposta e uso", "Energia", "Sistema"],
     mostrarWindowsUpdate: true);
 
 public class PrivacidadePagina() : AjustesPagina(

@@ -45,6 +45,27 @@ public static class MigracaoIds
         ["CoPilotAI"] = "IACopilot",
         ["WindowsRecall"] = "IARecall",
         ["WindowsAI"] = "IAAppsWindows",
+
+        // ----- Fase R2: Desempenho, Jogos, Resposta e uso, Energia -----
+        ["OptimizeNTFS"] = "DesNtfsUltimoAcesso",
+        ["PrioritizeForegroundApplications"] = "DesPrioridadePrimeiroPlano",
+        ["BackgroundApps"] = "DesAppsSegundoPlano",
+        ["SysMain"] = "DesSysMain",
+        ["ServiceHostSplitting"] = "DesAgruparServicos",
+        ["SystemProfile"] = "JogMultimidia",
+        ["GlobalTimerResolution"] = "JogTimerGlobal",
+        ["GamingMode"] = "JogModoJogo",
+        ["GameBar"] = "JogGravacaoFundo",
+        ["MenuShowDelay"] = "RespMenus",
+        ["MouseHoverTime"] = "RespMenus",
+        ["TaskTimeouts"] = "RespEncerrarTravados",
+        ["LinkResolve"] = "RespAtalhos",
+        ["StickyKeys"] = "RespTeclasAderentes",
+        ["MouseAcceleration"] = "RespMouse",
+        ["KeyboardLatency"] = "RespTeclado",
+        ["Hibernation"] = "EneHibernacao",
+        ["UsbPowerSaving"] = "EneUsbSuspensao",
+        ["PowerThrottling"] = "EneSemLimitacao",
     };
 
     public static void Aplicar()

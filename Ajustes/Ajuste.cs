@@ -33,6 +33,7 @@ public class Ajuste
         "Desempenho" => "Rocket20",
         "Jogos" => "Games20",
         "Resposta e uso" => "Timer20",
+        "Energia" => "Flash20",
         "Rede" => "Globe20",
         "Privacidade" => "EyeOff20",
         "Telemetria de programas" => "DataUsage20",

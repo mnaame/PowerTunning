@@ -44,7 +44,7 @@ public static class Pontuacao
     {
         "Privacidade" or "Telemetria de programas" or "IA e Copilot" => Dominio.Privacidade,
         "Interface" or "Notificações" or "Menu de contexto" or "Sistema" or "Segurança e acesso remoto" => Dominio.Usabilidade,
-        _ => Dominio.Desempenho, // Desempenho, Jogos, Resposta e uso, Rede e Meus ajustes
+        _ => Dominio.Desempenho, // Desempenho, Jogos, Resposta e uso, Energia, Rede e Meus ajustes
     };
 
     public static string Classificar(int percentual) => percentual switch

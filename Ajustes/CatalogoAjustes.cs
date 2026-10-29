@@ -8,7 +8,7 @@ public static class CatalogoAjustes
     /// <summary>Ordem em que as categorias aparecem na tela.</summary>
     public static readonly string[] OrdemCategorias =
     [
-        "Meus ajustes", "Desempenho", "Jogos", "Resposta e uso", "Rede", "Privacidade",
+        "Meus ajustes", "Desempenho", "Jogos", "Resposta e uso", "Energia", "Rede", "Privacidade",
         "Telemetria de programas", "IA e Copilot", "Interface", "Notificações",
         "Menu de contexto", "Sistema", "Segurança e acesso remoto",
     ];
@@ -18,6 +18,7 @@ public static class CatalogoAjustes
     {
         var lista = MeusAjustes.Todos()
             .Concat(Privacidade.Todos())
+            .Concat(Desempenho.Todos())
             .Concat(CatalogoRyTuneX.Todos())
             .Concat(CatalogoAvancado.Todos())
             .ToList();

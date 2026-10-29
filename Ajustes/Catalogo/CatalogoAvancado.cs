@@ -11,7 +11,6 @@ namespace PowerTuning.Ajustes.Catalogo;
 public static class CatalogoAvancado
 {
     private const string Wer = @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting";
-    private const string ClasseVideo = @"HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
 
     // Script reutilizável: cria (ou remove) uma regra de firewall que bloqueia a saída de um serviço
     private static string BloquearServicoNoFirewall(string regra, string servico) =>
@@ -70,84 +69,6 @@ public static class CatalogoAvancado
         },
 
         // ===================== Desempenho =====================
-        new Ajuste
-        {
-            Id = "ServiceHostSplitting",
-            Categoria = "Desempenho",
-            Risco = Risco.Moderado,
-            Nome = "Agrupar serviços em menos processos (svchost)",
-            Descricao = "Faz o Windows agrupar serviços em menos processos svchost.exe, reduzindo de 30 a 50 processos e um pouco de RAM. O limite é calculado com a RAM instalada.",
-            Aviso = "Requer reiniciar o PC. Se um serviço travar, ele pode derrubar os outros do mesmo grupo.",
-            Ligar =
-            [
-                // O valor é a RAM total arredondada para cima, em KB: o Windows só "separa" serviços acima desse limite
-                PS("$gb = [math]::Ceiling((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB); " +
-                   "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name SvcHostSplitThresholdInKB -Value ([uint32]($gb * 1MB)) -Type DWord"),
-            ],
-            Desligar =
-            [
-                ApagarValor(HKLM, @"SYSTEM\CurrentControlSet\Control", "SvcHostSplitThresholdInKB"),
-            ],
-        },
-        new Ajuste
-        {
-            Id = "UsbPowerSaving",
-            Categoria = "Desempenho",
-            Risco = Risco.Moderado,
-            Nome = "Desativar economia de energia do USB",
-            Descricao = "Impede o Windows de suspender portas e hubs USB (suspensão seletiva). Evita mouse e teclado 'dormindo' e atrasos ao acordar.",
-            Aviso = "Em notebook, aumenta um pouco o consumo de bateria.",
-            Ligar =
-            [
-                PS("Get-CimInstance -Namespace root\\wmi -ClassName MSPower_DeviceEnable -ErrorAction SilentlyContinue | " +
-                   "Where-Object { $_.InstanceName -match 'USB' } | ForEach-Object { Set-CimInstance -InputObject $_ -Property @{ Enable = $false } -ErrorAction SilentlyContinue }"),
-                Cmd("powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0"),
-                Cmd("powercfg /SETDCVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0"),
-                Cmd("powercfg /S SCHEME_CURRENT"),
-            ],
-            Desligar =
-            [
-                PS("Get-CimInstance -Namespace root\\wmi -ClassName MSPower_DeviceEnable -ErrorAction SilentlyContinue | " +
-                   "Where-Object { $_.InstanceName -match 'USB' } | ForEach-Object { Set-CimInstance -InputObject $_ -Property @{ Enable = $true } -ErrorAction SilentlyContinue }"),
-                Cmd("powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1"),
-                Cmd("powercfg /SETDCVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1"),
-                Cmd("powercfg /S SCHEME_CURRENT"),
-            ],
-        },
-        new Ajuste
-        {
-            Id = "GpuDriverTweaks",
-            Categoria = "Jogos",
-            Risco = Risco.Moderado,
-            Nome = "Ajustes de energia no driver da placa de vídeo",
-            Descricao = "Desliga economias de energia agressivas do driver (ULPS e power gating na AMD, P-states dinâmicos na NVIDIA, flips assíncronos na Intel) para reduzir engasgos.",
-            Aviso = "Requer reiniciar o PC. A placa de vídeo consome mais energia parada. Atualizar o driver pode desfazer o ajuste.",
-            Ligar =
-            [
-                PS($$"""
-                    Get-ChildItem '{{ClasseVideo}}' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
-                        $p = $_.PSPath
-                        $fabricante = (Get-ItemProperty $p -ErrorAction SilentlyContinue).ProviderName
-                        function Dw($nome, $valor) { New-ItemProperty -Path $p -Name $nome -Value $valor -PropertyType DWord -Force | Out-Null }
-                        if ($fabricante -match 'AMD|Advanced Micro|ATI') {
-                            Dw 'EnableULPS' 0; Dw 'PP_GPUPowerDownEnabled' 0; Dw 'DisablePowerGating' 1
-                            Dw 'DisableVCEPowerGating' 1; Dw 'EnableAspmL0s' 0; Dw 'EnableAspmL1' 0
-                        }
-                        elseif ($fabricante -match 'NVIDIA') { Dw 'DisableDynamicPstate' 1 }
-                        elseif ($fabricante -match 'Intel') { Dw 'Display1_DisableAsyncFlips' 1; Dw 'AdaptiveVsyncEnable' 0 }
-                    }
-                    """),
-            ],
-            Desligar =
-            [
-                PS($$"""
-                    $nomes = 'EnableULPS','PP_GPUPowerDownEnabled','DisablePowerGating','DisableVCEPowerGating','EnableAspmL0s','EnableAspmL1','DisableDynamicPstate','Display1_DisableAsyncFlips','AdaptiveVsyncEnable'
-                    Get-ChildItem '{{ClasseVideo}}' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^\d{4}$' } | ForEach-Object {
-                        foreach ($n in $nomes) { Remove-ItemProperty -Path $_.PSPath -Name $n -ErrorAction SilentlyContinue }
-                    }
-                    """),
-            ],
-        },
 
         // ===================== Segurança e acesso remoto =====================
         new Ajuste
