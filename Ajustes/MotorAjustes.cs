@@ -66,6 +66,7 @@ public static class MotorAjustes
 
             var avisos = await ExecutarAsync(ajuste.Ligar);
             EstadosSalvos.Definir(ajuste.Id, true);
+            Atendimento.Registrar($"Ligou o ajuste \"{ajuste.Nome}\"");
             return new ResultadoAjuste(ajuste.Ligar.Count, avisos);
         }
         finally
@@ -93,6 +94,7 @@ public static class MotorAjustes
             }
 
             EstadosSalvos.Definir(ajuste.Id, false);
+            Atendimento.Registrar($"Desligou o ajuste \"{ajuste.Nome}\" (valores originais restaurados)");
             return new ResultadoAjuste(ajuste.Desligar.Count, avisos);
         }
         finally
@@ -223,6 +225,7 @@ public static class MotorAjustes
             Log.Info($"===== RESTAURANDO BACKUP ANTIGO: {idAjuste}");
             var avisos = await RestaurarAsync(originais);
             Backup.Remover(idAjuste);
+            Atendimento.Registrar($"Desfez um ajuste de versão antiga do app ({idAjuste})");
             return avisos;
         }
         finally

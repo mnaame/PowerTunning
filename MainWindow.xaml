@@ -21,6 +21,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -31,11 +32,22 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
+        <!-- Faixa de atendimento em andamento (o código mostra/esconde e preenche o texto) -->
+        <Border x:Name="FaixaAtendimento" Grid.Row="1" Background="{StaticResource DestaqueBrush}"
+                Padding="16,5" Visibility="Collapsed">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Content="Ver atendimento" Appearance="Transparent"
+                           Foreground="White" Padding="10,2" Click="VerAtendimento_Click" />
+                <TextBlock x:Name="TxtFaixaAtendimento" Foreground="White" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
         <!--
           Menu lateral. Cada item diz qual tela abrir (TargetPageType).
           Quem cria as telas é o ProvedorDeTelas, no MainWindow.xaml.cs.
         -->
-        <ui:NavigationView x:Name="Navegacao" Grid.Row="1"
+        <ui:NavigationView x:Name="Navegacao" Grid.Row="2"
                            PaneDisplayMode="Left" OpenPaneLength="232"
                            IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True"
                            Transition="FadeIn" TransitionDuration="150">

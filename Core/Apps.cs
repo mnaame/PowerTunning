@@ -110,13 +110,15 @@ public static class Apps
     }
 
     /// <summary>Remove o app para todos os usuários e, opcionalmente, impede reinstalação em contas novas.</summary>
-    public static Task<ResultadoComando> RemoverAppStoreAsync(AppStore app, bool tambemProvisionado)
+    public static async Task<ResultadoComando> RemoverAppStoreAsync(AppStore app, bool tambemProvisionado)
     {
         var script = $"Get-AppxPackage -AllUsers -Name '{app.Nome}' | Remove-AppxPackage -AllUsers -ErrorAction Stop";
         if (tambemProvisionado)
             script += $"; Get-AppxProvisionedPackage -Online | Where-Object {{ $_.DisplayName -eq '{app.Nome}' }} | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null";
         Log.Info($"Removendo app da Store: {app.Nome}");
-        return Sistema.PowerShellAsync(script);
+        var resultado = await Sistema.PowerShellAsync(script);
+        if (resultado.Sucesso) Atendimento.Registrar($"Removeu o app \"{app.NomeAmigavel}\" ({app.Nome})");
+        return resultado;
     }
 
     /// <summary>Lê as chaves "Uninstall" do registro, que é de onde o Painel de Controle tira a lista.</summary>
@@ -160,7 +162,7 @@ public static class Apps
     }
 
     /// <summary>Roda o desinstalador do próprio programa (a janela dele vai aparecer).</summary>
-    public static Task<ResultadoComando> DesinstalarProgramaAsync(ProgramaInstalado programa)
+    public static async Task<ResultadoComando> DesinstalarProgramaAsync(ProgramaInstalado programa)
     {
         var comando = programa.ComandoDesinstalar;
         // Programas MSI às vezes registram "/I" (instalar/reparar); "/X" é o correto para remover
@@ -168,6 +170,9 @@ public static class Apps
             comando = comando.Replace("/I{", "/X{", StringComparison.OrdinalIgnoreCase);
 
         Log.Info($"Desinstalando: {programa.Nome} -> {comando}");
-        return ComandoRunner.ExecutarAsync("cmd.exe", $"/d /s /c \"{comando}\"");
+        var resultado = await ComandoRunner.ExecutarAsync("cmd.exe", $"/d /s /c \"{comando}\"");
+        // Código 0 = o desinstalador terminou sem erro (o usuário pode ter cancelado na janela dele)
+        if (resultado.Sucesso) Atendimento.Registrar($"Desinstalou o programa \"{programa.Nome}\"");
+        return resultado;
     }
 }

@@ -431,6 +431,7 @@ public partial class AjustesPagina : UserControl
         {
             var avisos = await Task.Run(() => MotorAjustes.ExecutarAsync(acoes));
             Configuracoes.Definir("windows-update", modo);
+            Atendimento.Registrar($"Windows Update: modo \"{((Button)sender).Content}\"");
             AtualizarModoWu();
             TxtStatus.Text = "Modo do Windows Update aplicado" + (avisos > 0 ? $" ({avisos} avisos no log)." : ".");
         }

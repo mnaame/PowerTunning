@@ -113,6 +113,12 @@ public partial class PacotesView : UserControl
         foreach (var botao in PainelAcoes.Children.OfType<Button>()) botao.IsEnabled = botao == BtnCancelar;
 
         Escrever($"> winget {acao} {id}");
+        Atendimento.Registrar(acao switch
+        {
+            "install" => $"Pacotes: instalou {id}",
+            "uninstall" => $"Pacotes: desinstalou {id}",
+            _ => id == "--all" ? "Pacotes: atualizou todos os programas pelo winget" : $"Pacotes: atualizou {id}",
+        });
         try
         {
             // A linha chega de outra thread; Dispatcher.Invoke manda o texto para a thread da tela

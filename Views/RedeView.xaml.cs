@@ -49,6 +49,7 @@ public partial class RedeView : UserControl
     private async Task RodarAsync(string programa, string argumentos)
     {
         Escrever($"> {programa} {argumentos}");
+        Atendimento.Registrar($"Rede: {programa.Replace(".exe", "")} {argumentos}");
         var resultado = await ComandoRunner.ExecutarAsync(programa, argumentos);
         var texto = resultado.Tudo;
         if (string.IsNullOrWhiteSpace(texto))

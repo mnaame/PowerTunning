@@ -40,8 +40,13 @@ public static class ServicosWindows
     }
 
     /// <summary>modo: "auto", "demand" (manual) ou "disabled". Usa o comando oficial sc.exe.</summary>
-    public static Task<ResultadoComando> MudarInicializacaoAsync(string nome, string modo) =>
-        ComandoRunner.ExecutarAsync("sc.exe", $"config \"{nome}\" start= {modo}");
+    public static async Task<ResultadoComando> MudarInicializacaoAsync(string nome, string modo)
+    {
+        var resultado = await ComandoRunner.ExecutarAsync("sc.exe", $"config \"{nome}\" start= {modo}");
+        var texto = modo switch { "auto" => "Automático", "demand" => "Manual", "disabled" => "Desativado", _ => modo };
+        if (resultado.Sucesso) Atendimento.Registrar($"Serviço {nome}: inicialização mudou para {texto}");
+        return resultado;
+    }
 
     public static Task IniciarAsync(string nome) => Task.Run(() =>
     {
@@ -49,6 +54,7 @@ public static class ServicosWindows
         servico.Start();
         servico.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(20));
         Log.Info($"Serviço iniciado: {nome}");
+        Atendimento.Registrar($"Serviço {nome}: iniciado");
     });
 
     public static Task PararAsync(string nome) => Task.Run(() =>
@@ -57,6 +63,7 @@ public static class ServicosWindows
         servico.Stop();
         servico.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(20));
         Log.Info($"Serviço parado: {nome}");
+        Atendimento.Registrar($"Serviço {nome}: parado");
     });
 
     private static string TraduzirStatus(ServiceControllerStatus status) => status switch

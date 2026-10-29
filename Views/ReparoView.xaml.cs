@@ -59,8 +59,9 @@ public partial class ReparoView : UserControl
         };
         if (comando.Programa.Length == 0) return;
 
-        await ExecutarAoVivoAsync(comando.Programa, comando.Argumentos, comando.Codificacao,
-            ((Button)sender).Content?.ToString() ?? tarefa);
+        var titulo = ((Button)sender).Content?.ToString() ?? tarefa;
+        Atendimento.Registrar($"Reparo: {titulo}");
+        await ExecutarAoVivoAsync(comando.Programa, comando.Argumentos, comando.Codificacao, titulo);
     }
 
     private async Task ExecutarAoVivoAsync(string programa, string argumentos, Encoding? codificacao, string titulo)

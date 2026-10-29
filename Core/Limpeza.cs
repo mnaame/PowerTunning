@@ -295,6 +295,7 @@ public static class Limpeza
             foreach (var comando in alvo.Depois)
                 await ComandoRunner.ExecutarAsync("cmd.exe", $"/d /c {comando}");
         }
+        Atendimento.Registrar($"Limpeza: {alvo.Nome} ({Formato.Bytes(liberado)} liberados)");
         return new(liberado, removidos, falhas);
     }
 
@@ -328,5 +329,6 @@ public static class Limpeza
         // código de "erro" que podemos ignorar com segurança.
         SHEmptyRecycleBin(IntPtr.Zero, null, SemConfirmacao | SemProgresso | SemSom);
         Log.Info("Lixeira esvaziada");
+        Atendimento.Registrar("Limpeza: lixeira esvaziada");
     }
 }

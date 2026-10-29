@@ -91,5 +91,6 @@ public static class Politicas
     {
         Log.Info($"Política removida: {politica.Local} -> {politica.Nome} = {politica.Valor}");
         Registro.Apagar(politica.Raiz, politica.Caminho, politica.Nome);
+        Atendimento.Registrar($"Removeu a política {politica.Area} > {politica.Nome}");
     }
 }

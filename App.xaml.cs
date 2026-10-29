@@ -20,6 +20,7 @@ public partial class App : Application
     {
         Log.MigrarPastaAntiga();
         Ajustes.MigracaoIds.Aplicar(); // backups de ajustes que mudaram de Id no catálogo novo
+        Atendimento.Carregar();        // retoma o atendimento que estava aberto, se houver
 
         // Em máquina virtual, desenhar pelo processador (sem aceleração da placa de vídeo).
         // Precisa ser feito antes da primeira janela existir.

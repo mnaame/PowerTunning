@@ -131,7 +131,13 @@ public static class EstadosSalvos
 /// <summary>Ler/gravar qualquer objeto em JSON, com tratamento de arquivo inexistente ou corrompido.</summary>
 public static class ArquivoJson
 {
-    private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true };
+    // UnsafeRelaxedJsonEscaping: grava "política" em vez de "política" (arquivos legíveis no Bloco de Notas).
+    // É seguro aqui porque o JSON nunca vai parar dentro de uma página web.
+    private static readonly JsonSerializerOptions Opcoes = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
     private static readonly object Trava = new();
 
     public static T Ler<T>(string arquivo) where T : new()

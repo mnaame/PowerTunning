@@ -110,12 +110,14 @@ public static class Inicializacao
         using var chave = raiz.CreateSubKey(item.ChaveAprovacao, writable: true);
         chave.SetValue(NomeAprovacao(item), dados, RegistryValueKind.Binary);
         Log.Info($"Inicialização: {item.Nome} {(ativo ? "ativado" : "desativado")}");
+        Atendimento.Registrar($"Inicialização: {(ativo ? "reativou" : "desativou")} \"{item.Nome}\"");
     }
 
     /// <summary>Remove de vez o item (valor do Run ou o atalho da pasta). O comando vai para o log.</summary>
     public static void Remover(ItemInicializacao item)
     {
         Log.Info($"Inicialização REMOVIDA: {item.Nome} | {item.Local} | {item.Comando}");
+        Atendimento.Registrar($"Inicialização: removeu \"{item.Nome}\"");
         if (item.ArquivoAtalho.Length > 0)
         {
             File.Delete(item.ArquivoAtalho);

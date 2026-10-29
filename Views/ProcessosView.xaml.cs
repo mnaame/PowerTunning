@@ -109,6 +109,7 @@ public partial class ProcessosView : UserControl
                 using var p = Process.GetProcessById(item.Pid);
                 p.Kill();
                 Log.Info($"Processo finalizado: {item.Nome} ({item.Pid})");
+                Atendimento.Registrar($"Finalizou o processo {item.Nome}");
             }
             catch (Exception ex)
             {

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using PowerTuning.Core;
 using PowerTuning.Views;
 using Wpf.Ui.Abstractions;
 using Wpf.Ui.Controls;
@@ -20,7 +21,26 @@ public partial class MainWindow : FluentWindow
 
         // Abre o Início quando a janela termina de carregar
         Loaded += (_, _) => Navegacao.Navigate(typeof(InicioView));
+
+        // A faixa azul acompanha o atendimento: aparece ao iniciar, conta as ações, some ao encerrar
+        Atendimento.Mudou += () => Dispatcher.BeginInvoke(AtualizarFaixaAtendimento);
+        AtualizarFaixaAtendimento();
     }
+
+    private void AtualizarFaixaAtendimento()
+    {
+        if (Atendimento.Atual is not { } sessao)
+        {
+            FaixaAtendimento.Visibility = Visibility.Collapsed;
+            return;
+        }
+        FaixaAtendimento.Visibility = Visibility.Visible;
+        var os = sessao.Os.Length > 0 ? $" · OS {sessao.Os}" : "";
+        TxtFaixaAtendimento.Text = $"●  Atendimento em andamento: {sessao.Cliente}{os} · desde {sessao.Inicio:HH:mm} · " +
+                                   $"{Atendimento.QuantidadeAcoes} ação(ões) registrada(s)";
+    }
+
+    private void VerAtendimento_Click(object sender, RoutedEventArgs e) => IrPara(typeof(AtendimentoView));
 
     /// <summary>
     /// Abre uma tela pelo menu, como se o usuário tivesse clicado nele (o item fica marcado).
