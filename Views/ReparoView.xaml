@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerTuning.Views.ReparoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -18,55 +19,67 @@
         <UniformGrid x:Name="PainelReparo" Grid.Row="1" Columns="2">
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
-                    <TextBlock Text="IMAGEM DO WINDOWS (DISM)" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Toolbox20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Imagem do Windows (DISM)" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
                                Text="Verifica e repara a 'fonte' de onde o Windows tira os arquivos de sistema. Usa a internet (Windows Update)." />
                     <WrapPanel>
-                        <Button Content="Verificar" Style="{StaticResource BotaoSecundario}" Tag="dism-scan" Click="Executar_Click" />
-                        <Button Content="Reparar (RestoreHealth)" Tag="dism-restore" Click="Executar_Click" />
-                        <Button Content="Limpar componentes antigos" Style="{StaticResource BotaoSecundario}" Tag="dism-cleanup" Click="Executar_Click" />
+                        <ui:Button Content="Verificar" Tag="dism-scan" Click="Executar_Click" Margin="0,0,8,8" />
+                        <ui:Button Appearance="Primary" Content="Reparar (RestoreHealth)" Tag="dism-restore" Click="Executar_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Limpar componentes antigos" Tag="dism-cleanup" Click="Executar_Click" Margin="0,0,8,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
-                    <TextBlock Text="ARQUIVOS E DISCO" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="HardDrive20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Arquivos e disco" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
                                Text="SFC compara os arquivos do sistema com os originais e corrige. CHKDSK procura erros no sistema de arquivos do C: sem desligar o PC." />
                     <WrapPanel>
-                        <Button Content="SFC /scannow" Tag="sfc" Click="Executar_Click" />
-                        <Button Content="CHKDSK C: (verificação online)" Style="{StaticResource BotaoSecundario}" Tag="chkdsk" Click="Executar_Click" />
+                        <ui:Button Appearance="Primary" Content="SFC /scannow" Tag="sfc" Click="Executar_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="CHKDSK C: (verificação online)" Tag="chkdsk" Click="Executar_Click" Margin="0,0,8,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
-                    <TextBlock Text="WINDOWS UPDATE TRAVADO" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="ArrowSync20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Windows Update travado" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
                                Text="Para os serviços, renomeia as pastas SoftwareDistribution e catroot2 (o Windows recria limpas) e religa tudo. Resolve a maioria dos erros 0x80..." />
                     <WrapPanel>
-                        <Button Content="Resetar componentes do Update" Style="{StaticResource BotaoPerigo}" Tag="reset-wu" Click="Executar_Click" />
+                        <ui:Button Content="Resetar componentes do Update" Appearance="Danger" Tag="reset-wu" Click="Executar_Click" Margin="0,0,8,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
-                    <TextBlock Text="FERRAMENTAS DO WINDOWS" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="WrenchScrewdriver20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Ferramentas do Windows" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                     <WrapPanel Margin="0,4,0,0">
-                        <Button Content="Relatório de bateria" Style="{StaticResource BotaoSecundario}" Tag="bateria" Click="Executar_Click" />
-                        <Button Content="Confiabilidade" Style="{StaticResource BotaoSecundario}" Tag="perfmon /rel" Click="Abrir_Click"
-                                ToolTip="Histórico de travamentos e erros, dia a dia" />
-                        <Button Content="Visualizador de Eventos" Style="{StaticResource BotaoSecundario}" Tag="eventvwr.msc" Click="Abrir_Click" />
-                        <Button Content="Gerenciador de Dispositivos" Style="{StaticResource BotaoSecundario}" Tag="devmgmt.msc" Click="Abrir_Click" />
-                        <Button Content="Diagnóstico de memória" Style="{StaticResource BotaoSecundario}" Tag="mdsched.exe" Click="Abrir_Click" />
-                        <Button Content="Otimizar unidades" Style="{StaticResource BotaoSecundario}" Tag="dfrgui.exe" Click="Abrir_Click" />
+                        <ui:Button Content="Relatório de bateria" Tag="bateria" Click="Executar_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Confiabilidade" Tag="perfmon /rel" Click="Abrir_Click"
+                                ToolTip="Histórico de travamentos e erros, dia a dia" Margin="0,0,8,8" />
+                        <ui:Button Content="Visualizador de Eventos" Tag="eventvwr.msc" Click="Abrir_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Gerenciador de Dispositivos" Tag="devmgmt.msc" Click="Abrir_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Diagnóstico de memória" Tag="mdsched.exe" Click="Abrir_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Otimizar unidades" Tag="dfrgui.exe" Click="Abrir_Click" Margin="0,0,8,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
         </UniformGrid>
 
         <DockPanel Grid.Row="2" Margin="0,4,0,8">
-            <Button x:Name="BtnCancelar" DockPanel.Dock="Right" Content="Cancelar" Style="{StaticResource BotaoSecundario}"
+            <ui:Button x:Name="BtnCancelar" DockPanel.Dock="Right" Content="Cancelar"
                     IsEnabled="False" Click="Cancelar_Click" Margin="8,0,0,0" />
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="TxtProgresso" Style="{StaticResource TextoSecundario}" Text="Nenhuma tarefa em andamento." />

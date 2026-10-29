@@ -1,6 +1,7 @@
 <UserControl x:Class="PowerTuning.Views.RedeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              Loaded="Tela_Loaded">
     <Grid>
         <Grid.RowDefinitions>
@@ -30,9 +31,12 @@
                     <!-- Esquerda: adaptadores -->
                     <DockPanel Margin="0,0,16,0">
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <Button DockPanel.Dock="Right" Content="Atualizar" Style="{StaticResource BotaoSecundario}"
+                            <ui:Button DockPanel.Dock="Right" Content="Atualizar"
                                     Margin="0" Click="AtualizarAdaptadores_Click" />
-                            <TextBlock Text="ADAPTADORES ATIVOS" Style="{StaticResource RotuloCartao}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Margin="0" VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="DesktopSignal20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Adaptadores ativos" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                         </DockPanel>
                         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,6,0,0"
                                    Text="Selecione um adaptador para trocar o DNS. Todo comando executado aparece no console abaixo." />
@@ -55,40 +59,49 @@
                         <StackPanel x:Name="PainelAcoes">
                             <Border Style="{StaticResource Cartao}" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="DIAGNÓSTICO" Style="{StaticResource RotuloCartao}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="DataUsage20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Diagnóstico" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                                     <DockPanel Margin="0,0,0,8">
-                                        <Button DockPanel.Dock="Right" Content="Ping" Margin="8,0,0,0" Click="Ping_Click" />
-                                        <TextBox x:Name="TxtHost" Text="8.8.8.8" VerticalContentAlignment="Center" />
+                                        <ui:Button Appearance="Primary" DockPanel.Dock="Right" Content="Ping" Margin="8,0,0,0" Click="Ping_Click" />
+                                        <ui:TextBox x:Name="TxtHost" Text="8.8.8.8" PlaceholderText="Endereço ou site" />
                                     </DockPanel>
-                                    <Button Content="Limpar cache DNS" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                    <ui:Button Content="Limpar cache DNS" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Click="FlushDns_Click" />
-                                    <Button Content="Renovar IP (DHCP)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                    <ui:Button Content="Renovar IP (DHCP)" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Click="RenovarIp_Click" />
-                                    <Button Content="Resetar Winsock" Style="{StaticResource BotaoPerigo}" Margin="0,0,0,8"
+                                    <ui:Button Content="Resetar Winsock" Appearance="Danger" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Click="Winsock_Click" />
-                                    <Button Content="Resetar TCP/IP" Style="{StaticResource BotaoPerigo}" Margin="0"
+                                    <ui:Button Content="Resetar TCP/IP" Appearance="Danger" Margin="0"
                                             HorizontalAlignment="Stretch" Click="ResetTcpIp_Click" />
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource Cartao}" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="DNS DO ADAPTADOR SELECIONADO" Style="{StaticResource RotuloCartao}" />
-                                    <Button Content="Automático (DHCP)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Globe20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="DNS do adaptador selecionado" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                                    <ui:Button Content="Automático (DHCP)" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Tag="dhcp" Click="Dns_Click" />
-                                    <Button Content="Google (8.8.8.8)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                    <ui:Button Content="Google (8.8.8.8)" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Tag="google" Click="Dns_Click" />
-                                    <Button Content="Cloudflare (1.1.1.1)" Style="{StaticResource BotaoSecundario}" Margin="0"
+                                    <ui:Button Content="Cloudflare (1.1.1.1)" Margin="0"
                                             HorizontalAlignment="Stretch" Tag="cloudflare" Click="Dns_Click" />
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource Cartao}" Margin="0">
                                 <StackPanel>
-                                    <TextBlock Text="ATALHOS DO WINDOWS" Style="{StaticResource RotuloCartao}" />
-                                    <Button Content="Conexões de rede (ncpa.cpl)" Style="{StaticResource BotaoSecundario}" Margin="0,0,0,8"
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Window20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Atalhos do Windows" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                                    <ui:Button Content="Conexões de rede (ncpa.cpl)" Margin="0,0,0,8"
                                             HorizontalAlignment="Stretch" Tag="ncpa.cpl" Click="Abrir_Click" />
-                                    <Button Content="Configurações de rede" Style="{StaticResource BotaoSecundario}" Margin="0"
+                                    <ui:Button Content="Configurações de rede" Margin="0"
                                             HorizontalAlignment="Stretch" Tag="ms-settings:network" Click="Abrir_Click" />
                                 </StackPanel>
                             </Border>
@@ -96,9 +109,7 @@
                     </ScrollViewer>
 
                     <!-- Console -->
-                    <TextBox x:Name="TxtConsole" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0"
-                             IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto" Background="{StaticResource FundoBrush}" />
+                    <TextBox x:Name="TxtConsole" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0" Style="{StaticResource Console}" />
                 </Grid>
             </TabItem>
 

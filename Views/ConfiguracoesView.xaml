@@ -22,7 +22,7 @@
                     <TextBlock x:Name="TxtAdmin" Style="{StaticResource TextoSecundario}" />
                     <TextBlock x:Name="TxtRenderizacao" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
                     <TextBlock x:Name="TxtPasta" Style="{StaticResource TextoSecundario}" Margin="0,2,0,10" />
-                    <Button Content="Abrir pasta de dados e log" Style="{StaticResource BotaoSecundario}"
+                    <ui:Button Content="Abrir pasta de dados e log"
                             HorizontalAlignment="Left" Margin="0" Click="AbrirPasta_Click" />
                 </StackPanel>
             </Border>
@@ -30,7 +30,10 @@
             <!-- ========== Créditos e licenças ========== -->
             <Border Style="{StaticResource Cartao}" Margin="0" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="CRÉDITOS E LICENÇAS" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Info20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Créditos e licenças" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
                     <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
                         <Run FontWeight="SemiBold" Text="RyTuneX" />
                         <Run Text="(github.com/rayenghanmi/RyTuneX), de Rayen Ghanmi, licença AGPL-3.0: origem do catálogo de ajustes, dos modos do Windows Update e dos alvos de limpeza." />

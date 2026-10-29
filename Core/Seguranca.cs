@@ -9,9 +9,6 @@ public class ItemSeguranca
     public string Estado { get; init; } = "";
     public string Detalhe { get; init; } = "";
     public bool Ok { get; init; }
-
-    public string Cor => Ok ? "#3FB950" : "#E3B341";
-    public string Icone => Ok ? "" : ""; // ✓ ou ⚠ na fonte Segoe MDL2 Assets
 }
 
 /// <summary>
