@@ -22,7 +22,7 @@ São **100 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 | Rede | Aba Ferramentas (adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS) e aba Otimizações (ajustes de rede) |
 | Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker |
 | Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
-| Atendimento | Inicia o atendimento do cliente, fotografa o PC (boot, RAM, inicialização, disco, lixo, segurança, pontuação) e anota com horário cada ação feita no app |
+| Atendimento | Inicia o atendimento, fotografa o PC antes e depois (boot, RAM, inicialização, disco, lixo, segurança, pontuação), anota cada ação com horário, reinicia para medir o boot e guarda o histórico com a comparação |
 | Configurações | Versão, modo de desenho (VM ou PC físico), pasta de dados, desfazer ajustes de versões antigas e créditos |
 
 Em máquina virtual (VMware, VirtualBox, Hyper-V, QEMU/KVM, Parallels) o app detecta sozinho e desliga a aceleração de vídeo, para não abrir com tela preta.

@@ -1,0 +1,74 @@
+namespace PowerTuning.Core;
+
+/// <summary>Resultado de uma linha da comparação.</summary>
+public enum Tendencia
+{
+    Melhorou,
+    Piorou,
+    Igual,
+    SemDado, // faltou a medida antes ou depois
+}
+
+/// <summary>Uma linha "antes → depois" (usada pela tela e pelo relatório HTML).</summary>
+public record LinhaComparacao(string Titulo, string Antes, string Depois, string Variacao, Tendencia Tendencia, string Nota = "");
+
+/// <summary>
+/// Compara duas fotografias. Para cada medida, sabe se "menor é melhor" (boot, processos)
+/// ou "maior é melhor" (espaço livre, pontuação) e calcula a variação.
+/// </summary>
+public static class Comparacao
+{
+    public static List<LinhaComparacao> Comparar(Fotografia antes, Fotografia depois)
+    {
+        var linhas = new List<LinhaComparacao>();
+
+        // Boot: só compara se o DEPOIS tem uma medida nova (de um boot feito no atendimento)
+        var notaBoot = !antes.BootRecente ? "A medida de antes era do último boot completo registrado pelo Windows." : "";
+        if (antes.BootSegundos is { } b1 && depois.BootSegundos is { } b2 && depois.BootData > antes.Data)
+            linhas.Add(Numero("Tempo de boot", b1, b2, v => $"{v:0.#} s", menorMelhor: true, emPercentual: true, notaBoot));
+        else
+            linhas.Add(new("Tempo de boot", Segundos(antes.BootSegundos), "não medido", "", Tendencia.SemDado,
+                "Para medir, use \"Reiniciar e medir o boot\" ao finalizar."));
+
+        linhas.Add(Numero("Programas na inicialização", antes.InicializacaoAtivos, depois.InicializacaoAtivos,
+            v => $"{v:0}", menorMelhor: true));
+        linhas.Add(Numero("Processos abertos", antes.Processos, depois.Processos, v => $"{v:0}", menorMelhor: true,
+            nota: "Varia com os programas abertos no momento."));
+        linhas.Add(Numero("Serviços rodando", antes.ServicosRodando, depois.ServicosRodando, v => $"{v:0}", menorMelhor: true));
+        linhas.Add(Numero("Memória em uso", antes.RamUsoPercentual, depois.RamUsoPercentual, v => $"{v:0}%", menorMelhor: true,
+            nota: "Varia com os programas abertos no momento."));
+        linhas.Add(Numero("Lixo no disco", antes.LixoBytes, depois.LixoBytes, v => Formato.Bytes(v), menorMelhor: true));
+        linhas.Add(Numero("Espaço livre no C:", antes.DiscoLivreBytes, depois.DiscoLivreBytes, v => Formato.Bytes(v),
+            menorMelhor: false, formatoVariacao: v => $"{(v >= 0 ? "+" : "−")}{Formato.Bytes(Math.Abs(v))}"));
+        linhas.Add(Numero("Pontuação de otimização", antes.Pontuacao, depois.Pontuacao, v => $"{v:0}%", menorMelhor: false,
+            formatoVariacao: v => $"{(v >= 0 ? "+" : "−")}{Math.Abs(v):0} pts"));
+        linhas.Add(Numero("Itens de segurança OK", antes.SegurancaOk, depois.SegurancaOk,
+            v => $"{v:0} de {depois.SegurancaTotal}", menorMelhor: false));
+
+        return linhas;
+    }
+
+    /// <summary>
+    /// Monta uma linha numérica. "emPercentual" mostra a variação como -54%; senão, como
+    /// diferença simples (-12). Variações abaixo de 1% contam como "igual" (ruído de medida).
+    /// </summary>
+    private static LinhaComparacao Numero(string titulo, double antes, double depois, Func<double, string> formato,
+        bool menorMelhor, bool emPercentual = false, string nota = "", Func<double, string>? formatoVariacao = null)
+    {
+        var diferenca = depois - antes;
+        var percentual = antes != 0 ? 100 * diferenca / antes : 0;
+
+        var tendencia = diferenca == 0 || Math.Abs(percentual) < 1
+            ? Tendencia.Igual
+            : (diferenca < 0) == menorMelhor ? Tendencia.Melhorou : Tendencia.Piorou;
+
+        var variacao = tendencia == Tendencia.Igual ? "="
+            : formatoVariacao != null ? formatoVariacao(diferenca)
+            : emPercentual ? $"{(diferenca >= 0 ? "+" : "−")}{Math.Abs(percentual):0}%"
+            : $"{(diferenca >= 0 ? "+" : "−")}{Math.Abs(diferenca):0}";
+
+        return new(titulo, formato(antes), formato(depois), variacao, tendencia, nota);
+    }
+
+    private static string Segundos(double? valor) => valor is { } v ? $"{v:0.#} s" : "—";
+}

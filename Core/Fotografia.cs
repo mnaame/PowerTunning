@@ -56,6 +56,7 @@ public class Fotografia
     public long DiscoTotalBytes { get; set; }
     public long LixoBytes { get; set; }
     public List<SaudeDisco> Discos { get; set; } = [];
+    public string DiscoDoWindows { get; set; } = ""; // SSD, HD ou vazio (não informado)
 
     // Segurança
     public int SegurancaOk { get; set; }
@@ -124,6 +125,7 @@ public class Fotografia
             // Só os itens que a Limpeza marca por padrão: é o "lixo" que um atendimento normal limpa
             f.LixoBytes = Limpeza.CriarAlvos().Where(a => a.Selecionado).Sum(Limpeza.CalcularTamanho);
             f.Discos = SaudeDosDiscos();
+            f.DiscoDoWindows = SistemaInfo.TipoDiscoDoWindows();
         });
 
         progresso?.Report("Conferindo a segurança...");
@@ -187,6 +189,32 @@ public class Fotografia
         return double.TryParse(bootTime, out var ms) && ms > 0
             ? (Math.Round(ms / 1000, 1), evento.TimeCreated)
             : (null, evento.TimeCreated);
+    }
+
+    /// <summary>
+    /// Espera o Windows gravar a medição de um boot que aconteceu DEPOIS de "depoisDe".
+    /// Confere a cada 10 segundos. Devolve false se o tempo acabar ou se for cancelado
+    /// (botão "Medir sem esperar").
+    /// </summary>
+    public static async Task<bool> AguardarBootAsync(DateTime depoisDe, TimeSpan limite, CancellationToken cancelar)
+    {
+        var fim = DateTime.Now + limite;
+        while (DateTime.Now < fim && !cancelar.IsCancellationRequested)
+        {
+            try
+            {
+                var (segundos, data) = await Task.Run(UltimoBoot);
+                if (segundos != null && data > depoisDe) return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Erro($"Aguardar medição do boot: {ex.Message}");
+            }
+
+            try { await Task.Delay(TimeSpan.FromSeconds(10), cancelar); }
+            catch (TaskCanceledException) { break; }
+        }
+        return false;
     }
 
     /// <summary>Saúde de cada disco físico, pela parte de armazenamento do WMI.</summary>

@@ -1,108 +1,161 @@
 <!--
-  Tela do atendimento ao cliente.
-    - Sem atendimento aberto: formulário "Novo atendimento" (cliente, OS, observações).
-    - Com atendimento aberto: dados do cliente, a fotografia ANTES e as ações registradas.
-  O código decide qual dos dois painéis aparece (PainelNovo ou PainelAtivo).
+  Tela do atendimento ao cliente. O código mostra um painel de cada vez:
+    - PainelNovo + Histórico: nenhum atendimento aberto
+    - PainelAtivo: atendimento em andamento (dados, fotografia ANTES, ações, finalizar)
+    - PainelResultado: comparação ANTES x DEPOIS de um atendimento encerrado
 -->
 <UserControl x:Class="PowerTuning.Views.AtendimentoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              Loaded="Tela_Loaded">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+    <UserControl.Resources>
+        <!-- Cartão de um número da fotografia -->
+        <DataTemplate x:Key="ModeloIndicador">
+            <Border Style="{StaticResource Cartao}" Padding="14,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="{Binding Icone}" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource TextoSecundario}" FontSize="12" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Valor}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="Detalhe" Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <!-- Indicador com problema: detalhe em amarelo -->
+                <DataTrigger Binding="{Binding Alerta}" Value="True">
+                    <Setter TargetName="Detalhe" Property="Foreground" Value="{StaticResource AvisoBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Rolagem" VerticalScrollBarVisibility="Auto">
         <StackPanel>
             <TextBlock Text="Atendimento" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,16"
                        Text="Fotografa o PC antes do serviço, anota tudo o que foi feito e, no fim, compara com o depois para gerar o relatório do cliente." />
 
             <!-- ================= Novo atendimento ================= -->
-            <Border x:Name="PainelNovo" Style="{StaticResource Cartao}" Padding="20" Margin="0,0,12,12">
-                <StackPanel MaxWidth="640" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                        <ui:SymbolIcon Symbol="PersonSupport24" FontSize="24" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,10,0" />
-                        <TextBlock Text="Novo atendimento" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <StackPanel x:Name="PainelNovo">
+                <Border Style="{StaticResource Cartao}" Padding="20">
+                    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ui:SymbolIcon Symbol="PersonSupport24" FontSize="24" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,10,0" />
+                            <TextBlock Text="Novo atendimento" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Text="Cliente *" Style="{StaticResource RotuloCartao}" />
+                        <ui:TextBox x:Name="TxtCliente" PlaceholderText="Nome do cliente ou da empresa" Margin="0,0,0,12" />
+
+                        <TextBlock Text="OS (ordem de serviço)" Style="{StaticResource RotuloCartao}" />
+                        <ui:TextBox x:Name="TxtOs" PlaceholderText="Opcional, ex.: 1532" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Observações / reclamação do cliente" Style="{StaticResource RotuloCartao}" />
+                        <ui:TextBox x:Name="TxtObservacoes" PlaceholderText="Ex.: PC lento ao ligar, tela azul de vez em quando"
+                                    AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" Margin="0,0,0,16" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button x:Name="BtnIniciar" Content="Iniciar e fotografar o PC" Appearance="Primary"
+                                       Icon="{ui:SymbolIcon Camera20}" Click="Iniciar_Click" />
+                            <TextBlock Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                       Text="Leva poucos segundos." />
+                        </StackPanel>
+
+                        <StackPanel x:Name="PainelProgresso" Margin="0,14,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="TxtProgresso" Style="{StaticResource TextoSecundario}" />
+                            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,6,0,0" />
+                        </StackPanel>
                     </StackPanel>
+                </Border>
 
-                    <TextBlock Text="Cliente *" Style="{StaticResource RotuloCartao}" />
-                    <ui:TextBox x:Name="TxtCliente" PlaceholderText="Nome do cliente ou da empresa" Margin="0,0,0,12" />
-
-                    <TextBlock Text="OS (ordem de serviço)" Style="{StaticResource RotuloCartao}" />
-                    <ui:TextBox x:Name="TxtOs" PlaceholderText="Opcional, ex.: 1532" Margin="0,0,0,12" />
-
-                    <TextBlock Text="Observações / reclamação do cliente" Style="{StaticResource RotuloCartao}" />
-                    <ui:TextBox x:Name="TxtObservacoes" PlaceholderText="Ex.: PC lento ao ligar, tela azul de vez em quando"
-                                AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" Margin="0,0,0,16" />
-
-                    <StackPanel Orientation="Horizontal">
-                        <ui:Button x:Name="BtnIniciar" Content="Iniciar e fotografar o PC" Appearance="Primary"
-                                   Icon="{ui:SymbolIcon Camera20}" Click="Iniciar_Click" />
-                        <TextBlock Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0"
-                                   Text="Leva de 10 a 30 segundos." />
+                <!-- Histórico -->
+                <Border Style="{StaticResource Cartao}" Padding="0">
+                    <StackPanel>
+                        <TextBlock Text="Atendimentos anteriores" FontWeight="SemiBold" Margin="16,14" />
+                        <TextBlock x:Name="TxtSemHistorico" Style="{StaticResource TextoSecundario}" Margin="16,0,16,14"
+                                   Text="Nenhum atendimento ainda." />
+                        <ItemsControl x:Name="ListaHistorico">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource BordaBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Sessao.Inicio, StringFormat=dd/MM/yyyy HH:mm}"
+                                                       Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Sessao.Cliente}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Resumo}" Style="{StaticResource TextoSecundario}" FontSize="12" />
+                                            </StackPanel>
+                                            <ui:Button Grid.Column="2" Content="Ver resultado" Icon="{ui:SymbolIcon DataBarVertical20}"
+                                                       Margin="8,0,0,0" Click="VerResultado_Click"
+                                                       Visibility="{Binding TemDepois, Converter={StaticResource BoolParaVisibilidade}}" />
+                                            <ui:Button Grid.Column="3" Content="Pasta" Icon="{ui:SymbolIcon Folder20}"
+                                                       Margin="8,0,0,0" Click="AbrirPastaHistorico_Click" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
-
-                    <StackPanel x:Name="PainelProgresso" Margin="0,14,0,0" Visibility="Collapsed">
-                        <TextBlock x:Name="TxtProgresso" Style="{StaticResource TextoSecundario}" />
-                        <ProgressBar IsIndeterminate="True" Height="4" Margin="0,6,0,0" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
             <!-- ================= Atendimento em andamento ================= -->
             <StackPanel x:Name="PainelAtivo" Visibility="Collapsed">
                 <Border Style="{StaticResource Cartao}" Padding="20,16">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock x:Name="TxtCliente2" FontSize="18" FontWeight="SemiBold" />
-                            <TextBlock x:Name="TxtDetalhesSessao" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
-                            <TextBlock x:Name="TxtObservacoes2" Style="{StaticResource TextoSecundario}" Margin="0,6,0,0" />
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtCliente2" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock x:Name="TxtDetalhesSessao" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
+                                <TextBlock x:Name="TxtObservacoes2" Style="{StaticResource TextoSecundario}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <StackPanel x:Name="PainelBotoesAtivo" Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <ui:Button x:Name="BtnFinalizar" Content="Finalizar e medir o depois" Appearance="Primary"
+                                           Icon="{ui:SymbolIcon CheckmarkCircle20}" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                                           Click="Finalizar_Click" />
+                                <UniformGrid Columns="2">
+                                    <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon Folder20}" Margin="0,0,4,0"
+                                               HorizontalAlignment="Stretch" Click="AbrirPasta_Click" />
+                                    <ui:Button Content="Cancelar" Icon="{ui:SymbolIcon Dismiss20}" Margin="4,0,0,0"
+                                               HorizontalAlignment="Stretch" Click="Cancelar_Click"
+                                               ToolTip="Encerra sem relatório. A pasta com o que já foi gravado fica guardada." />
+                                </UniformGrid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Progresso do DEPOIS e espera pela medição do boot -->
+                        <StackPanel x:Name="PainelFinalizando" Margin="0,14,0,0" Visibility="Collapsed">
+                            <DockPanel>
+                                <ui:Button x:Name="BtnMedirSemEsperar" DockPanel.Dock="Right" Content="Medir sem esperar"
+                                           Margin="12,0,0,0" Click="MedirSemEsperar_Click" Visibility="Collapsed" />
+                                <TextBlock x:Name="TxtFinalizando" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </DockPanel>
+                            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
-                            <ui:Button Content="Finalizar e medir o depois" Appearance="Primary" Icon="{ui:SymbolIcon CheckmarkCircle20}"
-                                       HorizontalAlignment="Stretch" IsEnabled="False" Margin="0,0,0,8"
-                                       ToolTip="Chega na Fase 2B: fotografia DEPOIS, medição do boot e relatório" />
-                            <UniformGrid Columns="2">
-                                <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon Folder20}" Margin="0,0,4,0"
-                                           HorizontalAlignment="Stretch" Click="AbrirPasta_Click" />
-                                <ui:Button Content="Cancelar" Icon="{ui:SymbolIcon Dismiss20}" Margin="4,0,0,0"
-                                           HorizontalAlignment="Stretch" Click="Cancelar_Click"
-                                           ToolTip="Encerra sem relatório. A pasta com o que já foi gravado fica guardada." />
-                            </UniformGrid>
-                        </StackPanel>
-                    </Grid>
+                    </StackPanel>
                 </Border>
 
                 <TextBlock Text="Fotografia ANTES" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,10" />
-                <ItemsControl x:Name="ListaIndicadores">
+                <ItemsControl x:Name="ListaIndicadores" ItemTemplate="{StaticResource ModeloIndicador}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Columns="4" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource Cartao}" Padding="14,12">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:SymbolIcon Symbol="{Binding Icone}" Foreground="{StaticResource TextoSecBrush}" Margin="0,0,6,0" />
-                                        <TextBlock Text="{Binding Titulo}" Style="{StaticResource TextoSecundario}" FontSize="12" />
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding Valor}" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <TextBlock x:Name="Detalhe" Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="11" />
-                                </StackPanel>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <!-- Indicador com problema: detalhe em amarelo -->
-                                <DataTrigger Binding="{Binding Alerta}" Value="True">
-                                    <Setter TargetName="Detalhe" Property="Foreground" Value="{StaticResource AvisoBrush}" />
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
                 <Border Style="{StaticResource Cartao}" Padding="0" Margin="0,6,12,12">
@@ -124,6 +177,77 @@
                                             <TextBlock Grid.Column="1" Text="{Binding Texto}" TextWrapping="Wrap" />
                                         </Grid>
                                     </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ================= Resultado (antes x depois) ================= -->
+            <StackPanel x:Name="PainelResultado" Visibility="Collapsed">
+                <Border Style="{StaticResource Cartao}" Padding="20,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="TxtResultadoCliente" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock x:Name="TxtResultadoDetalhe" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                            <ui:Button x:Name="BtnAbrirRelatorio" Content="Abrir relatório" Appearance="Primary"
+                                       Icon="{ui:SymbolIcon DocumentText20}" Margin="0,0,8,0" Click="AbrirRelatorio_Click" />
+                            <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon Folder20}" Margin="0,0,8,0" Click="AbrirPastaResultado_Click" />
+                            <ui:Button Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft20}" Click="FecharResultado_Click" />
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Cartao}" Padding="0">
+                    <StackPanel>
+                        <Grid Margin="16,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Medida" Style="{StaticResource TextoSecundario}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="Antes" Style="{StaticResource TextoSecundario}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="2" Text="Depois" Style="{StaticResource TextoSecundario}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="3" Text="Variação" Style="{StaticResource TextoSecundario}" FontWeight="SemiBold" />
+                        </Grid>
+                        <ItemsControl x:Name="ListaComparacao">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource BordaBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="110" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Nota}" Style="{StaticResource TextoSecundario}" FontSize="11" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Antes}" Style="{StaticResource TextoSecundario}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Depois}" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="Variacao" Grid.Column="3" Text="{Binding Variacao}" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextoSecBrush}" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Tendencia}" Value="Melhorou">
+                                            <Setter TargetName="Variacao" Property="Foreground" Value="{StaticResource SucessoBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Tendencia}" Value="Piorou">
+                                            <Setter TargetName="Variacao" Property="Foreground" Value="{StaticResource AvisoBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

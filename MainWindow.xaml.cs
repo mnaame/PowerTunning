@@ -19,8 +19,8 @@ public partial class MainWindow : FluentWindow
 
         Navegacao.SetPageProviderService(new ProvedorDeTelas());
 
-        // Abre o Início quando a janela termina de carregar
-        Loaded += (_, _) => Navegacao.Navigate(typeof(InicioView));
+        // Abre o Início; ou o Atendimento, quando o app voltou de "Reiniciar e medir o boot"
+        Loaded += (_, _) => Navegacao.Navigate(App.ContinuarAtendimento ? typeof(AtendimentoView) : typeof(InicioView));
 
         // A faixa azul acompanha o atendimento: aparece ao iniciar, conta as ações, some ao encerrar
         Atendimento.Mudou += () => Dispatcher.BeginInvoke(AtualizarFaixaAtendimento);

@@ -13,6 +13,12 @@ public partial class App : Application
     public static string? MaquinaVirtualDetectada { get; private set; }
 
     /// <summary>
+    /// True quando o app foi aberto pela tarefa agendada depois de "Reiniciar e medir o boot".
+    /// A tela Atendimento usa isso para medir e finalizar sozinha (e volta para false).
+    /// </summary>
+    public static bool ContinuarAtendimento { get; set; }
+
+    /// <summary>
     /// Roda uma vez, antes de a janela abrir. Aqui ficam as preparações que precisam
     /// acontecer antes de qualquer coisa ser desenhada na tela.
     /// </summary>
@@ -21,6 +27,14 @@ public partial class App : Application
         Log.MigrarPastaAntiga();
         Ajustes.MigracaoIds.Aplicar(); // backups de ajustes que mudaram de Id no catálogo novo
         Atendimento.Carregar();        // retoma o atendimento que estava aberto, se houver
+
+        // Aberto pela tarefa agendada da volta do reinício: a tarefa é de uso único, então sai já
+        if (e.Args.Contains(Atendimento.ArgumentoContinuar))
+        {
+            ContinuarAtendimento = true;
+            _ = Atendimento.RemoverTarefaDeVoltaAsync(); // "_ =" = roda em segundo plano, sem esperar
+            Log.Info("App aberto pela tarefa de volta do atendimento");
+        }
 
         // Em máquina virtual, desenhar pelo processador (sem aceleração da placa de vídeo).
         // Precisa ser feito antes da primeira janela existir.
