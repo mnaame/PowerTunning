@@ -30,11 +30,15 @@
         <!-- Apps da Store -->
         <DataGrid x:Name="GradeStore" Grid.Row="3">
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="" Width="48">
+                <DataGridTemplateColumn Header="" Width="56">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <!-- MinWidth="0": o CheckBox do WPF-UI reserva espaço para um texto que aqui não existe -->
-                            <CheckBox MinWidth="0" IsChecked="{Binding Selecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <!--
+                              MinWidth="0": o CheckBox do WPF-UI reserva espaço para um texto que aqui não existe.
+                              Padding/Margin="0" + coluna de 56: a célula da tabela já tem espaçamento interno,
+                              e com menos largura o quadradinho saía cortado do lado direito.
+                            -->
+                            <CheckBox MinWidth="0" Padding="0" Margin="0" IsChecked="{Binding Selecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
