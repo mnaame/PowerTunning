@@ -35,6 +35,10 @@ Em máquina virtual (VMware, VirtualBox, Hyper-V, QEMU/KVM, Parallels) o app det
 
 ### Gerar o .exe
 
+**Jeito fácil:** dê dois cliques em `Gerar-exe.cmd`, na pasta do projeto. Ele gera o `publish\PowerTuning.exe` atualizado e cria o atalho **Power Tuning** na área de trabalho. Rode de novo sempre que o código mudar.
+
+Ou, no terminal:
+
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
