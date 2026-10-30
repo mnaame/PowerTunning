@@ -1,0 +1,4 @@
+# Scripts do Prompt de Comando precisam de quebra de linha do Windows (CRLF),
+# senão o cmd.exe lê os comandos pela metade.
+*.cmd text eol=crlf
+*.bat text eol=crlf
