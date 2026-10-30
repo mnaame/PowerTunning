@@ -32,8 +32,8 @@
             <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                        <ui:SymbolIcon Symbol="Flash24" FontSize="28" Foreground="{StaticResource DestaqueBrush}"
-                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Image Source="pack://application:,,,/Assets/icone-256.png" Width="48" Height="48"
+                               RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="0,0,14,0" />
                         <StackPanel>
                             <TextBlock Text="Power Tuning" FontSize="18" FontWeight="SemiBold" />
                             <TextBlock x:Name="TxtVersao" Style="{StaticResource TextoSecundario}" />

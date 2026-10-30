@@ -16,7 +16,8 @@
                  WindowCornerPreference="Round"
                  Background="{DynamicResource ApplicationBackgroundBrush}"
                  Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                 FontFamily="Segoe UI" FontSize="13">
+                 FontFamily="Segoe UI" FontSize="13"
+                 Icon="pack://application:,,,/Assets/icone.ico">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -28,7 +29,9 @@
         <!-- Barra de título: arrastar, minimizar, maximizar, fechar -->
         <ui:TitleBar Title="Power Tuning">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon Symbol="Flash24" Foreground="{StaticResource DestaqueBrush}" />
+                <!-- Imagem de 32 px mostrada em 16: em telas com escala 150-200% continua nítida -->
+                <ui:ImageIcon Source="pack://application:,,,/Assets/icone-32.png" Width="16" Height="16"
+                              RenderOptions.BitmapScalingMode="HighQuality" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 

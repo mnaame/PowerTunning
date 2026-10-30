@@ -1,3 +1,5 @@
+<img src="Assets/icone-256.png" width="96" alt="Ícone do Power Tuning">
+
 # Power Tuning
 
 Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.4: catálogo de ajustes próprio, escrito a partir da documentação da Microsoft.
@@ -51,6 +53,7 @@ O executável fica em `publish\PowerTuning.exe` (~62 MB). Ele já leva o .NET de
 PowerTuning/
 ├─ App.xaml / MainWindow.xaml   Entrada do app (tema, detecção de VM) e janela com menu lateral
 ├─ Controles/                   Peças reutilizáveis: anel de pontuação e minigráfico
+├─ Assets/                    Ícone: icone-arte.png (arte original), icone.ico e PNGs; gerar_icone.py refaz tudo
 ├─ Themes/Cores.xaml            A paleta azul e preta: o único lugar com cores
 ├─ Themes/Estilos.xaml          Estilos próprios (o "CSS" do app)
 ├─ Views/                       As telas (AjustesPagina = Otimizar, Privacidade, Recursos e aba da Rede)

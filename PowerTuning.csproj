@@ -20,7 +20,23 @@
 
     <!-- O manifest pede permissão de administrador ao abrir (o "escudo" do UAC) -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!--
+      Ícone gravado DENTRO do .exe: é o que o Explorer, a área de trabalho e os atalhos mostram.
+      (A janela, a barra de tarefas e o Alt+Tab usam o Icon da janela, em MainWindow.xaml.)
+    -->
+    <ApplicationIcon>Assets\icone.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <!--
+    "Resource" = a imagem vai junto dentro do .exe e o XAML acessa pelo endereço
+    pack://application:,,,/Assets/arquivo. Assim o app não depende de arquivos soltos.
+  -->
+  <ItemGroup>
+    <Resource Include="Assets\icone.ico" />
+    <Resource Include="Assets\icone-32.png" />
+    <Resource Include="Assets\icone-256.png" />
+  </ItemGroup>
 
   <!--
     O WPF tira System.IO dos "usings automáticos" porque existe um Path no WPF
