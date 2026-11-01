@@ -11,7 +11,8 @@ São **100 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 | Tela | Função |
 |---|---|
 | Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
-| Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia e Sistema, mais os 4 modos do Windows Update |
+| Hardware | Memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos e driver de vídeo velho; o que precisa de atenção entra no relatório |
+| Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia (com o plano próprio "Power Tuning - Desempenho máximo") e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
 | Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
 | Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |

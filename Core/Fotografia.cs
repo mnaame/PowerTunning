@@ -63,6 +63,10 @@ public class Fotografia
     public int SegurancaTotal { get; set; }
     public List<string> SegurancaAtencao { get; set; } = [];
 
+    // Hardware (tela Hardware): só o que merece atenção, como "Título: detalhe com o conselho".
+    // Fotografias antigas, sem este campo, leem como lista vazia.
+    public List<string> HardwareAtencao { get; set; } = [];
+
     // Pontuação
     public int Pontuacao { get; set; }
     public string Classificacao { get; set; } = "";
@@ -139,6 +143,22 @@ public class Fotografia
         catch (Exception ex)
         {
             Log.Erro($"Fotografia (segurança): {ex.Message}");
+        }
+
+        progresso?.Report("Conferindo memória, monitores, discos e placa de vídeo...");
+        try
+        {
+            var discosRuins = f.Discos.Where(d => d.Saude != "OK").Select(d => d.Nome).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            f.HardwareAtencao = (await Hardware.VerificarAsync())
+                .Where(d => d.Situacao >= Situacao.Atencao)
+                // Disco que já informou saúde ruim tem recomendação própria no relatório; não repete
+                .Where(d => !(d.Area == "Disco" && discosRuins.Any(n => d.Titulo.StartsWith(n, StringComparison.OrdinalIgnoreCase))))
+                .Select(d => $"{d.Titulo}: {d.Detalhe}")
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Fotografia (hardware): {ex.Message}");
         }
 
         await Medir(progresso, "Calculando a pontuação de otimização...", () =>

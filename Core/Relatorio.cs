@@ -212,6 +212,9 @@ public static class Relatorio
         if (f.SegurancaAtencao.Count > 0)
             lista.Add("Itens de segurança para revisar: " + string.Join("; ", f.SegurancaAtencao) + ".");
 
+        // Tela Hardware: memória sem XMP/canal único, monitor abaixo do Hz, disco quente/gasto, driver velho
+        lista.AddRange(f.HardwareAtencao);
+
         if (lista.Count == 0)
             lista.Add("Nenhum problema importante encontrado. Recomendamos uma revisão preventiva a cada 6 meses.");
 
