@@ -197,7 +197,8 @@ public static class Sobras
     private static bool Valido(string compacto) =>
         compacto.Length >= 4 && !Genericos.Contains(compacto) && !Proibidos.Contains(compacto);
 
-    private static HashSet<string> VariantesEditor(string editor)
+    /// <summary>Nomes compactados do editor: "Epic Games, Inc." -> epicgamesinc e epicgames.</summary>
+    public static HashSet<string> VariantesEditor(string editor)
     {
         var lista = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(editor)) return lista;

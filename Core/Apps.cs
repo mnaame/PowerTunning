@@ -280,6 +280,47 @@ public static class Apps
         return "";
     }
 
+    /// <summary>
+    /// A pasta para abrir no Explorador: a que o programa registrou; se ele não informou nenhuma,
+    /// procura em Program Files (x64 e x86) uma pasta com o nome do programa ou "Editor\Programa".
+    /// Devolve "" quando não acha.
+    /// </summary>
+    public static string PastaParaAbrir(ProgramaInstalado programa)
+    {
+        if (programa.LocalInstalacao.Length > 0 && Directory.Exists(programa.LocalInstalacao))
+            return programa.LocalInstalacao;
+
+        var nome = Sobras.Compactar(programa.Nome);
+        var editores = Sobras.VariantesEditor(programa.Editor);
+        if (nome.Length < 3) return "";
+
+        // Dentro da pasta do editor, o programa pode estar sem o nome do editor na frente:
+        // "Epic Games Launcher" fica em "Epic Games\Launcher"
+        var nomesDentro = new HashSet<string> { nome };
+        foreach (var e in editores)
+            if (nome.StartsWith(e) && nome.Length > e.Length) nomesDentro.Add(nome[e.Length..]);
+
+        foreach (var raiz in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }
+                     .Select(Environment.GetFolderPath).Where(Directory.Exists))
+        {
+            try
+            {
+                foreach (var pasta in Directory.EnumerateDirectories(raiz))
+                {
+                    var atual = Sobras.Compactar(Path.GetFileName(pasta));
+                    if (atual == nome) return pasta;
+                    if (editores.Contains(atual))
+                    {
+                        var dentro = Directory.EnumerateDirectories(pasta).FirstOrDefault(f => nomesDentro.Contains(Sobras.Compactar(Path.GetFileName(f))));
+                        if (dentro != null) return dentro;
+                    }
+                }
+            }
+            catch { /* pasta sem permissão: segue para a próxima */ }
+        }
+        return "";
+    }
+
     /// <summary>Separa o executável dos argumentos: "\"C:\x\unins000.exe\" /SILENT" -> C:\x\unins000.exe.</summary>
     public static string ExecutavelDoComando(string comando)
     {

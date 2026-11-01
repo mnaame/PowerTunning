@@ -68,12 +68,29 @@
         </DataGrid>
 
         <!-- Programas Win32 -->
-        <DataGrid x:Name="GradeProgramas" Grid.Row="3" Visibility="Collapsed" SelectionMode="Single" SelectionChanged="GradeProgramas_SelectionChanged">
+        <DataGrid x:Name="GradeProgramas" Grid.Row="3" Visibility="Collapsed" SelectionMode="Single" SelectionChanged="GradeProgramas_SelectionChanged"
+                  PreviewMouseRightButtonDown="GradeProgramas_PreviewMouseRightButtonDown" MouseDoubleClick="GradeProgramas_MouseDoubleClick">
+            <!-- Clique direito na linha: atalhos para o programa selecionado -->
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Abrir pasta do programa" Click="AbrirPasta_Click" Icon="{ui:SymbolIcon FolderOpen20}" />
+                    <MenuItem Header="Desinstalar" Click="Desinstalar_Click" Icon="{ui:SymbolIcon Delete20}" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Programa" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTextColumn Header="Editor" Binding="{Binding Editor}" Width="220" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTextColumn Header="Versão" Binding="{Binding Versao}" Width="130" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Editor" Binding="{Binding Editor}" Width="200" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Versão" Binding="{Binding Versao}" Width="110" ElementStyle="{StaticResource CelulaTexto}" />
                 <DataGridTextColumn Header="Tamanho" Binding="{Binding Tamanho}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                <!-- Pasta onde o programa está instalado (passe o mouse para ver o caminho inteiro) -->
+                <DataGridTemplateColumn Header="Pasta" Width="220">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding LocalInstalacao}" ToolTip="{Binding LocalInstalacao}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource TextoSecBrush}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
 
@@ -137,6 +154,8 @@
         </WrapPanel>
         <WrapPanel x:Name="AcoesProgramas" Grid.Row="4" Margin="0,12,0,0" Visibility="Collapsed">
             <ui:Button Content="Recarregar" Click="Recarregar_Click" Margin="0,0,8,8" />
+            <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon FolderOpen20}" Click="AbrirPasta_Click" Margin="0,0,8,8"
+                       ToolTip="Abre no Explorador a pasta onde o programa selecionado está instalado." />
             <ui:Button Content="Desinstalar selecionado" Appearance="Danger" Click="Desinstalar_Click" Margin="0,0,8,8" />
             <ui:Button Content="Procurar sobras" Icon="{ui:SymbolIcon Search20}" Click="ProcurarSobras_Click" Margin="0,0,8,8"
                        ToolTip="Para programas já desinstalados: digite o nome no filtro acima e clique aqui." />

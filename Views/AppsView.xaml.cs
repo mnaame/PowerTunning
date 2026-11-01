@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
 using PowerTuning.Core;
 
 namespace PowerTuning.Views;
@@ -139,6 +141,49 @@ public partial class AppsView : UserControl
     }
 
     private void PararEspera_Click(object sender, RoutedEventArgs e) => _espera?.Cancel();
+
+    /// <summary>
+    /// No WPF o clique direito não seleciona a linha sozinho; sem isto, o menu agiria sobre
+    /// o programa que estava selecionado antes. Sobe da célula clicada até achar a linha (DataGridRow).
+    /// </summary>
+    private void GradeProgramas_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (LinhaClicada(e) is { } linha) linha.IsSelected = true;
+    }
+
+    /// <summary>Duplo clique numa linha abre a pasta (no cabeçalho ou na barra de rolagem, não faz nada).</summary>
+    private void GradeProgramas_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (LinhaClicada(e) != null) AbrirPasta_Click(sender, e);
+    }
+
+    private static DataGridRow? LinhaClicada(MouseButtonEventArgs e)
+    {
+        var elemento = e.OriginalSource as DependencyObject;
+        // Run/texto não fazem parte da árvore visual: começa pelo elemento visual mais próximo
+        while (elemento != null && elemento is not Visual) elemento = LogicalTreeHelper.GetParent(elemento);
+        while (elemento != null && elemento is not DataGridRow) elemento = VisualTreeHelper.GetParent(elemento);
+        return elemento as DataGridRow;
+    }
+
+    private void AbrirPasta_Click(object sender, RoutedEventArgs e)
+    {
+        if (GradeProgramas.SelectedItem is not ProgramaInstalado programa)
+        {
+            TxtStatus.Text = "Selecione um programa na lista.";
+            return;
+        }
+
+        var pasta = Apps.PastaParaAbrir(programa);
+        if (pasta.Length == 0)
+        {
+            TxtStatus.Text = $"{programa.Nome} não informou a pasta de instalação e ela não foi achada em Program Files.";
+            return;
+        }
+        // Aspas em volta: pastas com espaço ("C:\Program Files\...") chegam inteiras ao Explorador
+        Sistema.Abrir("explorer.exe", $"\"{pasta}\"");
+        TxtStatus.Text = $"Abrindo {pasta}";
+    }
 
     private async void Desinstalar_Click(object sender, RoutedEventArgs e)
     {
