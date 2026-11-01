@@ -26,7 +26,7 @@ public static class MotorAjustes
     public static bool EstaAplicado(Ajuste ajuste)
     {
         var verificaveis = ajuste.Ligar
-            .Where(a => a.Tipo == TipoAcao.DefinirValor || (a.Tipo == TipoAcao.Servico && ServicoExiste(a.Nome)))
+            .Where(a => a.Tipo is TipoAcao.DefinirValor or TipoAcao.Conferir || (a.Tipo == TipoAcao.Servico && ServicoExiste(a.Nome)))
             .ToList();
 
         if (verificaveis.Count == 0)
@@ -135,6 +135,8 @@ public static class MotorAjustes
                         var r = await ComandoRunner.ExecutarAsync("cmd.exe", $"/d /s /c \"{acao.Texto}\"");
                         if (!r.Sucesso) avisos++;
                         break;
+                    case TipoAcao.Conferir:
+                        break;   // só leitura: nada a executar
                     case TipoAcao.PowerShell:
                         var ps = await Sistema.PowerShellAsync(acao.Texto);
                         if (!ps.Sucesso) avisos++;

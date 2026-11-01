@@ -13,6 +13,7 @@ public enum TipoAcao
     Servico,      // muda o tipo de inicialização de um serviço (sc config)
     Comando,      // roda um comando de prompt (schtasks, powercfg, bcdedit...)
     PowerShell,   // roda um script PowerShell
+    Conferir,     // NÃO grava nada: só diz qual valor do registro indica que o ajuste está ligado
 }
 
 /// <summary>Quão arriscado é ligar o ajuste. Aparece como etiqueta colorida na tela.</summary>
@@ -48,6 +49,7 @@ public record Acao
         TipoAcao.Servico => $"Serviço  {Nome} -> {Acoes.NomeInicio((int)(Valor ?? 3))}",
         TipoAcao.Comando => $"Comando  {Texto}",
         TipoAcao.PowerShell => $"PowerShell  {Texto.Trim()}",
+        TipoAcao.Conferir => $"Conferir (só leitura)  {Raiz}\\{Caminho}\n          {Registro.NomeLegivel(Nome)} = {Registro.Formatar(Valor)}",
         _ => Tipo.ToString(),
     };
 }

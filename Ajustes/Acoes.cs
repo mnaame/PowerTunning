@@ -73,6 +73,13 @@ public static class Acoes
     public static Acao Cmd(string comando) =>
         new() { Tipo = TipoAcao.Comando, Texto = comando };
 
+    /// <summary>
+    /// Só para saber se o ajuste está ligado: o app lê este valor, mas nunca grava nem faz backup dele.
+    /// Serve quando quem grava é um comando (ex.: o powercfg) e a chave é protegida pelo Windows.
+    /// </summary>
+    public static Acao Conferir(Raiz raiz, string caminho, string nome, string valor) =>
+        new() { Tipo = TipoAcao.Conferir, Raiz = raiz, Caminho = caminho, Nome = nome, Valor = valor, TipoValor = RegistryValueKind.String };
+
     /// <summary>Script PowerShell (pode ter várias linhas e aspas à vontade).</summary>
     public static Acao PS(string script) =>
         new() { Tipo = TipoAcao.PowerShell, Texto = script };

@@ -33,6 +33,57 @@ public static class Desempenho
     // Configuração "Suspensão seletiva de USB" do plano de energia (subgrupo USB)
     private const string SuspensaoUsb = "2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226";
 
+    // Plano do Power Tuning: GUID fixo e próprio, para o app sempre achar (e apagar) o plano dele
+    private const string PlanoPowerTuning = "5a3f0c1e-7d2b-4e8a-9c61-0b7e2d4f9a10";
+    // Modelo "Desempenho Máximo" (Ultimate Performance), escondido no Windows 10/11
+    private const string PlanoDesempenhoMaximo = "e9a42b02-d5df-448d-aa00-03f14749eb61";
+
+    /// <summary>
+    /// O que o plano do Power Tuning configura, na tomada (AC) e na bateria (DC).
+    /// Formato do powercfg: subgrupo, configuração, valor (os nomes curtos são documentados pela Microsoft).
+    /// </summary>
+    private static readonly string[] ConfiguracoesDoPlano =
+    [
+        "SUB_VIDEO VIDEOIDLE 0",              // desligar a tela: nunca
+        "SUB_SLEEP STANDBYIDLE 0",            // suspender: nunca
+        "SUB_SLEEP HIBERNATEIDLE 0",          // hibernar sozinho: nunca
+        "SUB_DISK DISKIDLE 0",                // desligar o HD: nunca
+        "SUB_PROCESSOR PROCTHROTTLEMIN 100",  // processador: estado mínimo 100%
+        "SUB_PROCESSOR PROCTHROTTLEMAX 100",  // processador: estado máximo 100%
+        "SUB_PROCESSOR SYSCOOLPOL 1",         // resfriamento ativo: ventilador antes de reduzir a frequência
+        "SUB_PROCESSOR CPMINCORES 100",       // nenhum núcleo "estacionado"
+        "SUB_PROCESSOR PERFBOOSTMODE 2",      // turbo agressivo
+        "SUB_PROCESSOR PERFEPP 0",            // preferência de energia: desempenho
+        "SUB_PCIEXPRESS ASPM 0",              // PCI Express (placa de vídeo, NVMe) sem economia
+        SuspensaoUsb + " 0",                  // USB sem suspensão seletiva
+        "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 0", // Wi-Fi: desempenho máximo
+    ];
+
+    /// <summary>
+    /// Cria (se preciso), configura e ativa o plano do Power Tuning. Antes, guarda o plano que estava
+    /// ativo em plano-anterior.txt, para o "Desligar" voltar exatamente para ele.
+    /// Uma configuração que o PC não tem (ex.: Wi-Fi num PC só com cabo) é pulada sem erro.
+    /// </summary>
+    private static string ScriptLigarPlano() =>
+        $"$nosso = '{PlanoPowerTuning}'; $arq = Join-Path $env:LOCALAPPDATA 'PowerTuning\\plano-anterior.txt'; " +
+        "$ativo = [regex]::Match((powercfg /getactivescheme | Out-String), '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}').Value; " +
+        "if ($ativo -and $ativo -ne $nosso) { New-Item -ItemType Directory -Force (Split-Path $arq) | Out-Null; Set-Content -Path $arq -Value $ativo }; " +
+        "powercfg /query $nosso *> $null; " +
+        "if ($LASTEXITCODE -ne 0) { " +
+        $"  powercfg /duplicatescheme {PlanoDesempenhoMaximo} $nosso *> $null; " +
+        $"  if ($LASTEXITCODE -ne 0) {{ powercfg /duplicatescheme {PlanoAltoDesempenho} $nosso *> $null }}; " +
+        "  if ($LASTEXITCODE -ne 0) { throw 'Não foi possível criar o plano de energia.' } }; " +
+        "powercfg /changename $nosso 'Power Tuning - Desempenho máximo' 'Criado pelo Power Tuning: tela e suspensão nunca desligam, processador sempre no máximo.'; " +
+        "foreach ($c in @(" + string.Join(",", ConfiguracoesDoPlano.Select(c => $"'{c}'")) + ")) { " +
+        "  $p = $c -split ' '; powercfg /setacvalueindex $nosso $p[0] $p[1] $p[2] *> $null; powercfg /setdcvalueindex $nosso $p[0] $p[1] $p[2] *> $null }; " +
+        "powercfg /setactive $nosso; if ($LASTEXITCODE -ne 0) { throw 'Não foi possível ativar o plano de energia.' }";
+
+    /// <summary>Volta para o plano que estava ativo antes (ou o Equilibrado) e apaga o plano do Power Tuning.</summary>
+    private static string ScriptDesligarPlano() =>
+        $"$nosso = '{PlanoPowerTuning}'; $arq = Join-Path $env:LOCALAPPDATA 'PowerTuning\\plano-anterior.txt'; $volta = '{PlanoEquilibrado}'; " +
+        "if (Test-Path $arq) { $a = (Get-Content $arq -Raw).Trim(); powercfg /query $a *> $null; if ($LASTEXITCODE -eq 0) { $volta = $a } }; " +
+        "powercfg /setactive $volta; powercfg /delete $nosso *> $null; Remove-Item $arq -ErrorAction SilentlyContinue; exit 0";
+
     public static List<Ajuste> Todos() => [.. Sistema(), .. ParaJogos(), .. RespostaAoUso(), .. DeEnergia()];
 
     // =====================================================================
@@ -399,23 +450,30 @@ public static class Desempenho
     // =====================================================================
     private static List<Ajuste> DeEnergia() =>
     [
+        // Até a v0.6 este ajuste só trocava para o "Alto desempenho" do Windows. O Id continua o mesmo
+        // (os backups são guardados pelo Id), e agora ele cria um plano próprio, já todo configurado.
         new Ajuste
         {
             Id = "EnePlanoAltoDesempenho",
             Categoria = "Energia",
             Risco = Risco.Moderado,
             Icone = "Flash20",
-            Nome = "Plano de energia Alto desempenho",
-            Descricao = "O processador não reduz a frequência e os discos não entram em repouso. Desligar volta para o plano Equilibrado.",
-            Aviso = "Em notebook, a bateria dura menos. Alguns notebooks modernos não têm esse plano, e aí o ajuste não faz nada.",
+            Nome = "Plano de energia Power Tuning (desempenho máximo)",
+            Descricao = "Cria e ativa o plano \"Power Tuning - Desempenho máximo\", baseado no Desempenho Máximo do Windows: " +
+                        "processador sempre a 100%, sem núcleos estacionados e com turbo agressivo; tela, suspensão e HD nunca desligam; " +
+                        "PCI Express, USB e Wi-Fi sem economia. O ganho é na resposta (menos travadinhas), não em FPS. " +
+                        "Desligar volta para o plano que estava antes e apaga o do Power Tuning.",
+            Aviso = "Esquenta mais e gasta mais energia. Tela e suspensão nunca desligam, nem na bateria: em notebook, desligue o ajuste quando terminar de usar.",
             Ligar =
             [
-                Cmd($"powercfg /setactive {PlanoAltoDesempenho}"),
-                Texto(HKLM, PlanoAtivo, "ActivePowerScheme", PlanoAltoDesempenho),
+                PS(ScriptLigarPlano()),
+                // Só para o app saber se o plano dele é o ativo. A chave é protegida (nem o admin grava):
+                // quem grava é o powercfg acima, por isso aqui é só leitura
+                Conferir(HKLM, PlanoAtivo, "ActivePowerScheme", PlanoPowerTuning),
             ],
             Desligar =
             [
-                Cmd($"powercfg /setactive {PlanoEquilibrado}"),
+                PS(ScriptDesligarPlano()),
             ],
         },
         new Ajuste
