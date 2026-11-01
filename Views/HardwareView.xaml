@@ -13,7 +13,7 @@
         <StackPanel>
             <TextBlock Text="Hardware" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" TextWrapping="Wrap"
-                       Text="Coisas que o Windows não avisa sozinho: memória abaixo da velocidade, monitor abaixo do Hz máximo, saúde e temperatura dos discos e driver de vídeo velho. Os itens em amarelo ou vermelho também entram no relatório do atendimento." />
+                       Text="Coisas que o Windows não avisa sozinho: histórico de telas azuis e desligamentos, aparelhos sem driver, memória abaixo da velocidade, monitor abaixo do Hz máximo, saúde dos discos e da bateria e driver de vídeo velho. Os itens em amarelo ou vermelho também entram no relatório do atendimento." />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -44,7 +44,7 @@
                                         <ui:Button Content="{Binding Acao}" Tag="{Binding}" Appearance="Primary" Icon="{ui:SymbolIcon Desktop20}"
                                                    Margin="0,0,8,0" Click="Acao_Click"
                                                    Visibility="{Binding TemAcao, Converter={StaticResource BoolParaVisibilidade}}" />
-                                        <ui:Button Content="Site do fabricante" Tag="{Binding}" Icon="{ui:SymbolIcon Open20}"
+                                        <ui:Button Content="{Binding TextoLink}" Tag="{Binding}" Icon="{ui:SymbolIcon Open20}"
                                                    Click="Link_Click"
                                                    Visibility="{Binding TemLink, Converter={StaticResource BoolParaVisibilidade}}" />
                                     </WrapPanel>

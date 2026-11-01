@@ -34,6 +34,11 @@ public static class Seguranca
         try { $r.BitLocker = @(Get-BitLockerVolume -ErrorAction Stop | ForEach-Object { "$($_.MountPoint) $($_.ProtectionStatus)" }) -join ', ' } catch { $r.BitLocker = 'Indisponível nesta edição' }
         try { $r.SecureBoot = [bool](Confirm-SecureBootUEFI -ErrorAction Stop) } catch { $r.SecureBoot = $null }
         try { $t = Get-Tpm -ErrorAction Stop; $r.Tpm = [bool]$t.TpmReady } catch { $r.Tpm = $null }
+        try {
+            # Licença do próprio Windows (o ApplicationID é o do Windows; o filtro tira as licenças sem chave)
+            $l = Get-CimInstance SoftwareLicensingProduct -Filter "ApplicationID='55c92734-d682-4d71-983e-d6ec3f16059f' AND PartialProductKey IS NOT NULL" -ErrorAction Stop | Select-Object -First 1
+            if ($l) { $r.Ativacao = [int]$l.LicenseStatus; $r.Canal = [string]$l.ProductKeyChannel } else { $r.Ativacao = -1 }
+        } catch { }
         $r.Antivirus3 = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue | ForEach-Object { $_.displayName }) -join ', '
         $r | ConvertTo-Json -Compress
         """;
@@ -84,6 +89,34 @@ public static class Seguranca
         itens.Add(new() { Nome = "TPM", Estado = tpm switch { true => "Pronto", false => "Não pronto", _ => "Não encontrado" }, Detalhe = "Chip de segurança exigido pelo Windows 11 e pelo BitLocker.", Ok = tpm == true });
 
         itens.Add(new() { Nome = "BitLocker", Estado = Vazio(Texto("BitLocker")), Detalhe = "Criptografia de disco. 'On' = protegido. Guarde a chave de recuperação!", Ok = true });
+
+        // Ativação (LicenseStatus do SoftwareLicensingProduct). "Retail" = caixa/loja, "OEM" = veio no PC, "Volume" = empresa
+        if (int.TryParse(Texto("Ativacao"), out var ativacao))
+        {
+            var canal = Texto("Canal") switch
+            {
+                var c when c.StartsWith("OEM", StringComparison.OrdinalIgnoreCase) => "OEM (veio com o PC)",
+                var c when c.StartsWith("Retail", StringComparison.OrdinalIgnoreCase) => "Retail (licença de varejo)",
+                var c when c.StartsWith("Volume", StringComparison.OrdinalIgnoreCase) => "Volume (licença de empresa)",
+                var c => c,
+            };
+            var estado = ativacao switch
+            {
+                1 => "Ativado",
+                0 or -1 => "Não ativado",
+                5 => "Não ativado (avisos na tela)",
+                _ => "Em período de carência",
+            };
+            itens.Add(new()
+            {
+                Nome = "Ativação do Windows",
+                Estado = estado,
+                Detalhe = ativacao == 1
+                    ? $"Licença: {Vazio(canal)}."
+                    : "Sem ativação, o Windows mostra marca d'água e bloqueia a personalização. Ative em Configurações > Sistema > Ativação.",
+                Ok = ativacao == 1,
+            });
+        }
 
         return itens;
     }

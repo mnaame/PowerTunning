@@ -48,7 +48,7 @@ public partial class HardwareView : UserControl
 
     private void Link_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.Tag is Diagnostico { Link: { } link }) Sistema.Abrir(link);
+        if ((sender as FrameworkElement)?.Tag is Diagnostico { Link: { } link } d) Sistema.Abrir(link, d.ArgumentosLink);
     }
 
     /// <summary>Troca o Hz do monitor e pergunta se a imagem ficou boa; sem resposta em 15 s, volta.</summary>

@@ -7,13 +7,16 @@ namespace PowerTuning.Core;
 public enum Situacao { Ok, Info, Atencao, Problema }
 
 /// <summary>O resultado de uma verificação de hardware, pronto para a tela e para o relatório.</summary>
-/// <param name="Area">Memória, Monitor, Disco ou Placa de vídeo.</param>
-/// <param name="Link">Site para resolver (ex.: driver do fabricante), quando houver.</param>
+/// <param name="Area">Memória, Monitor, Disco, Placa de vídeo, Histórico, Dispositivos ou Bateria.</param>
+/// <param name="Link">Site ou programa para resolver (ex.: driver do fabricante, devmgmt.msc), quando houver.</param>
 /// <param name="Acao">Texto do botão de correção (ex.: "Usar 144 Hz"), quando o app consegue corrigir.</param>
 /// <param name="Alvo">O que a correção usa: o dispositivo do monitor.</param>
 /// <param name="Valor">O valor da correção: o Hz.</param>
+/// <param name="TextoLink">Texto do botão do link.</param>
+/// <param name="ArgumentosLink">Argumentos, quando o link é um programa (ex.: perfmon /rel).</param>
 public record Diagnostico(string Area, string Titulo, Situacao Situacao, string Detalhe,
-    string? Link = null, string? Acao = null, string? Alvo = null, int Valor = 0)
+    string? Link = null, string? Acao = null, string? Alvo = null, int Valor = 0,
+    string TextoLink = "Site do fabricante", string? ArgumentosLink = null)
 {
     public bool TemLink => Link != null;
     public bool TemAcao => Acao != null;
@@ -41,6 +44,9 @@ public static class Hardware
         try { lista.AddRange(await DiscosAsync()); }
         catch (Exception ex) { Log.Erro($"Hardware (discos): {ex.Message}"); }
         Tentar(lista, "Placa de vídeo", PlacaDeVideo);
+        Tentar(lista, "Dispositivos", Dispositivos);
+        Tentar(lista, "Bateria", Bateria);
+        Tentar(lista, "Histórico", Historico.Verificar);
         Log.Info($"Hardware: {lista.Count} verificações, {lista.Count(d => d.Situacao >= Situacao.Atencao)} para revisar.");
         return lista;
     });
@@ -253,6 +259,121 @@ public static class Hardware
                 yield return new("Placa de vídeo", nome, Situacao.Ok,
                     data is { } d2 ? $"Driver {versao} de {d2:dd/MM/yyyy}." : $"Driver {versao}.", Link: link);
             }
+        }
+    }
+
+    // ---------- Dispositivos (Gerenciador de Dispositivos) ----------
+
+    /// <summary>
+    /// Códigos de erro do Gerenciador de Dispositivos (ConfigManagerErrorCode), em português.
+    /// Ficam de fora o 24 (aparelho não presente: falso positivo comum, como PS/2 em PC sem PS/2) e o 45 (desconectado).
+    /// </summary>
+    private static readonly Dictionary<int, string> CodigosDispositivo = new()
+    {
+        [1] = "não está configurado corretamente",
+        [3] = "driver corrompido ou falta de memória",
+        [10] = "não consegue iniciar (driver incompatível ou com defeito)",
+        [12] = "sem recursos livres (conflito com outro aparelho)",
+        [14] = "precisa reiniciar o PC para funcionar",
+        [18] = "o driver precisa ser reinstalado",
+        [19] = "configuração danificada no registro (reinstale o driver)",
+        [21] = "o Windows está removendo o aparelho",
+        [28] = "sem driver instalado",
+        [31] = "o Windows não conseguiu carregar o driver",
+        [32] = "o driver está desativado",
+        [37] = "o driver falhou ao iniciar",
+        [39] = "driver corrompido ou ausente",
+        [41] = "o driver carregou, mas não achou o aparelho",
+        [43] = "o aparelho relatou defeito (em USB: cabo ruim, porta com problema ou aparelho com defeito)",
+        [48] = "driver bloqueado por ser incompatível com esta versão do Windows",
+        [52] = "driver sem assinatura digital",
+    };
+
+    private static IEnumerable<Diagnostico> Dispositivos()
+    {
+        var comErro = Wmi("SELECT Name, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0")
+            .Select(d => (Nome: d["Name"]?.ToString()?.Trim() ?? "Aparelho sem nome", Codigo: (int)Numero(d["ConfigManagerErrorCode"])))
+            .Where(d => d.Codigo is not (24 or 45))
+            .ToList();
+
+        var desativados = comErro.Where(d => d.Codigo == 22).ToList();
+        var problemas = comErro.Where(d => d.Codigo != 22).ToList();
+
+        if (problemas.Count > 0)
+        {
+            var semDriver = problemas.Count(p => p.Codigo == 28);
+            yield return new("Dispositivos", $"{problemas.Count} aparelho(s) com problema", Situacao.Atencao,
+                string.Join("; ", problemas.Take(6).Select(p => $"{p.Nome}: {(CodigosDispositivo.TryGetValue(p.Codigo, out var t) ? t : $"erro {p.Codigo}")}")) +
+                (problemas.Count > 6 ? $"; e mais {problemas.Count - 6}" : "") + "." +
+                (semDriver > 0 ? " Para os sem driver: Windows Update > Opções avançadas > Atualizações opcionais, ou o site do fabricante da placa-mãe/notebook." : ""),
+                Link: "devmgmt.msc", TextoLink: "Gerenciador de Dispositivos");
+        }
+        else
+        {
+            yield return new("Dispositivos", "Todos os aparelhos funcionando", Situacao.Ok,
+                "Nenhum aparelho com erro ou sem driver no Gerenciador de Dispositivos.");
+        }
+
+        if (desativados.Count > 0)
+            yield return new("Dispositivos", $"{desativados.Count} aparelho(s) desativado(s)", Situacao.Info,
+                $"Desativados por alguém (não é defeito): {string.Join(", ", desativados.Take(5).Select(d => d.Nome))}.",
+                Link: "devmgmt.msc", TextoLink: "Gerenciador de Dispositivos");
+    }
+
+    // ---------- Bateria ----------
+
+    private static IEnumerable<Diagnostico> Bateria()
+    {
+        if (Wmi("SELECT Name FROM Win32_Battery").Count == 0) yield break;   // desktop: sem bateria
+
+        var (fabrica, atual, ciclos) = CapacidadeBateria();
+        if (fabrica <= 0 || atual <= 0)
+        {
+            yield return new("Bateria", "Saúde da bateria não informada", Situacao.Info,
+                "O notebook não informa a capacidade da bateria ao Windows. Use o Relatório de bateria na tela Reparo.");
+            yield break;
+        }
+
+        var saude = (int)Math.Round(100.0 * atual / fabrica);
+        saude = Math.Min(saude, 100);
+        var detalhe = $"Segura {saude}% da carga de quando era nova ({atual:N0} de {fabrica:N0} mWh)" +
+                      (ciclos > 0 ? $", {ciclos} ciclos de carga." : ".");
+        yield return saude switch
+        {
+            < 50 => new("Bateria", $"Bateria gasta: {saude}% da original", Situacao.Problema,
+                detalhe + " A autonomia caiu para menos da metade: vale orçar uma bateria nova."),
+            < 70 => new("Bateria", $"Bateria desgastada: {saude}% da original", Situacao.Atencao,
+                detalhe + " Ainda funciona, mas dura bem menos longe da tomada."),
+            _ => new("Bateria", $"Bateria em bom estado ({saude}%)", Situacao.Ok, detalhe),
+        };
+    }
+
+    /// <summary>Capacidade de fábrica e atual (mWh) e ciclos. Primeiro pelo WMI; se não vier, pelo relatório do powercfg.</summary>
+    private static (long Fabrica, long Atual, long Ciclos) CapacidadeBateria()
+    {
+        try
+        {
+            var fabrica = Wmi("SELECT DesignedCapacity FROM BatteryStaticData", @"root\wmi").Sum(b => Numero(b["DesignedCapacity"]));
+            var atual = Wmi("SELECT FullChargedCapacity FROM BatteryFullChargedCapacity", @"root\wmi").Sum(b => Numero(b["FullChargedCapacity"]));
+            long ciclos = 0;
+            try { ciclos = Wmi("SELECT CycleCount FROM BatteryCycleCount", @"root\wmi").Max(b => Numero(b["CycleCount"])); } catch { }
+            if (fabrica > 0 && atual > 0) return (fabrica, atual, ciclos);
+        }
+        catch (Exception ex) { Log.Info($"Bateria pelo WMI indisponível: {ex.Message}"); }
+
+        // Plano B: o mesmo relatório do botão "Relatório de bateria", em XML
+        var arquivo = Path.Combine(Path.GetTempPath(), $"powertuning-bateria-{Environment.ProcessId}.xml");
+        try
+        {
+            ComandoRunner.ExecutarAsync("powercfg.exe", $"/batteryreport /xml /output \"{arquivo}\"").GetAwaiter().GetResult();
+            if (!File.Exists(arquivo)) return (0, 0, 0);
+            var xml = System.Xml.Linq.XDocument.Load(arquivo);
+            long Soma(string nome) => xml.Descendants().Where(e => e.Name.LocalName == nome).Sum(e => long.TryParse(e.Value, out var v) ? v : 0);
+            return (Soma("DesignCapacity"), Soma("FullChargeCapacity"), Soma("CycleCount"));
+        }
+        finally
+        {
+            try { File.Delete(arquivo); } catch { }
         }
     }
 
