@@ -8,10 +8,47 @@ namespace PowerTuning.Views;
 public partial class HardwareView : UserControl
 {
     private bool _carregado;
+    private List<Diagnostico> _itens = [];
+    private List<Diagnostico> _velocidades = [];   // resultados do teste de disco (somem ao "Verificar de novo")
 
     public HardwareView()
     {
         InitializeComponent();
+    }
+
+    private void Mostrar() => ListaItens.ItemsSource = _velocidades.Concat(_itens).ToList();
+
+    private async void TestarDiscos_Click(object sender, RoutedEventArgs e)
+    {
+        BtnTestarDiscos.IsEnabled = false;
+        BtnVerificar.IsEnabled = false;
+        _velocidades = [];
+        try
+        {
+            foreach (var unidade in TesteDisco.Unidades())
+            {
+                TxtStatus.Text = $"Testando a velocidade de {unidade} (grava e lê 1 GB)...";
+                var v = await TesteDisco.MedirAsync(unidade, TesteDisco.TamanhoCompleto);
+                _velocidades.Add(v == null
+                    ? new("Velocidade", $"Disco {unidade.TrimEnd('\\')}: não testado", Situacao.Info, "Pouco espaço livre (o teste precisa de 3 GB livres).")
+                    : new("Velocidade", $"Disco {unidade.TrimEnd('\\')}: leitura {v.LeituraMBs:N0} MB/s · gravação {v.GravacaoMBs:N0} MB/s", Situacao.Info,
+                        TesteDisco.Explicar(v, unidade.StartsWith(Path.GetPathRoot(Environment.SystemDirectory)!, StringComparison.OrdinalIgnoreCase)
+                            ? SistemaInfo.TipoDiscoDoWindows() : "")));
+                Mostrar();
+            }
+            TxtStatus.Text = "Teste de velocidade concluído.";
+            Log.Info("Hardware: teste de velocidade dos discos concluído.");
+        }
+        catch (Exception ex)
+        {
+            TxtStatus.Text = $"Erro no teste: {ex.Message}";
+            Log.Erro($"Teste de disco: {ex}");
+        }
+        finally
+        {
+            BtnTestarDiscos.IsEnabled = true;
+            BtnVerificar.IsEnabled = true;
+        }
     }
 
     private async void Tela_Loaded(object sender, RoutedEventArgs e)
@@ -30,9 +67,10 @@ public partial class HardwareView : UserControl
         try
         {
             // Os que precisam de atenção aparecem primeiro
-            var itens = (await Hardware.VerificarAsync()).OrderByDescending(d => d.Situacao).ToList();
-            ListaItens.ItemsSource = itens;
-            var revisar = itens.Count(d => d.Situacao >= Situacao.Atencao);
+            _itens = (await Hardware.VerificarAsync()).OrderByDescending(d => d.Situacao).ToList();
+            _velocidades = [];
+            Mostrar();
+            var revisar = _itens.Count(d => d.Situacao >= Situacao.Atencao);
             TxtStatus.Text = revisar == 0 ? "Tudo certo com o hardware." : $"{revisar} item(ns) para revisar.";
         }
         catch (Exception ex)

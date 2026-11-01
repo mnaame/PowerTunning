@@ -63,6 +63,10 @@ public class Fotografia
     public int SegurancaTotal { get; set; }
     public List<string> SegurancaAtencao { get; set; } = [];
 
+    // Velocidade do C: (teste de 256 MB). 0 = não medido (fotografias antigas ou pouco espaço livre)
+    public double DiscoLeituraMBs { get; set; }
+    public double DiscoGravacaoMBs { get; set; }
+
     // Hardware (tela Hardware): só o que merece atenção, como "Título: detalhe com o conselho".
     // Fotografias antigas, sem este campo, leem como lista vazia.
     public List<string> HardwareAtencao { get; set; } = [];
@@ -143,6 +147,17 @@ public class Fotografia
         catch (Exception ex)
         {
             Log.Erro($"Fotografia (segurança): {ex.Message}");
+        }
+
+        progresso?.Report("Medindo a velocidade do disco C: (256 MB)...");
+        try
+        {
+            if (await TesteDisco.MedirAsync(Path.GetPathRoot(Environment.SystemDirectory)!, TesteDisco.TamanhoRapido) is { } v)
+                (f.DiscoLeituraMBs, f.DiscoGravacaoMBs) = (v.LeituraMBs, v.GravacaoMBs);
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Fotografia (velocidade do disco): {ex.Message}");
         }
 
         progresso?.Report("Conferindo memória, monitores, discos e placa de vídeo...");

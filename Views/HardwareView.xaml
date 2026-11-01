@@ -75,6 +75,8 @@
 
         <DockPanel Grid.Row="2" Margin="0,12,0,0">
             <ui:Button x:Name="BtnVerificar" Content="Verificar de novo" Icon="{ui:SymbolIcon ArrowSync20}" Click="Verificar_Click" />
+            <ui:Button x:Name="BtnTestarDiscos" Content="Testar velocidade dos discos" Icon="{ui:SymbolIcon Storage20}" Click="TestarDiscos_Click"
+                       Margin="8,0,0,0" ToolTip="Grava e lê 1 GB em cada disco interno (alguns segundos por disco; um HD leva mais)." />
             <TextBlock x:Name="TxtStatus" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0" />
         </DockPanel>
     </Grid>

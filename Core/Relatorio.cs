@@ -190,8 +190,14 @@ public static class Relatorio
         foreach (var disco in f.Discos.Where(d => d.Saude is "Falha" or "Atenção"))
             lista.Add($"O disco \"{disco.Nome}\" informou saúde \"{disco.Saude}\". Faça backup dos arquivos importantes o quanto antes e programe a troca do disco.");
 
-        if (f.DiscoDoWindows == "HD")
-            lista.Add("O Windows está instalado num HD mecânico. A troca por um SSD é a melhoria de velocidade mais perceptível: o PC liga e abre programas várias vezes mais rápido.");
+        if (f.DiscoDoWindows == "HD" || f.DiscoLeituraMBs is > 0 and < 150)
+        {
+            var medido = f.DiscoLeituraMBs > 0
+                ? $" O disco C: leu a {f.DiscoLeituraMBs:0} MB/s; um SSD SATA faz cerca de 500 MB/s ({Math.Max(2, Math.Round(500 / f.DiscoLeituraMBs))}x mais)."
+                : "";
+            lista.Add((f.DiscoDoWindows == "HD" ? "O Windows está instalado num HD mecânico." : "O disco do Windows está lento.") + medido +
+                      " A troca por um SSD é a melhoria de velocidade mais perceptível: o PC liga e abre programas várias vezes mais rápido.");
+        }
 
         var livre = f.DiscoTotalBytes > 0 ? 100.0 * f.DiscoLivreBytes / f.DiscoTotalBytes : 100;
         if (livre < 15)

@@ -11,19 +11,19 @@ São **100 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 | Tela | Função |
 |---|---|
 | Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
-| Hardware | Memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos e driver de vídeo velho; o que precisa de atenção entra no relatório |
+| Hardware | Histórico de 30 dias (telas azuis com o código traduzido, desligamentos inesperados, erros de hardware e de disco, programas travando), aparelhos com erro no Gerenciador de Dispositivos, saúde da bateria, teste de velocidade dos discos, memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos e driver de vídeo velho; o que precisa de atenção entra no relatório |
 | Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia (com o plano próprio "Power Tuning - Desempenho máximo") e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
 | Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
 | Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
-| Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria e atalhos de diagnóstico |
-| Limpeza | Temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, logs e lixeira |
+| Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria, atalhos de diagnóstico e "Antes de formatar" (backup de drivers, Wi-Fi com senha, lista de programas e chave da BIOS, com LEIA-ME de como restaurar) |
+| Limpeza | "O que ocupa o disco" (pastas e 20 maiores arquivos, só leitura) e a limpeza de temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, logs e lixeira |
 | Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos" e os "só na imagem") e desinstala programas no estilo Revo: ponto de restauração, desinstalador, busca de sobras (pastas, registro, serviços, tarefas, inicialização, atalhos) e limpeza com backup e Restaurar |
-| Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
+| Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos e o Kit pós-formatação (listas Básico, Escritório e Jogos, editáveis, instaladas sem janelas e pulando o que já existe) |
 | Privacidade | Ajustes de Privacidade, Telemetria de programas e IA e Copilot |
 | Recursos | Ajustes de Interface, Notificações, Menu de contexto e Segurança e acesso remoto |
 | Rede | Aba Ferramentas (adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS) e aba Otimizações (ajustes de rede) |
-| Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker |
+| Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker e ativação do Windows |
 | Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
 | Atendimento | Inicia o atendimento, fotografa o PC antes e depois (boot, RAM, inicialização, disco, lixo, segurança, pontuação), anota cada ação com horário, reinicia para medir o boot, gera o relatório HTML para o cliente e guarda o histórico |
 | Configurações | Dados da sua empresa para o relatório, versão, modo de desenho (VM ou PC físico), pasta de dados, desfazer ajustes de versões antigas e créditos |

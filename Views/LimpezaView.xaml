@@ -12,14 +12,70 @@
         <StackPanel>
             <TextBlock Text="Limpeza" Style="{StaticResource Titulo}" />
             <TextBlock Text="Analise primeiro para ver quanto espaço cada item ocupa. Arquivos em uso são pulados automaticamente."
-                       Style="{StaticResource TextoSecundario}" Margin="0,4,0,16" />
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                       Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" />
+            <WrapPanel Margin="0,0,0,8">
+                <RadioButton x:Name="AbaLimpeza" Content="Limpeza" Style="{StaticResource Chip}" GroupName="abasLimpeza" IsChecked="True" Checked="Aba_Checked" />
+                <RadioButton x:Name="AbaUso" Content="O que ocupa o disco" Style="{StaticResource Chip}" GroupName="abasLimpeza" Checked="Aba_Checked" />
+            </WrapPanel>
+            <StackPanel x:Name="AcoesLimpeza" Orientation="Horizontal" Margin="0,0,0,8">
                 <ui:Button x:Name="BtnAnalisar" Content="Analisar" Click="Analisar_Click" Margin="0,0,8,8" />
                 <ui:Button Appearance="Primary" x:Name="BtnLimpar" Content="Limpar selecionados" Click="Limpar_Click" Margin="0,0,8,8" />
             </StackPanel>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <!-- O que ocupa o disco: só leitura. Duplo clique numa pasta entra nela -->
+        <Grid x:Name="PainelUso" Grid.Row="1" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <WrapPanel x:Name="AcoesUso" Margin="0,0,0,8">
+                <ComboBox x:Name="CmbUnidade" Width="110" Margin="0,0,8,8" />
+                <ui:Button x:Name="BtnVarrer" Appearance="Primary" Content="Analisar unidade" Icon="{ui:SymbolIcon Search20}" Click="Varrer_Click" Margin="0,0,8,8" />
+                <ui:Button x:Name="BtnVoltarUso" Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft20}" Click="VoltarUso_Click" IsEnabled="False" Margin="0,0,8,8" />
+                <ui:Button x:Name="BtnAbrirUso" Content="Abrir no Explorador" Icon="{ui:SymbolIcon FolderOpen20}" Click="AbrirUso_Click" IsEnabled="False" Margin="0,0,8,8" />
+                <ui:Button x:Name="BtnCancelarUso" Content="Cancelar" Click="CancelarUso_Click" IsEnabled="False" Margin="0,0,8,8" />
+            </WrapPanel>
+            <TextBlock x:Name="TxtCaminhoUso" Grid.Row="1" FontWeight="SemiBold" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" />
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+                <DataGrid x:Name="GradePastas" MouseDoubleClick="GradePastas_MouseDoubleClick" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Pasta" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                        <DataGridTextColumn Header="Tamanho" Binding="{Binding Tamanho}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                        <DataGridTemplateColumn Header="" Width="130">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid VerticalAlignment="Center" Margin="8,0">
+                                        <ProgressBar Value="{Binding Percentual, Mode=OneWay}" Maximum="100" Height="6" />
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="%" Binding="{Binding PercentualTexto}" Width="60" ElementStyle="{StaticResource CelulaTexto}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DataGrid x:Name="GradeArquivos" Grid.Column="2" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Maiores arquivos" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Nome}" ToolTip="{Binding Caminho}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Tamanho" Binding="{Binding Tamanho}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+
+        <ScrollViewer x:Name="RolagemAlvos" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="ListaAlvos">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

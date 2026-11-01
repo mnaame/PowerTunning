@@ -45,6 +45,12 @@ public static class Comparacao
         linhas.Add(Numero("Itens de segurança OK", antes.SegurancaOk, depois.SegurancaOk,
             v => $"{v:0} de {depois.SegurancaTotal}", menorMelhor: false));
 
+        // Velocidade do disco: só quando foi medida nas duas fotografias
+        if (antes.DiscoLeituraMBs > 0 && depois.DiscoLeituraMBs > 0)
+            linhas.Add(Numero("Leitura do disco C:", antes.DiscoLeituraMBs, depois.DiscoLeituraMBs, v => $"{v:0} MB/s",
+                menorMelhor: false, emPercentual: true,
+                nota: "No mesmo disco a velocidade quase não muda; ela salta quando o disco é trocado (ex.: HD por SSD)."));
+
         return linhas;
     }
 
