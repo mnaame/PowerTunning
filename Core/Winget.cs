@@ -49,9 +49,11 @@ public static class Winget
         ComandoRunner.ExecutarAsync("winget.exe", argumentos, Encoding.UTF8);
 
     /// <summary>Instalar/atualizar/desinstalar mostrando o progresso linha a linha.</summary>
-    public static Task<int> AcaoAoVivoAsync(string acao, string id, Action<string> aoReceberLinha, CancellationToken cancelamento)
+    /// <param name="silencioso">--silent: o instalador não abre janelas (usado pelo kit pós-formatação).</param>
+    public static Task<int> AcaoAoVivoAsync(string acao, string id, Action<string> aoReceberLinha, CancellationToken cancelamento,
+        bool silencioso = false)
     {
-        var extras = acao == "uninstall" ? "" : " --accept-package-agreements";
+        var extras = (acao == "uninstall" ? "" : " --accept-package-agreements") + (silencioso ? " --silent" : "");
         var alvo = id == "--all" ? "--all" : $"--id \"{id}\" -e";
         return ComandoRunner.ExecutarAoVivoAsync("winget.exe", $"{acao} {alvo} {Padrao}{extras}", aoReceberLinha, Encoding.UTF8, cancelamento);
     }

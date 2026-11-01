@@ -114,6 +114,73 @@ public partial class ReparoView : UserControl
 
     private void Cancelar_Click(object sender, RoutedEventArgs e) => _cancelamento?.Cancel();
 
+    private async void BackupFormatacao_Click(object sender, RoutedEventArgs e)
+    {
+        var opcoes = new OpcoesBackup(ChkBkDrivers.IsChecked == true, ChkBkWifi.IsChecked == true,
+                                      ChkBkProgramas.IsChecked == true, ChkBkChave.IsChecked == true);
+        if (!opcoes.Drivers && !opcoes.Wifi && !opcoes.Programas && !opcoes.Chave)
+        {
+            Escrever("Marque pelo menos um item do backup.");
+            return;
+        }
+
+        // OpenFolderDialog: a janela "Selecionar pasta" do Windows (existe no WPF desde o .NET 8)
+        var escolha = new Microsoft.Win32.OpenFolderDialog { Title = "Onde salvar o backup? (de preferência no pendrive)" };
+        if (escolha.ShowDialog() != true) return;
+        var destino = escolha.FolderName;
+
+        var raizSistema = Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\";
+        if (destino.StartsWith(raizSistema, StringComparison.OrdinalIgnoreCase) && MessageBox.Show(
+                $"A pasta escolhida fica no {raizSistema.TrimEnd('\\')}, o disco que vai ser formatado: o backup seria apagado junto.\n\nContinuar mesmo assim?",
+                "Backup antes de formatar", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        // Os drivers de placa de vídeo sozinhos passam de 1 GB; num PC com AMD/NVIDIA o total costuma ficar entre 2 e 4 GB
+        try
+        {
+            var livre = new DriveInfo(Path.GetPathRoot(destino)!).AvailableFreeSpace;
+            if (opcoes.Drivers && livre < 5L * 1024 * 1024 * 1024 && MessageBox.Show(
+                    $"O destino tem só {Formato.Bytes(livre)} livres. Os drivers costumam ocupar de 2 a 4 GB (o da placa de vídeo é o maior).\n\nContinuar mesmo assim?",
+                    "Backup antes de formatar", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+        }
+        catch { /* unidade de rede: não dá para medir, segue */ }
+
+        if (opcoes.Wifi && MessageBox.Show(
+                "As senhas das redes Wi-Fi (e a chave do Windows, se marcada) ficam em texto legível nessa pasta.\n\n" +
+                "Guarde o pendrive com cuidado e apague a pasta depois de restaurar. Continuar?",
+                "Backup antes de formatar", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        _cancelamento = new CancellationTokenSource();
+        PainelReparo.IsEnabled = false;
+        BtnCancelar.IsEnabled = true;
+        BarraProgresso.IsIndeterminate = true;
+        TxtProgresso.Text = "Fazendo o backup antes de formatar...";
+        try
+        {
+            var r = await BackupFormatacao.FazerAsync(destino, opcoes, linha => Dispatcher.Invoke(() => ReceberLinha(linha)), _cancelamento.Token);
+            Escrever($"Backup salvo em {r.Pasta}");
+            Escrever($"Salvo: {(r.Feitos.Count > 0 ? string.Join(", ", r.Feitos) : "nada")}." +
+                     (r.Falhas.Count > 0 ? $" Não deu: {string.Join(", ", r.Falhas)}." : "") + "\n");
+            TxtProgresso.Text = "Backup concluído.";
+            Sistema.Abrir(r.Pasta);
+        }
+        catch (Exception ex)
+        {
+            Escrever($"Erro no backup: {ex.Message}");
+            Log.Erro($"Backup antes de formatar: {ex}");
+            TxtProgresso.Text = "Erro.";
+        }
+        finally
+        {
+            PainelReparo.IsEnabled = true;
+            BtnCancelar.IsEnabled = false;
+            BarraProgresso.IsIndeterminate = false;
+            _cancelamento = null;
+        }
+    }
+
     private void Abrir_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string alvo }) return;

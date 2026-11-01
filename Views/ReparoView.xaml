@@ -76,6 +76,25 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
+            <!-- Antes de formatar: drivers, Wi-Fi, programas e chave numa pasta do pendrive -->
+            <Border Style="{StaticResource Cartao}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Save20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Antes de formatar" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Salva numa pasta (de preferência no pendrive) o que dá trabalho recuperar depois, com um LEIA-ME de como restaurar. Os drivers ocupam de 2 a 4 GB. Documentos e fotos não entram: copie à parte." />
+                    <WrapPanel Margin="0,0,0,6">
+                        <CheckBox x:Name="ChkBkDrivers" Content="Drivers" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
+                        <CheckBox x:Name="ChkBkWifi" Content="Wi-Fi com senha" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
+                        <CheckBox x:Name="ChkBkProgramas" Content="Lista de programas" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
+                        <CheckBox x:Name="ChkBkChave" Content="Chave do Windows" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
+                    </WrapPanel>
+                    <ui:Button Appearance="Primary" Content="Escolher pasta e fazer o backup" Icon="{ui:SymbolIcon FolderOpen20}"
+                               Click="BackupFormatacao_Click" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
         </UniformGrid>
 
         <DockPanel Grid.Row="2" Margin="0,4,0,8">

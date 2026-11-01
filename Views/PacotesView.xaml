@@ -23,7 +23,50 @@
             <RadioButton x:Name="AbaAtualizacoes" Content="Atualizações" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
             <RadioButton x:Name="AbaInstalados" Content="Instalados" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
             <RadioButton x:Name="AbaBuscar" Content="Buscar e instalar" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
+            <RadioButton x:Name="AbaKit" Content="Kit pós-formatação" Style="{StaticResource Chip}" GroupName="abas" Checked="Aba_Checked" />
         </WrapPanel>
+
+        <!--
+          Kit pós-formatação: listas prontas de programas que o winget instala em sequência, sem janelas.
+          Ocupa o lugar da busca, da lista e dos botões (linhas 2 a 4).
+        -->
+        <Grid x:Name="PainelKit" Grid.Row="2" Grid.RowSpan="3" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,10">
+                <TextBlock Text="Kit:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="CmbKit" Width="240" SelectionChanged="CmbKit_SelectionChanged" />
+                <TextBlock Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
+                           Text="Os já instalados são pulados (nada é atualizado). Para pôr um programa no kit, use a aba Buscar e instalar." />
+            </DockPanel>
+            <DataGrid x:Name="GradeKit" Grid.Row="1">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="56">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox MinWidth="0" Padding="0" Margin="0" IsChecked="{Binding Selecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Programa" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="260" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTextColumn Header="Situação" Binding="{Binding Situacao}" Width="170" ElementStyle="{StaticResource CelulaTexto}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <WrapPanel x:Name="AcoesKit" Grid.Row="2" Margin="0,12,0,4">
+                <ui:Button x:Name="BtnInstalarKit" Appearance="Primary" Content="Instalar marcados" Icon="{ui:SymbolIcon ArrowDownload20}"
+                           Click="InstalarKit_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Marcar todos" Click="KitMarcarTodos_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Desmarcar todos" Click="KitDesmarcar_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Remover do kit" Click="KitRemover_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Restaurar kits padrão" Click="KitRestaurar_Click" Margin="0,0,8,8" />
+                <ui:Button x:Name="BtnCancelarKit" Content="Cancelar" Click="Cancelar_Click" IsEnabled="False" Margin="0,0,8,8" />
+            </WrapPanel>
+        </Grid>
 
         <DockPanel x:Name="PainelBusca" Grid.Row="2" Margin="0,0,0,10" Visibility="Collapsed">
             <ui:Button Appearance="Primary" DockPanel.Dock="Right" Content="Buscar" Margin="8,0,0,0" Click="Buscar_Click" />
@@ -43,6 +86,8 @@
 
         <WrapPanel x:Name="PainelAcoes" Grid.Row="4" Margin="0,12,0,4">
             <ui:Button Appearance="Primary" x:Name="BtnInstalar" Content="Instalar selecionado" Tag="install" Click="Acao_Click" Margin="0,0,8,8" />
+            <ui:Button x:Name="BtnAdicionarKit" Content="Adicionar ao kit" Icon="{ui:SymbolIcon Add20}" Click="AdicionarAoKit_Click" Margin="0,0,8,8"
+                       ToolTip="Põe o programa selecionado no kit escolhido na aba Kit pós-formatação." />
             <ui:Button Appearance="Primary" x:Name="BtnAtualizar" Content="Atualizar selecionado" Tag="upgrade" Click="Acao_Click" Margin="0,0,8,8" />
             <ui:Button Appearance="Primary" x:Name="BtnAtualizarTodos" Content="Atualizar todos" Click="AtualizarTodos_Click" Margin="0,0,8,8" />
             <ui:Button x:Name="BtnDesinstalar" Content="Desinstalar selecionado" Appearance="Danger" Tag="uninstall" Click="Acao_Click" Margin="0,0,8,8" />
