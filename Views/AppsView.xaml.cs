@@ -11,6 +11,7 @@ public partial class AppsView : UserControl
     private List<AppStore> _apps = [];
     private List<ProgramaInstalado> _programas = [];
     private bool _carregado;
+    private CancellationTokenSource? _espera;   // permite "Parar de esperar" o desinstalador
 
     public AppsView()
     {
@@ -49,7 +50,9 @@ public partial class AppsView : UserControl
             GradeStore.ItemsSource = _apps;
             GradeProgramas.ItemsSource = _programas;
             AplicarFiltro();
-            TxtStatus.Text = $"{_apps.Count} apps da Store ({_apps.Count(a => a.Sugerido)} sugeridos) · {_programas.Count} programas.";
+            var imagem = _apps.Count(a => a.SoNaImagem);
+            TxtStatus.Text = $"{_apps.Count} apps da Store ({_apps.Count(a => a.Sugerido)} sugeridos" +
+                             (imagem > 0 ? $", {imagem} só na imagem" : "") + $") · {_programas.Count} programas.";
         }
         catch (Exception ex)
         {
@@ -98,15 +101,17 @@ public partial class AppsView : UserControl
 
         AcoesStore.IsEnabled = false;
         var falhas = new List<string>();
+        var soNasContas = new List<string>();   // saíram das contas, mas não da imagem do Windows
         try
         {
-            var provisionado = ChkProvisionado.IsChecked == true;
+            var daImagem = ChkProvisionado.IsChecked == true;
             for (var i = 0; i < selecionados.Count; i++)
             {
                 var app = selecionados[i];
                 TxtStatus.Text = $"Removendo {i + 1} de {selecionados.Count}: {app.NomeAmigavel}...";
-                var r = await Apps.RemoverAppStoreAsync(app, provisionado);
-                if (!r.Sucesso) falhas.Add(app.NomeAmigavel);
+                var r = await Apps.RemoverAppStoreAsync(app, daImagem);
+                if (!r.Removido) falhas.Add(app.NomeAmigavel);
+                else if (r.FalhouNaImagem) soNasContas.Add(app.NomeAmigavel);
             }
         }
         finally
@@ -115,10 +120,22 @@ public partial class AppsView : UserControl
         }
 
         await CarregarAsync();
-        TxtStatus.Text = falhas.Count == 0
-            ? $"{selecionados.Count} app(s) removido(s)."
-            : $"Concluído. Não foi possível remover: {string.Join(", ", falhas)} (detalhes no log).";
+        var partes = new List<string> { $"{selecionados.Count - falhas.Count} de {selecionados.Count} app(s) removido(s)." };
+        if (falhas.Count > 0) partes.Add($"Não foi possível remover: {string.Join(", ", falhas)}.");
+        if (soNasContas.Count > 0) partes.Add($"Não saíram da imagem do Windows (podem voltar em contas novas): {string.Join(", ", soNasContas)}.");
+        if (partes.Count > 1) partes.Add("Detalhes no log.");
+        TxtStatus.Text = string.Join(" ", partes);
     }
+
+    private void GradeProgramas_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // O modo "sem janelas" só existe quando o programa registrou um (ou é MSI)
+        var temSilencioso = GradeProgramas.SelectedItem is ProgramaInstalado { TemSilencioso: true };
+        ChkSilencioso.IsEnabled = temSilencioso;
+        if (!temSilencioso) ChkSilencioso.IsChecked = false;
+    }
+
+    private void PararEspera_Click(object sender, RoutedEventArgs e) => _espera?.Cancel();
 
     private async void Desinstalar_Click(object sender, RoutedEventArgs e)
     {
@@ -128,21 +145,48 @@ public partial class AppsView : UserControl
             return;
         }
 
-        if (MessageBox.Show($"Abrir o desinstalador de \"{programa.Nome}\"?\n\nSiga as instruções na janela que vai aparecer.",
+        var silencioso = ChkSilencioso.IsChecked == true && programa.TemSilencioso;
+        var aviso = silencioso
+            ? "Ele será removido sem abrir janelas."
+            : "Siga as instruções na janela que vai aparecer.";
+        if (MessageBox.Show($"Desinstalar \"{programa.Nome}\"?\n\n{aviso}",
                 "Desinstalar", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         AcoesProgramas.IsEnabled = false;
-        TxtStatus.Text = $"Aguardando o desinstalador de {programa.Nome}...";
         try
         {
-            var r = await Apps.DesinstalarProgramaAsync(programa);
-            TxtStatus.Text = r.Sucesso ? $"Desinstalador de {programa.Nome} concluído." : $"O desinstalador terminou com código {r.CodigoSaida}.";
+            // 1) Ponto de restauração (se falhar, o técnico decide se continua)
+            if (ChkPontoRestauracao.IsChecked == true)
+            {
+                TxtStatus.Text = "Criando ponto de restauração...";
+                var ponto = await Sistema.CriarPontoRestauracaoAsync($"Power Tuning: antes de desinstalar {programa.Nome}");
+                if (!ponto.Sucesso && MessageBox.Show(
+                        "Não foi possível criar o ponto de restauração (a Proteção do Sistema pode estar desligada).\n\nContinuar mesmo assim?",
+                        "Ponto de restauração", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                {
+                    TxtStatus.Text = "Desinstalação cancelada.";
+                    return;
+                }
+            }
+
+            // 2) Desinstalador, esperando até ele terminar de verdade
+            TxtStatus.Text = $"Aguardando o desinstalador de {programa.Nome}...";
+            _espera = new CancellationTokenSource();
+            BtnPararEspera.Visibility = Visibility.Visible;
+            var r = await Apps.DesinstalarProgramaAsync(programa, silencioso, _espera.Token);
+            TxtStatus.Text = r.Mensagem;
         }
         finally
         {
+            BtnPararEspera.Visibility = Visibility.Collapsed;
+            _espera?.Dispose();
+            _espera = null;
             AcoesProgramas.IsEnabled = true;
         }
+
+        var mensagem = TxtStatus.Text;
         await CarregarAsync();
+        TxtStatus.Text = mensagem;
     }
 }

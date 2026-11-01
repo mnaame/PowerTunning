@@ -46,13 +46,21 @@
                 <DataGridTextColumn Header="App" Binding="{Binding NomeAmigavel}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
                 <DataGridTextColumn Header="Pacote" Binding="{Binding Nome}" Width="260" ElementStyle="{StaticResource CelulaTexto}" />
                 <DataGridTextColumn Header="Versão" Binding="{Binding Versao}" Width="120" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTemplateColumn Header="" Width="90">
+                <DataGridTemplateColumn Header="" Width="180">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource DestaqueBrush}" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                    Margin="8,0,0,0" Visibility="{Binding Sugerido, Converter={StaticResource BoolParaVisibilidade}}">
-                                <TextBlock Text="Sugerido" FontSize="11" Foreground="White" />
-                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <Border Background="{StaticResource DestaqueBrush}" CornerRadius="4" Padding="6,1" Margin="0,0,6,0"
+                                        Visibility="{Binding Sugerido, Converter={StaticResource BoolParaVisibilidade}}">
+                                    <TextBlock Text="Sugerido" FontSize="11" Foreground="White" />
+                                </Border>
+                                <!-- Não está em nenhuma conta, só na imagem: voltaria ao criar uma conta nova -->
+                                <Border Background="{StaticResource BordaBrush}" CornerRadius="4" Padding="6,1"
+                                        ToolTip="Não está instalado em nenhuma conta, mas se instala sozinho quando uma conta nova é criada."
+                                        Visibility="{Binding SoNaImagem, Converter={StaticResource BoolParaVisibilidade}}">
+                                    <TextBlock Text="Só na imagem" FontSize="11" Foreground="{StaticResource TextoBrush}" />
+                                </Border>
+                            </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -60,7 +68,7 @@
         </DataGrid>
 
         <!-- Programas Win32 -->
-        <DataGrid x:Name="GradeProgramas" Grid.Row="3" Visibility="Collapsed">
+        <DataGrid x:Name="GradeProgramas" Grid.Row="3" Visibility="Collapsed" SelectionMode="Single" SelectionChanged="GradeProgramas_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Programa" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
                 <DataGridTextColumn Header="Editor" Binding="{Binding Editor}" Width="220" ElementStyle="{StaticResource CelulaTexto}" />
@@ -81,7 +89,15 @@
         <WrapPanel x:Name="AcoesProgramas" Grid.Row="4" Margin="0,12,0,0" Visibility="Collapsed">
             <ui:Button Content="Recarregar" Click="Recarregar_Click" Margin="0,0,8,8" />
             <ui:Button Content="Desinstalar selecionado" Appearance="Danger" Click="Desinstalar_Click" Margin="0,0,8,8" />
+            <CheckBox x:Name="ChkPontoRestauracao" Content="Criar ponto de restauração" VerticalAlignment="Center" Margin="8,0,0,8"
+                      Foreground="{StaticResource TextoBrush}" IsChecked="True" />
+            <CheckBox x:Name="ChkSilencioso" Content="Sem janelas (quando o programa permitir)" VerticalAlignment="Center" Margin="8,0,0,8"
+                      Foreground="{StaticResource TextoBrush}" IsEnabled="False"
+                      ToolTip="Usa o modo silencioso que o próprio programa registrou, ou o do Windows Installer (MSI)." />
         </WrapPanel>
+        <!-- Aparece só enquanto o app espera o desinstalador terminar -->
+        <ui:Button x:Name="BtnPararEspera" Grid.Row="4" Content="Parar de esperar" HorizontalAlignment="Right" VerticalAlignment="Top"
+                   Margin="0,12,0,0" Visibility="Collapsed" Click="PararEspera_Click" />
 
         <TextBlock x:Name="TxtStatus" Grid.Row="5" Margin="0,4,0,0" Style="{StaticResource TextoSecundario}" />
     </Grid>
