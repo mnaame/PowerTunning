@@ -12,6 +12,8 @@ public partial class AppsView : UserControl
     private List<ProgramaInstalado> _programas = [];
     private bool _carregado;
     private CancellationTokenSource? _espera;   // permite "Parar de esperar" o desinstalador
+    private List<Sobra> _sobras = [];
+    private string _programaDasSobras = "";
 
     public AppsView()
     {
@@ -30,6 +32,7 @@ public partial class AppsView : UserControl
 
     private void Aba_Checked(object sender, RoutedEventArgs e)
     {
+        PainelSobras.Visibility = Visibility.Collapsed;   // trocar de aba fecha o painel de sobras
         var store = NaStore;
         GradeStore.Visibility = store ? Visibility.Visible : Visibility.Collapsed;
         AcoesStore.Visibility = store ? Visibility.Visible : Visibility.Collapsed;
@@ -170,12 +173,23 @@ public partial class AppsView : UserControl
                 }
             }
 
-            // 2) Desinstalador, esperando até ele terminar de verdade
+            // 2) Desinstalador, esperando até ele terminar de verdade.
+            //    As pistas (pasta, editor, chave) são guardadas ANTES: depois a chave Uninstall some.
+            var pistas = PistasPrograma.De(programa);
             TxtStatus.Text = $"Aguardando o desinstalador de {programa.Nome}...";
             _espera = new CancellationTokenSource();
             BtnPararEspera.Visibility = Visibility.Visible;
             var r = await Apps.DesinstalarProgramaAsync(programa, silencioso, _espera.Token);
+            BtnPararEspera.Visibility = Visibility.Collapsed;
+
+            await CarregarAsync();
             TxtStatus.Text = r.Mensagem;
+            if (!r.Removido) return;
+
+            // 3) Procurar o que ficou para trás
+            TxtStatus.Text = $"{r.Mensagem} Procurando sobras...";
+            var sobras = await Sobras.ProcurarAsync(pistas);
+            MostrarSobras(programa.Nome, sobras, r.Mensagem);
         }
         finally
         {
@@ -184,9 +198,119 @@ public partial class AppsView : UserControl
             _espera = null;
             AcoesProgramas.IsEnabled = true;
         }
+    }
 
-        var mensagem = TxtStatus.Text;
-        await CarregarAsync();
-        TxtStatus.Text = mensagem;
+    // ---------- Sobras ----------
+
+    /// <summary>Busca manual, para programas que já foram desinstalados antes (usa o texto do filtro).</summary>
+    private async void ProcurarSobras_Click(object sender, RoutedEventArgs e)
+    {
+        var nome = TxtBusca.Text.Trim();
+        if (nome.Length == 0 && GradeProgramas.SelectedItem is ProgramaInstalado selecionado)
+            nome = selecionado.Nome;
+        if (nome.Length == 0)
+        {
+            TxtStatus.Text = "Digite no filtro o nome do programa que já foi desinstalado e clique em Procurar sobras.";
+            return;
+        }
+        if (_programas.Any(p => p.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase)))
+        {
+            TxtStatus.Text = $"\"{nome}\" ainda está instalado: use Desinstalar selecionado (as sobras são procuradas no fim).";
+            return;
+        }
+
+        AcoesProgramas.IsEnabled = false;
+        TxtStatus.Text = $"Procurando sobras de \"{nome}\"...";
+        try
+        {
+            var sobras = await Sobras.ProcurarAsync(PistasPrograma.SoNome(nome));
+            MostrarSobras(nome, sobras, "");
+        }
+        finally
+        {
+            AcoesProgramas.IsEnabled = true;
+        }
+    }
+
+    private void MostrarSobras(string programa, List<Sobra> sobras, string mensagemAntes)
+    {
+        if (sobras.Count == 0)
+        {
+            TxtStatus.Text = $"{mensagemAntes} Nenhuma sobra encontrada.".Trim();
+            return;
+        }
+
+        _programaDasSobras = programa;
+        _sobras = sobras;
+        // Cada caixinha marcada/desmarcada atualiza o total lá embaixo
+        foreach (var s in _sobras) s.PropertyChanged += (_, _) => AtualizarTotalSobras();
+        GradeSobras.ItemsSource = _sobras;
+        TxtTituloSobras.Text = $"Sobras de {programa}: {sobras.Count} item(ns)";
+        TxtStatus.Text = mensagemAntes;
+
+        GradeProgramas.Visibility = Visibility.Collapsed;
+        AcoesProgramas.Visibility = Visibility.Collapsed;
+        PainelSobras.Visibility = Visibility.Visible;
+        AtualizarTotalSobras();
+    }
+
+    private void AtualizarTotalSobras()
+    {
+        var marcados = _sobras.Where(s => s.Selecionado).ToList();
+        TxtTotalSobras.Text = $"{marcados.Count} de {_sobras.Count} marcado(s) · {Formato.Bytes(marcados.Sum(s => s.Bytes))}";
+    }
+
+    private void SobrasMarcarTodos_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var s in _sobras) s.Selecionado = true;
+    }
+
+    private void SobrasSoAlta_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var s in _sobras) s.Selecionado = s.Confianca == Confianca.Alta;
+    }
+
+    private void FecharSobras_Click(object sender, RoutedEventArgs e) => FecharSobras();
+
+    private void FecharSobras()
+    {
+        PainelSobras.Visibility = Visibility.Collapsed;
+        GradeSobras.ItemsSource = null;
+        _sobras = [];
+        Aba_Checked(this, new RoutedEventArgs());   // volta a lista e os botões da aba atual
+    }
+
+    private async void ApagarSobras_Click(object sender, RoutedEventArgs e)
+    {
+        var marcados = _sobras.Where(s => s.Selecionado).ToList();
+        if (marcados.Count == 0)
+        {
+            TxtStatus.Text = "Marque pelo menos um item.";
+            return;
+        }
+
+        var medias = marcados.Count(s => s.Confianca == Confianca.Media);
+        var aviso = medias > 0 ? $"\n\nAtenção: {medias} item(ns) de confiança Média estão marcados." : "";
+        if (MessageBox.Show(
+                $"Apagar {marcados.Count} sobra(s) de \"{_programaDasSobras}\" ({Formato.Bytes(marcados.Sum(s => s.Bytes))})?\n\n" +
+                "Pastas e atalhos vão para a Lixeira. Registro, serviços e tarefas ganham backup e podem ser restaurados em Configurações > Desinstalações." + aviso,
+                "Apagar sobras", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        PainelSobras.IsEnabled = false;
+        TxtStatus.Text = $"Apagando {marcados.Count} sobra(s)...";
+        try
+        {
+            var r = await Desinstalacoes.ApagarAsync(_programaDasSobras, marcados);
+            var texto = $"{r.Apagados} sobra(s) de {_programaDasSobras} apagada(s) ({Formato.Bytes(r.Bytes)}).";
+            if (r.Falhas > 0) texto += $" {r.Falhas} não saíram (arquivo em uso? detalhes no log).";
+            FecharSobras();
+            await CarregarAsync();
+            TxtStatus.Text = texto;
+        }
+        finally
+        {
+            PainelSobras.IsEnabled = true;
+        }
     }
 }

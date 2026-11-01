@@ -17,7 +17,7 @@ São **100 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 | Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
 | Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria e atalhos de diagnóstico |
 | Limpeza | Temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, logs e lixeira |
-| Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos") e desinstala programas |
+| Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos" e os "só na imagem") e desinstala programas no estilo Revo: ponto de restauração, desinstalador, busca de sobras (pastas, registro, serviços, tarefas, inicialização, atalhos) e limpeza com backup e Restaurar |
 | Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos |
 | Privacidade | Ajustes de Privacidade, Telemetria de programas e IA e Copilot |
 | Recursos | Ajustes de Interface, Notificações, Menu de contexto e Segurança e acesso remoto |

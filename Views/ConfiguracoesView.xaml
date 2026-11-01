@@ -62,6 +62,32 @@
                 </StackPanel>
             </Border>
 
+            <!-- ========== Desinstalações (sobras apagadas pela tela Apps) ========== -->
+            <Border Style="{StaticResource Cartao}" Margin="0,0,0,12" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Delete20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Desinstalações" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10" TextWrapping="Wrap"
+                               Text="Sobras apagadas na tela Apps. Restaurar devolve o registro, a inicialização e as tarefas (serviços voltam depois de reiniciar). Pastas e atalhos estão na Lixeira." />
+                    <TextBlock x:Name="TxtDesinstalacoes" Text="Nenhuma limpeza de sobras feita neste PC." Margin="0,0,0,8" />
+                    <DataGrid x:Name="GradeDesinstalacoes" MaxHeight="260" Margin="0,0,0,10" SelectionMode="Single" Visibility="Collapsed">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Data" Binding="{Binding DataTexto}" Width="140" ElementStyle="{StaticResource CelulaTexto}" />
+                            <DataGridTextColumn Header="Programa" Binding="{Binding Programa}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                            <DataGridTextColumn Header="Situação" Binding="{Binding Estado}" Width="200" ElementStyle="{StaticResource CelulaTexto}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel x:Name="AcoesDesinstalacoes" Visibility="Collapsed">
+                        <ui:Button x:Name="BtnRestaurarDesinstalacao" Content="Restaurar selecionada" Icon="{ui:SymbolIcon ArrowUndo20}"
+                                   Margin="0,0,8,8" Click="RestaurarDesinstalacao_Click" />
+                        <ui:Button Content="Abrir Lixeira" Icon="{ui:SymbolIcon Delete20}" Margin="0,0,8,8" Click="AbrirLixeira_Click" />
+                        <ui:Button Content="Abrir pasta dos backups" Icon="{ui:SymbolIcon Folder20}" Margin="0,0,8,8" Click="AbrirBackups_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <!-- ========== Créditos e licenças ========== -->
             <Border Style="{StaticResource Cartao}" Margin="0" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1">
                 <StackPanel>

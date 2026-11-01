@@ -28,7 +28,65 @@ public partial class ConfiguracoesView : UserControl
         TxtEmpresa.Text = Configuracoes.Obter(Relatorio.ChaveEmpresa) ?? "";
         TxtContato.Text = Configuracoes.Obter(Relatorio.ChaveContato) ?? "";
         TxtTecnico.Text = Configuracoes.Obter(Relatorio.ChaveTecnico) ?? "";
-        Loaded += async (_, _) => await AtualizarAntigosAsync();
+        Loaded += async (_, _) =>
+        {
+            AtualizarDesinstalacoes();   // a cada vez que a tela aparece (pode ter limpado sobras na tela Apps)
+            await AtualizarAntigosAsync();
+        };
+    }
+
+    private void AtualizarDesinstalacoes()
+    {
+        var lista = Desinstalacoes.Listar();
+        GradeDesinstalacoes.ItemsSource = lista;
+        var tem = lista.Count > 0;
+        GradeDesinstalacoes.Visibility = tem ? Visibility.Visible : Visibility.Collapsed;
+        AcoesDesinstalacoes.Visibility = tem ? Visibility.Visible : Visibility.Collapsed;
+        TxtDesinstalacoes.Text = tem
+            ? $"{lista.Count} limpeza(s) de sobras. Selecione uma para restaurar."
+            : "Nenhuma limpeza de sobras feita neste PC.";
+    }
+
+    private async void RestaurarDesinstalacao_Click(object sender, RoutedEventArgs e)
+    {
+        if (GradeDesinstalacoes.SelectedItem is not Desinstalacao d)
+        {
+            TxtDesinstalacoes.Text = "Selecione uma limpeza na lista.";
+            return;
+        }
+        if (d.Restaurado && MessageBox.Show("Esta limpeza já foi restaurada. Restaurar de novo?", "Desinstalações",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+        if (!d.Restaurado && MessageBox.Show($"Devolver o registro, a inicialização e as tarefas apagadas de \"{d.Programa}\"?\n\n" +
+                                             "Pastas e atalhos ficam na Lixeira: restaure por lá, se precisar.",
+                "Desinstalações", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        BtnRestaurarDesinstalacao.IsEnabled = false;
+        TxtDesinstalacoes.Text = "Restaurando...";
+        try
+        {
+            var mensagem = await Desinstalacoes.RestaurarAsync(d);
+            AtualizarDesinstalacoes();
+            TxtDesinstalacoes.Text = mensagem;
+        }
+        catch (Exception ex)
+        {
+            TxtDesinstalacoes.Text = $"Erro: {ex.Message}";
+            Log.Erro($"Restaurar desinstalação: {ex}");
+        }
+        finally
+        {
+            BtnRestaurarDesinstalacao.IsEnabled = true;
+        }
+    }
+
+    private void AbrirLixeira_Click(object sender, RoutedEventArgs e) => Sistema.Abrir("shell:RecycleBinFolder");
+
+    private void AbrirBackups_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(Desinstalacoes.PastaBase);
+        Sistema.Abrir(Desinstalacoes.PastaBase);
     }
 
     private async Task AtualizarAntigosAsync()

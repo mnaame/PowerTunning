@@ -77,6 +77,55 @@
             </DataGrid.Columns>
         </DataGrid>
 
+        <!--
+          Painel de sobras: aparece no lugar da lista depois de desinstalar (ou em "Procurar sobras").
+          Igual ao Revo: o técnico vê o que ficou para trás e escolhe o que apagar.
+        -->
+        <Grid x:Name="PainelSobras" Grid.Row="3" Grid.RowSpan="2" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock x:Name="TxtTituloSobras" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Style="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,2,0,0"
+                           Text="Confiança Alta: com certeza é do programa (já vem marcado). Média: provável, confira antes. Pastas e atalhos vão para a Lixeira; registro, serviços e tarefas ganham backup e podem ser restaurados em Configurações." />
+            </StackPanel>
+            <DataGrid x:Name="GradeSobras" Grid.Row="1">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="56">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox MinWidth="0" Padding="0" Margin="0" IsChecked="{Binding Selecionado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Confiança" Binding="{Binding ConfiancaTexto}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTextColumn Header="Tipo" Binding="{Binding TipoTexto}" Width="140" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTemplateColumn Header="Onde" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- Passe o mouse para ver o detalhe (alvo do atalho, exe do serviço, aviso de dados do usuário) -->
+                                <TextBlock Text="{Binding Caminho}" ToolTip="{Binding Detalhe}" TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" Margin="8,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Tamanho" Binding="{Binding Tamanho}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <WrapPanel x:Name="AcoesSobras" Grid.Row="2" Margin="0,12,0,0">
+                <ui:Button Content="Marcar todos" Click="SobrasMarcarTodos_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Só confiança alta" Click="SobrasSoAlta_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Apagar selecionados" Appearance="Danger" Icon="{ui:SymbolIcon Delete20}"
+                           Click="ApagarSobras_Click" Margin="0,0,8,8" />
+                <ui:Button Content="Fechar" Click="FecharSobras_Click" Margin="0,0,8,8" />
+                <TextBlock x:Name="TxtTotalSobras" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="8,0,0,8" />
+            </WrapPanel>
+        </Grid>
+
         <!-- Ações -->
         <WrapPanel x:Name="AcoesStore" Grid.Row="4" Margin="0,12,0,0">
             <ui:Button Content="Marcar sugeridos" Click="MarcarSugeridos_Click" Margin="0,0,8,8" />
@@ -89,6 +138,8 @@
         <WrapPanel x:Name="AcoesProgramas" Grid.Row="4" Margin="0,12,0,0" Visibility="Collapsed">
             <ui:Button Content="Recarregar" Click="Recarregar_Click" Margin="0,0,8,8" />
             <ui:Button Content="Desinstalar selecionado" Appearance="Danger" Click="Desinstalar_Click" Margin="0,0,8,8" />
+            <ui:Button Content="Procurar sobras" Icon="{ui:SymbolIcon Search20}" Click="ProcurarSobras_Click" Margin="0,0,8,8"
+                       ToolTip="Para programas já desinstalados: digite o nome no filtro acima e clique aqui." />
             <CheckBox x:Name="ChkPontoRestauracao" Content="Criar ponto de restauração" VerticalAlignment="Center" Margin="8,0,0,8"
                       Foreground="{StaticResource TextoBrush}" IsChecked="True" />
             <CheckBox x:Name="ChkSilencioso" Content="Sem janelas (quando o programa permitir)" VerticalAlignment="Center" Margin="8,0,0,8"
