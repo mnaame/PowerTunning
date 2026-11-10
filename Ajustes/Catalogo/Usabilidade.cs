@@ -21,6 +21,7 @@ public static class Usabilidade
     private const string Explorer = @"Software\Microsoft\Windows\CurrentVersion\Explorer";
     private const string PoliticasExplorer = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer";
     private const string Wer = @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting";
+    private const string PoliticasBusca = @"SOFTWARE\Policies\Microsoft\Windows\Windows Search";
 
     // Menu de contexto clássico do Windows 11: este CLSID vazio em HKCU "desliga" o menu novo
     private const string MenuNovo = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
@@ -505,15 +506,43 @@ public static class Usabilidade
                 ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisablePCA"),
             ],
         },
+        // Indexação leve: o serviço WSearch CONTINUA ligado (a busca, o Outlook e outros
+        // programas dependem dele); só limitamos QUANDO ele trabalha, por políticas
+        // documentadas do Windows Search (search.admx). O "Respeitar o modo de energia"
+        // do Windows 11 (RespectPowerModes) ficou de fora: a chave é protegida e só o
+        // próprio Windows grava nela.
+        new Ajuste
+        {
+            Id = "SisIndexacaoLeve",
+            Categoria = "Sistema",
+            Risco = Risco.Seguro,
+            Icone = "Search20",
+            Nome = "Indexação da busca mais leve",
+            Descricao = "A busca continua funcionando, mas o índice não é montado na bateria, pausa quando o PC está em uso e para quando o disco tem menos de 5 GB livres.",
+            Ligar =
+            [
+                Dword(HKLM, PoliticasBusca, "PreventIndexOnBattery", 1),
+                Dword(HKLM, PoliticasBusca, "DisableBackoff", 0),               // 0 = recua quando o usuário está mexendo no PC
+                Dword(HKLM, PoliticasBusca, "PreventIndexingLowDiskSpaceMB", 5120),
+            ],
+            Desligar =
+            [
+                ApagarValor(HKLM, PoliticasBusca, "PreventIndexOnBattery"),
+                ApagarValor(HKLM, PoliticasBusca, "DisableBackoff"),
+                ApagarValor(HKLM, PoliticasBusca, "PreventIndexingLowDiskSpaceMB"),
+            ],
+        },
+        // Desligar o serviço inteiro quebra a busca: fica como Cuidado para nunca entrar
+        // num preset. Só faz sentido num PC com HD muito lento, ligado à mão.
         new Ajuste
         {
             Id = "SisIndexacao",
             Categoria = "Sistema",
-            Risco = Risco.Moderado,
+            Risco = Risco.Cuidado,
             Icone = "Search20",
             Nome = "Desligar a indexação da busca",
-            Descricao = "Para o Windows Search, que fica lendo o disco para montar o índice. Ajuda em PC com HD lento.",
-            Aviso = "A busca do Iniciar e do Explorer fica bem mais lenta, e o Outlook não busca dentro dos emails.",
+            Descricao = "Para o serviço Windows Search inteiro. Só vale para PC com HD muito lento; prefira a \"Indexação da busca mais leve\".",
+            Aviso = "Quebra a busca: o Iniciar e o Explorer ficam bem mais lentos para achar arquivos, o Outlook não busca dentro dos emails e outros programas que usam o índice param de achar coisas.",
             Ligar =
             [
                 Cmd("sc stop WSearch"),
