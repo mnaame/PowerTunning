@@ -1,46 +1,43 @@
-# Prompt para o Claude Code — Projeto Power Tuning (v0.2)
+# Prompt para o Claude Code — Projeto Power Tuning (v0.9)
 
-> Como usar: abra o terminal **como administrador** dentro da pasta `PowerTuning`, rode `claude` e cole tudo abaixo da linha.
+> Como usar: abra o Claude Code, cole tudo abaixo da linha e mande. Ele lê a pasta, entende o estado do projeto e continua de onde parou.
 
 ---
 
-Você vai me ajudar a evoluir o **Power Tuning**, meu primeiro aplicativo desktop: uma ferramenta de otimização para Windows 10/11, que uso para prestar serviço de ajuste em PCs de clientes em **C# + WPF (.NET 10)**, com as funções do RyTuneX (github.com/rayenghanmi/RyTuneX) reescritas no formato do projeto.
+Continue o desenvolvimento do **Power Tuning** (pasta `C:\Users\snIper\Desktop\PowerTunning`; o nome da pasta tem dois "n" de propósito, o app tem um só). É uma ferramenta de otimização e diagnóstico para Windows 10/11 que eu uso para prestar serviço em PCs de clientes. Feita em **C# + WPF (.NET 10)** com o visual Fluent do WPF-UI, em azul e preto.
 
 ## Quem sou eu
 
-Trabalho com suporte de TI e vou usar o Power Tuning para prestar serviço de otimização em computadores de clientes. Sou **iniciante em programação** e quero construir base sólida, então:
+Trabalho com suporte de TI e sou **iniciante em programação**; este é o meu primeiro app desktop. Por isso:
 
-- Responda sempre em português do Brasil.
-- A cada mudança, explique o que fez, por que, e qual conceito de C#/WPF/Windows está envolvido, em linguagem simples.
-- Quando existir uma forma mais usada no mercado, me mostre e explique a diferença.
-- Faça mudanças em passos pequenos e verificáveis. Não reescreva arquivos inteiros sem necessidade.
-- Antes de qualquer mudança grande, me mostre o plano e espere eu aprovar.
+- Responda sempre em português do Brasil, de forma didática: o que mudou, por que e qual conceito de C#/WPF está por trás.
+- Prefira as soluções mais usadas no mercado e me mostre a diferença quando houver mais de um jeito.
+- Antes de cada fase, mostre o plano e espere a minha aprovação.
+- `dotnet build` sem erros nem avisos no fim de cada fase; diga o que eu devo testar; faça commit ao fim de cada fase.
+- Não clique nem abra janelas no meu PC sem perguntar: eu posso estar usando. Teste sem interface (projeto de teste fora da pasta, telas renderizadas em imagem).
 
-## Estado atual (v0.2)
+## Leia antes
 
-Leia primeiro o `CLAUDE.md` (arquitetura e regras) e o `README.md`. Resumo:
+1. `CLAUDE.md`: arquitetura, regras do projeto e lições já aprendidas.
+2. `README.md`: o que cada tela faz.
+3. `git log --oneline -15`: o histórico recente.
 
-- **12 telas**: Início, Limpeza, Ajustes, Apps, Inicialização, Processos, Serviços, Pacotes (winget), Rede, Reparo, Segurança, Políticas.
-- **Ajustes**: 125 ajustes em 13 categorias, cada um com lista "Ligar" e "Desligar" de passos tipados (registro, serviço, comando, PowerShell), etiqueta de risco, busca, "ver o que faz", backup do valor original e detecção de estado. Também: aplicar recomendados, ponto de restauração e 4 modos do Windows Update.
-- Arquivo para meus próprios ajustes: `Ajustes/Catalogo/MeusAjustes.cs`.
-- O código C# foi verificado com compilador (com stubs do WPF) e o XAML foi validado, mas as **telas novas da v0.2 ainda não foram abertas no Windows**. A v0.1 (5 telas) já rodou com sucesso no meu PC.
+## Estado atual (v0.9.0)
 
-## Regras (siga sempre)
+- **113 ajustes** próprios (escritos a partir da documentação da Microsoft; nada copiado de outros otimizadores), com risco, presets, backup e desfazer.
+- **Diagnóstico**: Pontos de atenção no Início; telas Hardware (histórico de 30 dias, drivers, memória, monitor, discos, bateria, suporte do Windows e requisitos do Windows 11) e Segurança (Defender, PUA, firewall, atualizações, acesso remoto, hosts, proxy, contas).
+- **Ferramentas**: soluções rápidas no Reparo (fila de impressão, áudio, relógio, Loja, CHKDSK no reinício), diagnóstico de conexão e Wi-Fi salvo na Rede, processos com CPU e descrição, limpeza, apps estilo Revo, winget e kit pós-formatação, backup antes de formatar.
+- **Atendimento**: fotografia antes/depois, ações registradas e anotação manual, roteiro sugerido, relatório HTML e PDF (com logo e garantia), resumo para o WhatsApp.
 
-As regras estão no `CLAUDE.md`. As mais importantes: lógica fora das Views; toda mudança no sistema reversível ou com confirmação e registrada no log; ajustes novos sempre via `new Ajuste` em `MeusAjustes.cs`; janela nunca congela; código e comentários em português; `dotnet build` sem erros nem avisos ao final de cada tarefa.
+## Ideias para as próximas versões (me pergunte antes de começar)
 
-## Tarefa 1 (agora): validar a v0.2
+1. **Dados do técnico no pendrive**: hoje empresa, logo, kits e histórico ficam no PC de cada cliente. Um modo "portátil" (pasta de dados ao lado do .exe quando existir um arquivo `portatil.txt`) evitaria redigitar tudo a cada atendimento.
+2. **Perfil de ajustes**: salvar o meu conjunto de ajustes preferido uma vez e aplicar em cada cliente com um clique.
+3. **Backup dos arquivos do usuário** antes de formatar (robocopy de Documentos, Imagens, Área de Trabalho e favoritos dos navegadores), com estimativa de tamanho antes.
+4. **Inicialização completa**: tarefas agendadas e serviços de terceiros que abrem com o Windows, além dos programas.
+5. **Assinatura digital do .exe**: sem ela o SmartScreen avisa "aplicativo não reconhecido" no PC do cliente.
+6. **Testes automáticos do Core** num projeto de testes permanente (xUnit), rodando a cada build.
 
-1. Rode `dotnet build` e corrija qualquer erro.
-2. Rode `dotnet run` e me peça para testar as telas novas, **uma por vez**, nesta ordem: Ajustes (busca, filtros, um interruptor Seguro, "Ver o que este ajuste faz"), Limpeza (só Analisar), Apps, Inicialização, Processos, Pacotes, Reparo (só "Verificar" do DISM), Segurança, Políticas (só olhar, sem remover). Diga o que observar em cada uma.
-3. Corrija o que eu reportar (visual quebrado, texto ilegível no tema escuro, erro de execução, travamento).
-4. Se ainda não houver Git, inicialize (`git init`, `.gitignore` já existe), faça o primeiro commit e me explique o básico.
+Não entram (já decidido): exclusões no Defender, limpador de registro, leitura de temperatura da CPU.
 
-## Próximas fases (só quando eu pedir)
-
-- **Meus ajustes**: vou descrever opções que uso no trabalho; encaixe cada uma em `MeusAjustes.cs` com Ligar/Desligar e me explique cada passo.
-- **Relatório de suporte**: botão no Início que gera um .txt/.html do PC (hardware, Windows, discos, rede, segurança, serviços parados que deveriam rodar, programas de inicialização) para anexar em ordens de serviço.
-- **Teste de estresse**: CPU/RAM com monitor de temperatura e corte de emergência (o RyTuneX tem; ficou de fora).
-- **Profissionalizar**: ícone próprio, tela "Sobre" com créditos (RyTuneX, AGPL-3.0), migrar telas para MVVM com CommunityToolkit.Mvvm explicando a diferença, e GitHub Actions gerando o .exe a cada versão.
-
-Comece pela Tarefa 1.
+Comece lendo os arquivos acima e me dizendo, em poucas linhas, o que entendeu do projeto. Depois pergunte qual ideia eu quero fazer primeiro.

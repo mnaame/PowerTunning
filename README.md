@@ -2,31 +2,31 @@
 
 # Power Tuning
 
-Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.4: catálogo de ajustes próprio, escrito a partir da documentação da Microsoft.
+Ferramenta de otimização para Windows 10/11, usada no atendimento a PCs de clientes. Feita em **C# + WPF (.NET 10)** com visual Fluent do Windows 11 (biblioteca WPF-UI), em azul e preto. Versão 0.9: catálogo de ajustes próprio (escrito a partir da documentação da Microsoft), diagnóstico do PC, soluções rápidas e atendimento com relatório em PDF e resumo para WhatsApp.
 
 ## O que ele faz
 
-São **101 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e ponto de restauração. Cada página mostra a sua pontuação e aplica em lote pelos presets **Rec.** (só Seguros), **Seguro** (Seguros e Visuais) e **Avanç.** (Seguros e Moderados); ajustes de Cuidado nunca entram em preset. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
+São **113 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e ponto de restauração. Cada página mostra a sua pontuação e aplica em lote pelos presets **Rec.** (só Seguros), **Seguro** (Seguros e Visuais) e **Avanç.** (Seguros e Moderados); ajustes de Cuidado nunca entram em preset. Eles ficam divididos entre Otimizar, Privacidade, Recursos e Rede.
 
 | Tela | Função |
 |---|---|
-| Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
-| Hardware | Histórico de 30 dias (telas azuis com o código traduzido, desligamentos inesperados, erros de hardware e de disco, programas travando), aparelhos com erro no Gerenciador de Dispositivos, saúde da bateria, teste de velocidade dos discos, memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos e driver de vídeo velho; o que precisa de atenção entra no relatório |
+| Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), **Pontos de atenção** (reinício pendente, Windows sem suporte, disco cheio, inicialização pesada, app aberto com outra conta; cada aviso leva à tela que resolve), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
+| Hardware | Histórico de 30 dias (telas azuis com o código traduzido, desligamentos inesperados, erros de hardware e de disco, programas travando), aparelhos com erro no Gerenciador de Dispositivos, saúde da bateria, teste de velocidade dos discos, memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos, driver de vídeo velho, Windows sem suporte (e o que falta para o Windows 11), reinício pendente, dias sem reiniciar, memória virtual desligada, TRIM desligado e discos quase cheios; o que precisa de atenção entra no relatório |
 | Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia (com o plano próprio "Power Tuning - Desempenho máximo") e Sistema, mais os 4 modos do Windows Update |
 | Serviços | Busca, mudar inicialização, iniciar e parar |
-| Processos | Lista com memória e threads, finalizar e abrir local do arquivo |
+| Processos | Lista com CPU, memória, descrição do programa e threads; busca por nome ou descrição, finalizar e abrir local do arquivo |
 | Inicialização | Ativa/desativa programas que abrem com o Windows (mesmo mecanismo do Gerenciador de Tarefas) |
-| Reparo | DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria, atalhos de diagnóstico e "Antes de formatar" (backup de drivers, Wi-Fi com senha, lista de programas e chave da BIOS, com LEIA-ME de como restaurar) |
-| Limpeza | "O que ocupa o disco" (pastas e 20 maiores arquivos, só leitura) e a limpeza de temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, logs e lixeira |
+| Reparo | **Soluções rápidas** (destravar fila de impressão, reiniciar o áudio, acertar o relógio, reparar a Loja, CHKDSK completo no reinício), DISM, SFC, CHKDSK, reset do Windows Update, relatório de bateria, atalhos de diagnóstico e "Antes de formatar" (backup de drivers, Wi-Fi com senha, lista de programas com o arquivo do `winget import` e chave da BIOS, com LEIA-ME de como restaurar) |
+| Limpeza | "O que ocupa o disco" (pastas e 20 maiores arquivos, só leitura) e a limpeza de temporários, downloads do Windows Update, navegadores, Discord/Spotify/Steam, shaders, relatórios de erro, miniaturas, minidumps, MEMORY.DMP, logs e lixeira |
 | Apps (debloat) | Remove apps pré-instalados da Store (com lista de "sugeridos" e os "só na imagem") e desinstala programas no estilo Revo: ponto de restauração, desinstalador, busca de sobras (pastas, registro, serviços, tarefas, inicialização, atalhos) e limpeza com backup e Restaurar |
 | Pacotes | winget: atualizações, instalados, buscar e instalar, atualizar todos e o Kit pós-formatação (listas Básico, Escritório e Jogos, editáveis, instaladas sem janelas e pulando o que já existe) |
 | Privacidade | Ajustes de Privacidade, Telemetria de programas e IA e Copilot |
 | Recursos | Ajustes de Interface, Notificações, Menu de contexto e Segurança e acesso remoto |
-| Rede | Aba Ferramentas (adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS) e aba Otimizações (ajustes de rede) |
-| Segurança | Checklist: Defender, firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker e ativação do Windows |
+| Rede | Aba Ferramentas (**Diagnosticar a conexão**: placa, roteador, internet, DNS e navegação com veredito em português; adaptadores, ping, flush DNS, renovar IP, reset Winsock e TCP/IP, troca de DNS), aba **Wi-Fi salvo** (redes e senhas, escondidas até pedir) e aba Otimizações (ajustes de rede) |
+| Segurança | Checklist: Defender (com bloqueio de PUA), firewall, UAC, SmartScreen, Secure Boot, TPM, BitLocker, ativação, atualizações do Windows, Área de Trabalho Remota, programas de acesso remoto, arquivo hosts, proxy, conta Administrador de fábrica e entrada automática com senha exposta |
 | Políticas | Lista e remove políticas de grupo do registro, com backup .reg automático |
-| Atendimento | Inicia o atendimento, fotografa o PC antes e depois (boot, RAM, inicialização, disco, lixo, segurança, pontuação), anota cada ação com horário, reinicia para medir o boot, gera o relatório HTML para o cliente e guarda o histórico |
-| Configurações | Dados da sua empresa para o relatório, versão, modo de desenho (VM ou PC físico), pasta de dados, desfazer ajustes de versões antigas e créditos |
+| Atendimento | Inicia o atendimento, fotografa o PC antes e depois (boot, RAM, inicialização, disco, lixo, segurança, pontuação), anota cada ação com horário (e o serviço feito fora do app, como pasta térmica ou troca de SSD), mostra o **roteiro sugerido** com a contagem de cada etapa, reinicia para medir o boot, gera o relatório (HTML e **PDF em um clique**), copia o **resumo para o WhatsApp** e guarda o histórico |
+| Configurações | Dados da sua empresa para o relatório (nome, contato, técnico, texto de garantia e logo), versão, modo de desenho (VM ou PC físico), pasta de dados, desfazer ajustes de versões antigas e créditos |
 
 Em máquina virtual (VMware, VirtualBox, Hyper-V, QEMU/KVM, Parallels) o app detecta sozinho e desliga a aceleração de vídeo, para não abrir com tela preta.
 
@@ -53,7 +53,7 @@ O executável fica em `publish\PowerTuning.exe` (~62 MB). Ele já leva o .NET de
 ```
 PowerTuning/
 ├─ App.xaml / MainWindow.xaml   Entrada do app (tema, detecção de VM) e janela com menu lateral
-├─ Controles/                   Peças reutilizáveis: anel de pontuação e minigráfico
+├─ Controles/                   Peças reutilizáveis: anel de pontuação, minigráfico e painel de colunas
 ├─ Assets/                    Ícone: icone-arte.png (arte original), icone.ico e PNGs; gerar_icone.py refaz tudo
 ├─ Themes/Cores.xaml            A paleta azul e preta: o único lugar com cores
 ├─ Themes/Estilos.xaml          Estilos próprios (o "CSS" do app)
@@ -105,7 +105,12 @@ O interruptor aparece sozinho. Use "Ver o que este ajuste faz" na tela para conf
 
 ## Relatório para o cliente
 
-Ao finalizar um atendimento, o app gera `relatorio.html` na pasta do atendimento (`%LocalAppData%\PowerTuning\atendimentos\AAAA-MM-DD_Cliente_OS\`): destaques, tabela antes/depois, o que foi feito com horário, recomendações automáticas e o equipamento. Para mandar em PDF, abra o relatório, aperte **Ctrl + P** e escolha **"Salvar como PDF"** (o visual já está preparado para A4). Preencha o nome da empresa, o contato e o técnico em Configurações.
+Ao finalizar um atendimento, o app gera `relatorio.html` na pasta do atendimento (`%LocalAppData%\PowerTuning\atendimentos\AAAA-MM-DD_Cliente_OS\`): destaques, tabela antes/depois, o que foi feito agrupado por assunto (com horário), recomendações automáticas, o equipamento e o texto de garantia. Na tela do resultado:
+
+- **Salvar PDF** gera o `relatorio.pdf` com o Microsoft Edge, sem abrir janela, e mostra o arquivo no Explorer. Sem o Edge, abra o relatório e use **Ctrl + P → "Salvar como PDF"**.
+- **Copiar resumo para WhatsApp** copia um texto curto (resultados, o que foi feito e as principais recomendações) para colar na conversa do cliente.
+
+Preencha em Configurações o nome da empresa, o contato, o técnico, o texto de garantia e a logo (PNG ou JPG de até 1 MB, embutida no próprio relatório).
 
 ## Segurança e arquivos do app
 
@@ -120,7 +125,7 @@ Antes de mudanças grandes, use o botão **Ponto de restauração** das páginas
 
 ## Fora desta versão
 
-Ainda não existem um teste de estresse (CPU/RAM/GPU) nem a remoção completa do Edge. Podem entrar numa versão futura.
+Ficaram de fora de propósito: temperatura da CPU (o Windows não informa de forma confiável), limpador de registro (não traz ganho e pode quebrar programas), exclusões no Defender, teste de estresse e remoção completa do Edge.
 
 ## Créditos e licença
 
