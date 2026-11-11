@@ -28,6 +28,8 @@ public partial class ConfiguracoesView : UserControl
         TxtEmpresa.Text = Configuracoes.Obter(Relatorio.ChaveEmpresa) ?? "";
         TxtContato.Text = Configuracoes.Obter(Relatorio.ChaveContato) ?? "";
         TxtTecnico.Text = Configuracoes.Obter(Relatorio.ChaveTecnico) ?? "";
+        TxtGarantia.Text = Configuracoes.Obter(Relatorio.ChaveGarantia) ?? "";
+        MostrarLogo();
         Loaded += async (_, _) =>
         {
             AtualizarDesinstalacoes();   // a cada vez que a tela aparece (pode ter limpado sobras na tela Apps)
@@ -125,7 +127,59 @@ public partial class ConfiguracoesView : UserControl
         Configuracoes.Definir(Relatorio.ChaveEmpresa, TxtEmpresa.Text.Trim());
         Configuracoes.Definir(Relatorio.ChaveContato, TxtContato.Text.Trim());
         Configuracoes.Definir(Relatorio.ChaveTecnico, TxtTecnico.Text.Trim());
+        Configuracoes.Definir(Relatorio.ChaveGarantia, TxtGarantia.Text.Trim());
         TxtEmpresaSalva.Text = "Salvo. Vale para os próximos relatórios (e ao reabrir os antigos).";
+    }
+
+    // ---------- Logo do relatório ----------
+
+    private void EscolherLogo_Click(object sender, RoutedEventArgs e)
+    {
+        // OpenFileDialog é a janela padrão do Windows de "Abrir arquivo"
+        var janela = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Escolha a logo da empresa",
+            Filter = "Imagens (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg",
+        };
+        if (janela.ShowDialog() != true) return;
+
+        try
+        {
+            Relatorio.DefinirLogo(janela.FileName);
+            MostrarLogo();
+            TxtEmpresaSalva.Text = "Logo salva. Aparece nos próximos relatórios (e ao reabrir os antigos).";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Logo", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Log.Erro($"Logo: {ex.Message}");
+        }
+    }
+
+    private void RemoverLogo_Click(object sender, RoutedEventArgs e)
+    {
+        Relatorio.RemoverLogo();
+        MostrarLogo();
+        TxtEmpresaSalva.Text = "Logo removida.";
+    }
+
+    private void MostrarLogo()
+    {
+        var caminho = Relatorio.CaminhoLogo();
+        BtnRemoverLogo.IsEnabled = caminho != null;
+        if (caminho == null)
+        {
+            ImgLogo.Source = null;
+            return;
+        }
+        // OnLoad lê a imagem inteira para a memória e solta o arquivo: assim dá para trocar a logo depois
+        var imagem = new System.Windows.Media.Imaging.BitmapImage();
+        imagem.BeginInit();
+        imagem.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        imagem.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
+        imagem.UriSource = new Uri(caminho);
+        imagem.EndInit();
+        ImgLogo.Source = imagem;
     }
 
     private void AbrirPasta_Click(object sender, RoutedEventArgs e)

@@ -101,21 +101,10 @@ public partial class InicioView : UserControl
         TxtSemPontos.Visibility = pontos.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>O Core devolve só o nome da tela (ele não conhece as Views); aqui o nome vira o tipo.</summary>
+    /// <summary>O Core devolve só o nome da tela (ele não conhece as Views); o MainWindow traduz o nome.</summary>
     private void PontoAtencao_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string destino }) return;
-
-        var tela = destino switch
-        {
-            "Hardware" => typeof(HardwareView),
-            "Limpeza" => typeof(LimpezaView),
-            "Inicializacao" => typeof(InicializacaoView),
-            "Seguranca" => typeof(SegurancaView),
-            "Reparo" => typeof(ReparoView),
-            _ => null,
-        };
-        if (tela != null) MainWindow.IrPara(tela);
+        if (sender is FrameworkElement { Tag: string destino }) MainWindow.IrPara(destino);
     }
 
     // ---------- 3. Ao vivo ----------

@@ -37,9 +37,10 @@ public static class Comparacao
         linhas.Add(Numero("Serviços rodando", antes.ServicosRodando, depois.ServicosRodando, v => $"{v:0}", menorMelhor: true));
         linhas.Add(Numero("Memória em uso", antes.RamUsoPercentual, depois.RamUsoPercentual, v => $"{v:0}%", menorMelhor: true,
             nota: "Varia com os programas abertos no momento."));
-        linhas.Add(Numero("Lixo no disco", antes.LixoBytes, depois.LixoBytes, v => Formato.Bytes(v), menorMelhor: true));
+        linhas.Add(Numero("Lixo no disco", antes.LixoBytes, depois.LixoBytes, v => Formato.Bytes(v), menorMelhor: true,
+            formatoVariacao: VariacaoEmBytes));
         linhas.Add(Numero("Espaço livre no C:", antes.DiscoLivreBytes, depois.DiscoLivreBytes, v => Formato.Bytes(v),
-            menorMelhor: false, formatoVariacao: v => $"{(v >= 0 ? "+" : "−")}{Formato.Bytes(Math.Abs(v))}"));
+            menorMelhor: false, formatoVariacao: VariacaoEmBytes));
         linhas.Add(Numero("Pontuação de otimização", antes.Pontuacao, depois.Pontuacao, v => $"{v:0}%", menorMelhor: false,
             formatoVariacao: v => $"{(v >= 0 ? "+" : "−")}{Math.Abs(v):0} pts"));
         linhas.Add(Numero("Itens de segurança OK", antes.SegurancaOk, depois.SegurancaOk,
@@ -75,6 +76,9 @@ public static class Comparacao
 
         return new(titulo, formato(antes), formato(depois), variacao, tendencia, nota);
     }
+
+    /// <summary>"+10,7 MB" / "−1,2 GB": sem isso a variação saía em bytes crus (ex.: +11199832).</summary>
+    private static string VariacaoEmBytes(double v) => $"{(v >= 0 ? "+" : "−")}{Formato.Bytes(Math.Abs(v))}";
 
     private static string Segundos(double? valor) => valor is { } v ? $"{v:0.#} s" : "—";
 }

@@ -20,7 +20,23 @@
                     <TextBlock Text="Contato" Style="{StaticResource RotuloCartao}" />
                     <ui:TextBox x:Name="TxtContato" PlaceholderText="Ex.: (11) 99999-0000 · contato@empresa.com.br" Margin="0,0,0,10" />
                     <TextBlock Text="Técnico responsável" Style="{StaticResource RotuloCartao}" />
-                    <ui:TextBox x:Name="TxtTecnico" PlaceholderText="Seu nome" Margin="0,0,0,12" />
+                    <ui:TextBox x:Name="TxtTecnico" PlaceholderText="Seu nome" Margin="0,0,0,10" />
+                    <TextBlock Text="Texto de garantia (sai no fim do relatório; deixe vazio para não mostrar)" Style="{StaticResource RotuloCartao}" />
+                    <ui:TextBox x:Name="TxtGarantia" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxLength="1200" Margin="0,0,0,10"
+                                PlaceholderText="Ex.: Garantia de 90 dias para o serviço realizado (não cobre vírus novos)." />
+
+                    <TextBlock Text="Logo (PNG ou JPG, até 1 MB; aparece no topo do relatório)" Style="{StaticResource RotuloCartao}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Border Width="120" Height="48" CornerRadius="6" BorderBrush="{StaticResource BordaBrush}" BorderThickness="1"
+                                Background="White" Margin="0,0,10,0">
+                            <!-- Fundo branco, como no relatório impresso -->
+                            <Image x:Name="ImgLogo" Stretch="Uniform" Margin="4" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <ui:Button Content="Escolher logo" Icon="{ui:SymbolIcon Image20}" Margin="0,0,8,0" VerticalAlignment="Center"
+                                   Click="EscolherLogo_Click" />
+                        <ui:Button x:Name="BtnRemoverLogo" Content="Remover" Icon="{ui:SymbolIcon Delete20}" VerticalAlignment="Center"
+                                   Click="RemoverLogo_Click" />
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <ui:Button Content="Salvar" Appearance="Primary" Icon="{ui:SymbolIcon Save20}" Click="SalvarEmpresa_Click" />
                         <TextBlock x:Name="TxtEmpresaSalva" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0" />

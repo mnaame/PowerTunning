@@ -66,8 +66,14 @@ public partial class AtendimentoView : UserControl
 
         if (Atendimento.Antes() is { } antes) ListaIndicadores.ItemsSource = Indicadores(antes);
 
-        // Mais recentes no topo
         var acoes = Atendimento.Acoes();
+
+        // Roteiro: cada etapa com quantas ações já foram feitas nela
+        var roteiro = ResumoAtendimento.Roteiro(acoes);
+        ListaRoteiro.ItemsSource = roteiro;
+        TxtRoteiroResumo.Text = $"{roteiro.Count(e => e.Feita)} de {roteiro.Count(e => e.Quantidade >= 0)} etapas com ações";
+
+        // Mais recentes no topo
         acoes.Reverse();
         ListaAcoes.ItemsSource = acoes;
         TxtTituloAcoes.Text = $"Ações registradas ({acoes.Count})";
@@ -271,8 +277,9 @@ public partial class AtendimentoView : UserControl
         TxtResultadoCliente.Text = $"Resultado: {sessao.Cliente}";
         TxtResultadoDetalhe.Text = (sessao.Os.Length > 0 ? $"OS {sessao.Os} · " : "") +
                                    $"{sessao.Inicio:dd/MM/yyyy HH:mm} até {sessao.Fim:HH:mm} · " +
-                                   $"{Atendimento.LerAcoes(sessao.Pasta).Count} ações registradas";
+                                   $"{Atendimento.LerAcoes(sessao.Pasta).Count(a => !ResumoAtendimento.EhInterna(a))} ações registradas";
         ListaComparacao.ItemsSource = Comparacao.Comparar(antes, depois);
+        TxtResultadoStatus.Visibility = Visibility.Collapsed;   // o aviso do atendimento anterior não vale para este
 
         Atualizar();
         Rolagem.ScrollToTop();
@@ -307,6 +314,93 @@ public partial class AtendimentoView : UserControl
     private void AbrirPastaResultado_Click(object sender, RoutedEventArgs e)
     {
         if (_resultadoAberto is { } sessao) Sistema.Abrir(sessao.Pasta);
+    }
+
+    /// <summary>Gera o PDF pelo Edge (sem abrir janela) e mostra o arquivo selecionado no Explorer.</summary>
+    private async void SalvarPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (_resultadoAberto is not { } sessao) return;
+        PainelBotoesResultado.IsEnabled = false;
+        MostrarStatusResultado("Gerando o PDF...");
+        try
+        {
+            if (await Relatorio.SalvarPdfAsync(sessao) is { } pdf)
+            {
+                MostrarStatusResultado($"PDF salvo: {pdf}");
+                // /select abre a pasta já com o arquivo marcado, pronto para arrastar para o WhatsApp ou e-mail
+                Sistema.Abrir("explorer.exe", $"/select,\"{pdf}\"");
+            }
+            else
+            {
+                MostrarStatusResultado("O Microsoft Edge não está instalado neste PC. Abra o relatório e use Ctrl + P → \"Salvar como PDF\".");
+            }
+        }
+        catch (Exception ex)
+        {
+            MostrarStatusResultado(ex.Message);
+            Log.Erro($"Salvar PDF: {ex}");
+        }
+        finally
+        {
+            PainelBotoesResultado.IsEnabled = true;
+        }
+    }
+
+    private void CopiarWhatsApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (_resultadoAberto is not { } sessao) return;
+        var antes = Atendimento.LerFotografia(sessao.Pasta, "antes");
+        var depois = Atendimento.LerFotografia(sessao.Pasta, "depois");
+        if (antes == null || depois == null) return;
+
+        var texto = ResumoAtendimento.ParaWhatsApp(sessao, antes, depois, Atendimento.LerAcoes(sessao.Pasta),
+            Configuracoes.Obter(Relatorio.ChaveEmpresa) ?? "", Configuracoes.Obter(Relatorio.ChaveContato) ?? "");
+        try
+        {
+            // A Área de Transferência é o "Ctrl + C" do Windows: depois é só colar (Ctrl + V) na conversa
+            Clipboard.SetText(texto);
+            MostrarStatusResultado("Resumo copiado. Cole (Ctrl + V) na conversa do cliente no WhatsApp; os *asteriscos* viram negrito lá.");
+        }
+        catch (Exception ex)
+        {
+            // Outro programa pode estar segurando a Área de Transferência naquele instante
+            MostrarStatusResultado($"Não foi possível copiar agora ({ex.Message}). Tente de novo.");
+            Log.Erro($"Copiar resumo: {ex.Message}");
+        }
+    }
+
+    private void MostrarStatusResultado(string texto)
+    {
+        TxtResultadoStatus.Text = texto;
+        TxtResultadoStatus.Visibility = Visibility.Visible;
+    }
+
+    // ---------- Roteiro e anotação manual ----------
+
+    private void EtapaRoteiro_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string destino }) return;
+        // A etapa "Serviço manual" não tem tela: leva ao campo de anotação
+        if (destino.Length == 0) TxtAnotacao.Focus();
+        else MainWindow.IrPara(destino);
+    }
+
+    private void Anotar_Click(object sender, RoutedEventArgs e) => Anotar();
+
+    private void TxtAnotacao_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) Anotar();
+    }
+
+    private void Anotar()
+    {
+        if (TxtAnotacao.Text.Trim().Length == 0)
+        {
+            TxtAnotacao.Focus();
+            return;
+        }
+        Atendimento.Anotar(TxtAnotacao.Text);   // o evento Mudou atualiza a lista sozinho
+        TxtAnotacao.Text = "";
     }
 
     // ---------- Pastas e cancelar ----------

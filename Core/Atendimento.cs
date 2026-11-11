@@ -132,6 +132,22 @@ public static class Atendimento
         }
     }
 
+    /// <summary>Começo do texto das anotações feitas à mão (serviço feito fora do app).</summary>
+    public const string PrefixoManual = "Serviço manual: ";
+
+    /// <summary>
+    /// Anota um serviço feito fora do app (limpeza interna, pasta térmica, troca de SSD...).
+    /// Vai para a mesma lista das ações automáticas, com o prefixo que o relatório usa para agrupar.
+    /// </summary>
+    public static void Anotar(string texto)
+    {
+        var limpo = string.Join(" ", texto.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (limpo.Length == 0) return;
+        if (limpo.Length > 300) limpo = limpo[..300];
+        Registrar(PrefixoManual + limpo);
+        Log.Info($"Atendimento: anotação manual ({limpo.Length} caracteres)");
+    }
+
     public static List<AcaoAtendimento> Acoes() => Atual is { } sessao ? LerAcoes(sessao.Pasta) : [];
     public static Fotografia? Antes() => Atual is { } sessao ? LerFotografia(sessao.Pasta, "antes") : null;
 

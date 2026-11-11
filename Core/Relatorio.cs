@@ -19,6 +19,121 @@ public static class Relatorio
     public const string ChaveEmpresa = "empresa-nome";
     public const string ChaveContato = "empresa-contato";
     public const string ChaveTecnico = "empresa-tecnico";
+    public const string ChaveGarantia = "empresa-garantia";
+    public const string ChaveLogo = "empresa-logo";   // nome do arquivo da logo, dentro da pasta de dados
+
+    /// <summary>Tamanho máximo da logo: ela vai embutida no HTML, e uma imagem enorme deixaria o relatório pesado.</summary>
+    public const long TamanhoMaximoLogo = 1024 * 1024;
+
+    // ---------- Logo da empresa ----------
+
+    /// <summary>
+    /// Copia a imagem escolhida para a pasta de dados (logo.png ou logo.jpg) e grava o nome em config.json.
+    /// A cópia garante que o relatório continue com a logo mesmo se o arquivo original for apagado.
+    /// </summary>
+    public static void DefinirLogo(string origem)
+    {
+        var extensao = Path.GetExtension(origem).ToLowerInvariant();
+        if (extensao is not (".png" or ".jpg" or ".jpeg"))
+            throw new InvalidOperationException("Use uma imagem PNG ou JPG.");
+        if (new FileInfo(origem).Length > TamanhoMaximoLogo)
+            throw new InvalidOperationException($"A imagem tem mais de {Formato.Bytes(TamanhoMaximoLogo)}. Diminua o tamanho dela (uma logo de 400 pixels de largura basta).");
+
+        RemoverLogo();
+        var nome = "logo" + (extensao == ".png" ? ".png" : ".jpg");
+        File.Copy(origem, Path.Combine(Log.Pasta, nome), overwrite: true);
+        Configuracoes.Definir(ChaveLogo, nome);
+        Log.Info($"Logo do relatório definida ({nome}, copiada de {origem})");
+    }
+
+    public static void RemoverLogo()
+    {
+        if (CaminhoLogo() is { } atual) File.Delete(atual);
+        Configuracoes.Definir(ChaveLogo, "");
+    }
+
+    /// <summary>O arquivo da logo, ou null se não houver logo definida.</summary>
+    public static string? CaminhoLogo()
+    {
+        var nome = Configuracoes.Obter(ChaveLogo);
+        if (string.IsNullOrEmpty(nome)) return null;
+        var caminho = Path.Combine(Log.Pasta, nome);
+        return File.Exists(caminho) ? caminho : null;
+    }
+
+    /// <summary>
+    /// A logo como "data URI": a imagem vira texto (Base64) dentro do próprio HTML. Assim o
+    /// relatório continua sendo um arquivo só, que pode ser mandado para o cliente.
+    /// </summary>
+    private static string? LogoEmbutida()
+    {
+        if (CaminhoLogo() is not { } caminho) return null;
+        var tipo = caminho.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg";
+        return $"data:{tipo};base64,{Convert.ToBase64String(File.ReadAllBytes(caminho))}";
+    }
+
+    // ---------- PDF ----------
+
+    /// <summary>
+    /// Gera o relatorio.pdf com o Microsoft Edge "sem janela" (headless), o mesmo motor que
+    /// imprime quando você aperta Ctrl + P. Devolve o caminho do PDF, ou null quando o Edge
+    /// não está instalado (aí a tela orienta a usar Ctrl + P → Salvar como PDF).
+    /// </summary>
+    public static async Task<string?> SalvarPdfAsync(SessaoAtendimento sessao)
+    {
+        var html = Gerar(sessao);
+        if (CaminhoEdge() is not { } edge) return null;
+
+        var pdf = Path.Combine(sessao.Pasta, "relatorio.pdf");
+        if (File.Exists(pdf)) File.Delete(pdf);
+
+        // Perfil temporário: não mexe no Edge do cliente nem briga com uma janela dele aberta
+        var perfil = Path.Combine(Path.GetTempPath(), "PowerTuning-edge-pdf");
+        var endereco = new Uri(html).AbsoluteUri;
+        var resultado = await ComandoRunner.ExecutarAsync(edge,
+            $"--headless --disable-gpu --no-first-run --no-pdf-header-footer --user-data-dir=\"{perfil}\" " +
+            $"--print-to-pdf=\"{pdf}\" \"{endereco}\"");
+
+        // O msedge.exe que chamamos termina logo e deixa um processo filho gravando o PDF:
+        // por isso esperamos o arquivo aparecer e parar de crescer (até 30 segundos)
+        var pronto = await EsperarArquivoAsync(pdf, TimeSpan.FromSeconds(30));
+
+        try { Directory.Delete(perfil, recursive: true); } catch { /* o Edge pode demorar a soltar a pasta; fica no Temp */ }
+
+        if (!pronto)
+            throw new InvalidOperationException($"O Edge não gerou o PDF (código {resultado.CodigoSaida}). Abra o relatório e use Ctrl + P → Salvar como PDF.");
+        Log.Info($"PDF do relatório gerado: {pdf}");
+        return pdf;
+    }
+
+    /// <summary>True quando o arquivo existe e o tamanho ficou igual por meio segundo (terminou de ser gravado).</summary>
+    private static async Task<bool> EsperarArquivoAsync(string arquivo, TimeSpan limite)
+    {
+        var fim = DateTime.Now + limite;
+        long anterior = -1;
+        while (DateTime.Now < fim)
+        {
+            await Task.Delay(500);
+            var tamanho = File.Exists(arquivo) ? new FileInfo(arquivo).Length : 0;
+            if (tamanho > 0 && tamanho == anterior) return true;
+            anterior = tamanho;
+        }
+        return false;
+    }
+
+    /// <summary>Onde está o msedge.exe: primeiro pelo registro (App Paths), depois nas pastas de sempre.</summary>
+    public static string? CaminhoEdge()
+    {
+        const string appPaths = @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe";
+        var candidatos = new[]
+        {
+            Registro.Ler(Raiz.HKLM, appPaths, "").Valor?.ToString(),
+            Registro.Ler(Raiz.HKCU, appPaths, "").Valor?.ToString(),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"Microsoft\Edge\Application\msedge.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Microsoft\Edge\Application\msedge.exe"),
+        };
+        return candidatos.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c) && File.Exists(c.Trim('"')))?.Trim('"');
+    }
 
     /// <summary>Gera (ou refaz) o relatório do atendimento e devolve o caminho do arquivo.</summary>
     public static string Gerar(SessaoAtendimento sessao)
@@ -47,6 +162,8 @@ public static class Relatorio
         var empresa = Configuracoes.Obter(ChaveEmpresa) ?? "";
         var contato = Configuracoes.Obter(ChaveContato) ?? "";
         var tecnico = Configuracoes.Obter(ChaveTecnico) ?? "";
+        var garantia = (Configuracoes.Obter(ChaveGarantia) ?? "").Trim();
+        var logo = LogoEmbutida();
         var versao = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3);
 
         var h = new StringBuilder();
@@ -62,7 +179,8 @@ public static class Relatorio
             <body>
             <main>
             <header>
-              <div>
+              {(logo != null ? $"<img class=\"logo\" src=\"{logo}\" alt=\"\">" : "")}
+              <div class="empresa">
                 <div class="marca">{(empresa.Length > 0 ? E(empresa) : "Relatório de atendimento")}</div>
                 {(contato.Length > 0 ? $"<div class=\"suave\">{E(contato)}</div>" : "")}
               </div>
@@ -114,16 +232,20 @@ public static class Relatorio
         }
         h.Append("</tbody></table>");
 
-        // ---- O que foi feito ----
-        var feitas = acoes.Where(a => !a.Texto.StartsWith("Atendimento finalizado")).ToList();
-        h.Append($"<h2>O que foi feito ({feitas.Count})</h2>");
-        if (feitas.Count == 0)
+        // ---- O que foi feito (agrupado por assunto, cada grupo com as horas) ----
+        var grupos = ResumoAtendimento.Agrupar(acoes);
+        h.Append($"<h2>O que foi feito ({grupos.Sum(g => g.Acoes.Count)})</h2>");
+        if (grupos.Count == 0)
             h.Append("<p class=\"suave\">Nenhuma alteração registrada: o atendimento foi só de diagnóstico.</p>");
         else
         {
             h.Append("<table class=\"acoes\"><tbody>");
-            foreach (var a in feitas)
-                h.Append($"<tr><td class=\"hora\">{a.Hora:HH:mm}</td><td>{E(a.Texto)}</td></tr>");
+            foreach (var g in grupos)
+            {
+                h.Append($"<tr class=\"grupo\"><td colspan=\"2\">{E(g.Nome)} <span class=\"suave\">({g.Acoes.Count})</span></td></tr>");
+                foreach (var a in g.Acoes)
+                    h.Append($"<tr><td class=\"hora\">{a.Hora:HH:mm}</td><td>{E(g.Nome == "Serviço manual" ? ResumoAtendimento.Curto(a.Texto) : a.Texto)}</td></tr>");
+            }
             h.Append("</tbody></table>");
         }
 
@@ -143,6 +265,7 @@ public static class Relatorio
             <tr><td>Placa de vídeo</td><td>{E(depois.PlacaDeVideo)}</td></tr>
             <tr><td>Discos</td><td>{E(string.Join(" · ", depois.Discos.Select(d => $"{d.Nome} ({d.Tipo}, saúde {d.Saude})".Replace(" (, ", " ("))))}</td></tr>
             </tbody></table>
+            {(garantia.Length > 0 ? $"<h2>Garantia</h2><p class=\"garantia\">{E(garantia).Replace("\r\n", "<br>").Replace("\n", "<br>")}</p>" : "")}
 
             <footer>
               {(tecnico.Length > 0 ? $"<div class=\"assinatura\"><div class=\"linha\"></div>{E(tecnico)}</div>" : "")}
@@ -160,7 +283,7 @@ public static class Relatorio
     /// <summary>
     /// Até 4 números grandes no topo, só do que melhorou, na ordem de importância para o cliente.
     /// </summary>
-    private static List<(string Titulo, string Valor, string Detalhe)> Destaques(
+    public static List<(string Titulo, string Valor, string Detalhe)> Destaques(
         List<LinhaComparacao> linhas, Fotografia antes, Fotografia depois)
     {
         var lista = new List<(string, string, string)>();
@@ -237,7 +360,11 @@ public static class Relatorio
         * { box-sizing: border-box; }
         body { margin: 0; background: #eef1f5; color: #1c2430; font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
         main { max-width: 860px; margin: 24px auto; background: #fff; padding: 40px 44px; border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.08); }
-        header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #2F80ED; padding-bottom: 14px; margin-bottom: 18px; }
+        header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 3px solid #2F80ED; padding-bottom: 14px; margin-bottom: 18px; }
+        header .logo { max-height: 64px; max-width: 180px; object-fit: contain; align-self: center; }
+        header .empresa { flex: 1; }
+        .acoes .grupo td { font-weight: 600; background: #f4f7fb; border-bottom: 1px solid #dfe5ec; padding-top: 9px; }
+        .garantia { background: #f4f7fb; border: 1px solid #dfe5ec; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
         .marca { font-size: 22px; font-weight: 700; color: #2F80ED; }
         .titulo-doc { font-size: 16px; font-weight: 600; }
         .direita { text-align: right; }

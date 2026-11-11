@@ -52,6 +52,28 @@ public partial class MainWindow : FluentWindow
     }
 
     /// <summary>
+    /// O Core não conhece as telas (fica separado da interface), então ele indica o destino pelo
+    /// nome: "Limpeza", "Hardware"... Aqui o nome vira o tipo da tela. Nome desconhecido não faz nada.
+    /// </summary>
+    public static void IrPara(string nome)
+    {
+        Type? tela = nome switch
+        {
+            "Hardware" => typeof(HardwareView),
+            "Limpeza" => typeof(LimpezaView),
+            "Inicializacao" => typeof(InicializacaoView),
+            "Seguranca" => typeof(SegurancaView),
+            "Reparo" => typeof(ReparoView),
+            "Otimizar" => typeof(OtimizarPagina),
+            "Apps" => typeof(AppsView),
+            "Rede" => typeof(RedeView),
+            "Atendimento" => typeof(AtendimentoView),
+            _ => null,
+        };
+        if (tela != null) IrPara(tela);
+    }
+
+    /// <summary>
     /// O menu (NavigationView) pede uma tela pelo tipo, por exemplo typeof(LimpezaView), e
     /// esta classe entrega. Cada tela é criada uma vez e guardada, para não perder o estado
     /// (busca digitada, listas carregadas) ao trocar de menu.

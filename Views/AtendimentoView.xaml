@@ -158,9 +158,78 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
+                <!-- Roteiro sugerido: a ordem que dá melhor resultado, com a contagem de ações de cada etapa -->
                 <Border Style="{StaticResource Cartao}" Padding="0" Margin="0,6,12,12">
                     <StackPanel>
-                        <TextBlock x:Name="TxtTituloAcoes" Text="Ações registradas" FontWeight="SemiBold" Margin="16,14" />
+                        <DockPanel Margin="16,14,16,10">
+                            <TextBlock x:Name="TxtRoteiroResumo" DockPanel.Dock="Right" Style="{StaticResource TextoSecundario}"
+                                       FontSize="12" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="TaskListSquareLtr20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Roteiro sugerido" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl x:Name="ListaRoteiro">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- O Tag leva a tela da etapa; o clique abre essa tela -->
+                                    <Button Style="{StaticResource LinhaClicavel}" Tag="{Binding Destino}" Click="EtapaRoteiro_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- Círculo com o número; vira um "certo" verde quando a etapa já tem ações -->
+                                            <Border x:Name="Circulo" Width="26" Height="26" CornerRadius="13" Margin="0,0,12,0"
+                                                    Background="{StaticResource DestaqueFundoBrush}" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock x:Name="Numero" Text="{Binding Numero}" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               Foreground="{StaticResource DestaqueClaroBrush}" />
+                                                    <ui:SymbolIcon x:Name="Certo" Symbol="Checkmark16" Visibility="Collapsed"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Foreground="{StaticResource SucessoBrush}" />
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Dica}" Style="{StaticResource TextoSecundario}" FontSize="12"
+                                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="Contagem" Grid.Column="2" Text="{Binding Contagem}" Margin="12,0,0,0"
+                                                       Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Feita}" Value="True">
+                                            <Setter TargetName="Circulo" Property="Background" Value="{StaticResource SucessoFundoBrush}" />
+                                            <Setter TargetName="Numero" Property="Visibility" Value="Collapsed" />
+                                            <Setter TargetName="Certo" Property="Visibility" Value="Visible" />
+                                            <Setter TargetName="Contagem" Property="Foreground" Value="{StaticResource SucessoBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Cartao}" Padding="0" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtTituloAcoes" Text="Ações registradas" FontWeight="SemiBold" Margin="16,14,16,10" />
+
+                        <!-- Anotação manual: serviço feito fora do app -->
+                        <Grid Margin="16,0,16,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox x:Name="TxtAnotacao" MaxLength="300" KeyDown="TxtAnotacao_KeyDown"
+                                        PlaceholderText="Anotar serviço feito fora do app (ex.: troca da pasta térmica, SSD novo de 480 GB)" />
+                            <ui:Button Grid.Column="1" Content="Anotar" Icon="{ui:SymbolIcon NoteAdd20}" Margin="8,0,0,0"
+                                       Click="Anotar_Click" ToolTip="Entra no relatório no grupo &quot;Serviço manual&quot; (Enter também anota)" />
+                        </Grid>
                         <TextBlock x:Name="TxtSemAcoes" Style="{StaticResource TextoSecundario}" Margin="16,0,16,14"
                                    Text="Nada ainda. Tudo o que você fizer no app (ajustes, limpeza, apps, serviços, reparos...) aparece aqui com a hora." />
                         <ItemsControl x:Name="ListaAcoes">
@@ -192,16 +261,29 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <StackPanel>
                             <TextBlock x:Name="TxtResultadoCliente" FontSize="18" FontWeight="SemiBold" />
                             <TextBlock x:Name="TxtResultadoDetalhe" Style="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
                         </StackPanel>
-                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                        <ui:Button Grid.Column="1" Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft20}" VerticalAlignment="Top"
+                                   Click="FecharResultado_Click" />
+                        <WrapPanel x:Name="PainelBotoesResultado" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
                             <ui:Button x:Name="BtnAbrirRelatorio" Content="Abrir relatório" Appearance="Primary"
                                        Icon="{ui:SymbolIcon DocumentText20}" Margin="0,0,8,0" Click="AbrirRelatorio_Click" />
-                            <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon Folder20}" Margin="0,0,8,0" Click="AbrirPastaResultado_Click" />
-                            <ui:Button Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft20}" Click="FecharResultado_Click" />
+                            <ui:Button Content="Salvar PDF" Icon="{ui:SymbolIcon DocumentPdf20}" Margin="0,0,8,0" Click="SalvarPdf_Click"
+                                       ToolTip="Gera o relatorio.pdf na pasta do atendimento, pronto para mandar ao cliente" />
+                            <ui:Button Content="Copiar resumo para WhatsApp" Icon="{ui:SymbolIcon Chat20}" Margin="0,0,8,0"
+                                       Click="CopiarWhatsApp_Click"
+                                       ToolTip="Copia um resumo curto (resultados, o que foi feito e recomendações) para colar na conversa do cliente" />
+                            <ui:Button Content="Abrir pasta" Icon="{ui:SymbolIcon Folder20}" Click="AbrirPastaResultado_Click" />
                         </WrapPanel>
+                        <TextBlock x:Name="TxtResultadoStatus" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Style="{StaticResource TextoSecundario}" Visibility="Collapsed" />
                     </Grid>
                 </Border>
 
