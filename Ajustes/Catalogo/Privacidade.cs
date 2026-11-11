@@ -397,6 +397,17 @@ public static class Privacidade
                 ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\FindMyDevice", "AllowFindMyDevice"),
             ],
         },
+        new Ajuste
+        {
+            Id = "PrivSitesIdiomas",
+            Categoria = "Privacidade",
+            Risco = Risco.Seguro,
+            Icone = "LocalLanguage20",
+            Nome = "Sites sem acesso à lista de idiomas",
+            Descricao = "Os sites deixam de ler quais idiomas estão instalados no Windows, uma informação usada para montar a \"impressão digital\" que rastreia o usuário entre sites. É a opção da tela Privacidade > Geral.",
+            Ligar = [Dword(HKCU, @"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut", 1)],
+            Desligar = [ApagarValor(HKCU, @"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut")],
+        },
     ];
 
     // =====================================================================

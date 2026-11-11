@@ -553,5 +553,29 @@ public static class Desempenho
                 ApagarValor(HKLM, Energia + @"\PowerThrottling", "PowerThrottlingOff"),
             ],
         },
+        new Ajuste
+        {
+            Id = "EneSemRedeDormindo",
+            Categoria = "Energia",
+            Risco = Risco.Seguro,
+            Icone = "BatterySaver20",
+            Nome = "Notebook sem internet enquanto dorme (na bateria)",
+            Descricao = "Com a tampa fechada e fora da tomada, o notebook para de usar a rede para sincronizar e-mails e atualizações. É a causa mais comum de \"fechei o notebook com bateria cheia e abri descarregado e quente\".",
+            Aviso = "Só faz efeito em notebooks com \"Modern Standby\" (a maioria dos fabricados a partir de 2020). Na tomada nada muda.",
+            // Política oficial "Permitir conectividade de rede durante o modo de espera conectado (na bateria)"
+            Ligar = [Dword(HKLM, @"SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9", "DCSettingIndex", 0)],
+            Desligar = [ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9", "DCSettingIndex")],
+        },
+        new Ajuste
+        {
+            Id = "JogBotaoXboxSemGameBar",
+            Categoria = "Jogos",
+            Risco = Risco.Seguro,
+            Icone = "XboxController20",
+            Nome = "Botão Xbox do controle não abre a Game Bar",
+            Descricao = "O botão central do controle deixa de abrir a Xbox Game Bar por cima do jogo. Útil para quem usa o botão no Steam (Big Picture) ou em emuladores. A Game Bar continua abrindo pelo Windows + G.",
+            Ligar = [Dword(HKCU, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0)],
+            Desligar = [Dword(HKCU, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 1)],
+        },
     ];
 }

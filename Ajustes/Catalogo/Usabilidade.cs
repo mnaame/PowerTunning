@@ -22,6 +22,7 @@ public static class Usabilidade
     private const string PoliticasExplorer = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer";
     private const string Wer = @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting";
     private const string PoliticasBusca = @"SOFTWARE\Policies\Microsoft\Windows\Windows Search";
+    private const string SensorArmazenamento = @"SOFTWARE\Policies\Microsoft\Windows\StorageSense";
 
     // Menu de contexto clássico do Windows 11: este CLSID vazio em HKCU "desliga" o menu novo
     private const string MenuNovo = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
@@ -257,6 +258,52 @@ public static class Usabilidade
             Descricao = "Ao encaixar uma janela num canto, o Windows não oferece mais as outras janelas para preencher o resto da tela.",
             Ligar = [Dword(HKCU, Avancado, "SnapAssist", 0)],
             Desligar = [Dword(HKCU, Avancado, "SnapAssist", 1)],
+        },
+        new Ajuste
+        {
+            Id = "IntBuscaIcone",
+            Categoria = "Interface",
+            Risco = Risco.Visual,
+            Icone = "Search20",
+            Nome = "Busca da barra de tarefas só como ícone",
+            Descricao = "Troca a caixa de pesquisa larga por uma lupa, liberando espaço para os programas abertos. A busca continua igual (clique na lupa ou tecla Windows e digite).",
+            ReiniciaExplorer = true,
+            // 0 = escondida, 1 = só ícone, 2 = caixa (padrão), 3 = ícone com o nome (Windows 11)
+            Ligar = [Dword(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", 1)],
+            Desligar = [Dword(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", 2)],
+        },
+        new Ajuste
+        {
+            Id = "IntSemVisaoTarefas",
+            Categoria = "Interface",
+            Risco = Risco.Visual,
+            Icone = "TaskListSquareLtr20",
+            Nome = "Esconder o botão Visão de Tarefas",
+            Descricao = "Tira da barra de tarefas o botão das áreas de trabalho virtuais, que quase ninguém usa. O atalho Windows + Tab continua funcionando.",
+            ReiniciaExplorer = true,
+            Ligar = [Dword(HKCU, Avancado, "ShowTaskViewButton", 0)],
+            Desligar = [Dword(HKCU, Avancado, "ShowTaskViewButton", 1)],
+        },
+        new Ajuste
+        {
+            Id = "IntNumLock",
+            Categoria = "Interface",
+            Risco = Risco.Visual,
+            Icone = "Keyboard20",
+            Nome = "Num Lock ligado ao iniciar",
+            Descricao = "O teclado numérico já começa ligado, inclusive na tela de senha. Evita o \"digitei a senha certa e não entra\" de quem usa números na senha.",
+            Aviso = "Com a inicialização rápida ligada, o Windows pode lembrar o estado do último desligamento. Em notebook antigo sem teclado numérico, o Num Lock transforma parte das letras em números.",
+            // "2" = Num Lock ligado. HKU\.DEFAULT vale para a tela de senha; HKCU, para a conta.
+            Ligar =
+            [
+                Texto(HKU, @".DEFAULT\Control Panel\Keyboard", "InitialKeyboardIndicators", "2"),
+                Texto(HKCU, @"Control Panel\Keyboard", "InitialKeyboardIndicators", "2"),
+            ],
+            Desligar =
+            [
+                Texto(HKU, @".DEFAULT\Control Panel\Keyboard", "InitialKeyboardIndicators", "2147483648"),
+                Texto(HKCU, @"Control Panel\Keyboard", "InitialKeyboardIndicators", "2147483648"),
+            ],
         },
     ];
 
@@ -598,6 +645,70 @@ public static class Usabilidade
                 Cmd("sc start Spooler"),
             ],
         },
+        new Ajuste
+        {
+            Id = "SisCaminhosLongos",
+            Categoria = "Sistema",
+            Risco = Risco.Seguro,
+            Icone = "FolderOpen20",
+            Nome = "Aceitar caminhos de pasta longos",
+            Descricao = "Tira o limite antigo de 260 caracteres no caminho dos arquivos. Resolve o \"nome de arquivo muito longo\" ao copiar ou descompactar pastas profundas (comum em backups, projetos e jogos).",
+            Aviso = "Vale para os programas preparados para isso (Explorer, PowerShell, Python, Git...). Programas antigos continuam com o limite.",
+            Ligar = [Dword(HKLM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", 1)],
+            Desligar = [Dword(HKLM, @"SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", 0)],
+        },
+        new Ajuste
+        {
+            Id = "SisTelaAzulSemReiniciar",
+            Categoria = "Sistema",
+            Risco = Risco.Moderado,
+            Icone = "ErrorCircle20",
+            Nome = "Tela azul fica na tela (sem reiniciar sozinho)",
+            Descricao = "Na tela azul, o PC espera em vez de reiniciar na hora. Dá tempo de fotografar o código do erro (o \"Stop code\"), que diz qual driver ou peça causou o problema.",
+            Aviso = "O PC fica parado na tela azul até alguém desligar. Não use em PC que precisa voltar sozinho (servidor, caixa de loja).",
+            Ligar = [Dword(HKLM, @"SYSTEM\CurrentControlSet\Control\CrashControl", "AutoReboot", 0)],
+            Desligar = [Dword(HKLM, @"SYSTEM\CurrentControlSet\Control\CrashControl", "AutoReboot", 1)],
+        },
+        new Ajuste
+        {
+            Id = "SisPastasProcessoSeparado",
+            Categoria = "Sistema",
+            Risco = Risco.Moderado,
+            Icone = "WindowMultiple20",
+            Nome = "Janelas de pasta em processo separado",
+            Descricao = "As janelas de pasta rodam separadas da barra de tarefas e da área de trabalho. Se uma pasta travar (pendrive com defeito, rede caída), a barra de tarefas não trava junto.",
+            Aviso = "Usa um pouco mais de memória (de 20 a 50 MB). Vale para as janelas abertas depois de ligar.",
+            Ligar = [Dword(HKCU, Avancado, "SeparateProcess", 1)],
+            Desligar = [Dword(HKCU, Avancado, "SeparateProcess", 0)],
+        },
+        new Ajuste
+        {
+            Id = "SisSensorArmazenamento",
+            Categoria = "Sistema",
+            Risco = Risco.Seguro,
+            Icone = "Broom20",
+            Nome = "Limpeza automática mensal dos temporários",
+            Descricao = "Liga o Sensor de Armazenamento do Windows uma vez por mês, só para os arquivos temporários. Lixeira, Downloads e arquivos do OneDrive NUNCA são tocados.",
+            // Políticas oficiais do Sensor de Armazenamento (Policy CSP "Storage"); 0 nos limites = "nunca apagar"
+            Ligar =
+            [
+                Dword(HKLM, SensorArmazenamento, "AllowStorageSenseGlobal", 1),
+                Dword(HKLM, SensorArmazenamento, "ConfigStorageSenseGlobalCadence", 30),
+                Dword(HKLM, SensorArmazenamento, "AllowStorageSenseTemporaryFilesCleanup", 1),
+                Dword(HKLM, SensorArmazenamento, "ConfigStorageSenseRecycleBinCleanupThreshold", 0),
+                Dword(HKLM, SensorArmazenamento, "ConfigStorageSenseDownloadsCleanupThreshold", 0),
+                Dword(HKLM, SensorArmazenamento, "ConfigStorageSenseCloudContentDehydrationThreshold", 0),
+            ],
+            Desligar =
+            [
+                ApagarValor(HKLM, SensorArmazenamento, "AllowStorageSenseGlobal"),
+                ApagarValor(HKLM, SensorArmazenamento, "ConfigStorageSenseGlobalCadence"),
+                ApagarValor(HKLM, SensorArmazenamento, "AllowStorageSenseTemporaryFilesCleanup"),
+                ApagarValor(HKLM, SensorArmazenamento, "ConfigStorageSenseRecycleBinCleanupThreshold"),
+                ApagarValor(HKLM, SensorArmazenamento, "ConfigStorageSenseDownloadsCleanupThreshold"),
+                ApagarValor(HKLM, SensorArmazenamento, "ConfigStorageSenseCloudContentDehydrationThreshold"),
+            ],
+        },
     ];
 
     // =====================================================================
@@ -710,6 +821,36 @@ public static class Usabilidade
                 // Versões até a 0.3 também desligavam o hipervisor; "auto" é o padrão do Windows
                 Cmd("bcdedit /set hypervisorlaunchtype auto"),
             ],
+        },
+        new Ajuste
+        {
+            Id = "SegBloqueioPua",
+            Categoria = "Segurança e acesso remoto",
+            Risco = Risco.Seguro,
+            Icone = "ShieldCheckmark20",
+            Nome = "Bloqueio de programas indesejados (PUA)",
+            Descricao = "O Microsoft Defender passa a barrar adwares, barras de navegador, \"otimizadores\" falsos e instaladores que trazem \"brindes\". É a configuração \"Bloqueio de aplicativos potencialmente indesejados\" da Segurança do Windows.",
+            Aviso = "Só funciona com o Defender como antivírus. Com outro antivírus, o Windows ignora este ajuste.",
+            // Configuração comum do Defender (não é política): o cliente continua podendo mudar na Segurança do Windows.
+            // O valor do registro é protegido pelo Windows: só lemos para saber o estado.
+            Ligar =
+            [
+                PS("Set-MpPreference -PUAProtection Enabled"),
+                Conferir(HKLM, @"SOFTWARE\Microsoft\Windows Defender", "PUAProtection", "1"),
+            ],
+            Desligar = [PS("Set-MpPreference -PUAProtection Disabled")],
+        },
+        new Ajuste
+        {
+            Id = "SegEdgePua",
+            Categoria = "Segurança e acesso remoto",
+            Risco = Risco.Moderado,
+            Icone = "ArrowDownload20",
+            Nome = "Edge bloqueia downloads indesejados",
+            Descricao = "O SmartScreen do Edge passa a bloquear downloads de programas de baixa reputação (adwares, instaladores com \"brindes\"), mesmo com outro antivírus no PC.",
+            Aviso = "É uma política: o Edge passa a mostrar \"Seu navegador é gerenciado pela sua organização\". Explique ao cliente que é só esta proteção.",
+            Ligar = [Dword(HKLM, @"SOFTWARE\Policies\Microsoft\Edge", "SmartScreenPuaEnabled", 1)],
+            Desligar = [ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\Edge", "SmartScreenPuaEnabled")],
         },
     ];
 }
