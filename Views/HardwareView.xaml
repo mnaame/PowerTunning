@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles"
              Loaded="Tela_Loaded">
     <Grid>
         <Grid.RowDefinitions>
@@ -13,14 +14,15 @@
         <StackPanel>
             <TextBlock Text="Hardware" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" TextWrapping="Wrap"
-                       Text="Coisas que o Windows não avisa sozinho: histórico de telas azuis e desligamentos, aparelhos sem driver, memória abaixo da velocidade, monitor abaixo do Hz máximo, saúde dos discos e da bateria e driver de vídeo velho. Os itens em amarelo ou vermelho também entram no relatório do atendimento." />
+                       Text="Coisas que o Windows não avisa sozinho: histórico de telas azuis e desligamentos, aparelhos sem driver, memória abaixo da velocidade, monitor abaixo do Hz máximo, saúde dos discos e da bateria, driver de vídeo velho, Windows sem suporte (e se o PC aceita o Windows 11), reinício pendente e disco cheio. Os itens em amarelo ou vermelho também entram no relatório do atendimento." />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="ListaItens">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="2" />
+                        <!-- Duas colunas; cada linha tem a altura do cartão mais alto dela (ver Controles/PainelColunas.cs) -->
+                        <c:PainelColunas Colunas="2" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

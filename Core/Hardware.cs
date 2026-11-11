@@ -7,16 +7,17 @@ namespace PowerTuning.Core;
 public enum Situacao { Ok, Info, Atencao, Problema }
 
 /// <summary>O resultado de uma verificação de hardware, pronto para a tela e para o relatório.</summary>
-/// <param name="Area">Memória, Monitor, Disco, Placa de vídeo, Histórico, Dispositivos ou Bateria.</param>
+/// <param name="Area">Memória, Monitor, Disco, Placa de vídeo, Histórico, Dispositivos, Bateria, Windows, Memória virtual ou Espaço em disco.</param>
 /// <param name="Link">Site ou programa para resolver (ex.: driver do fabricante, devmgmt.msc), quando houver.</param>
 /// <param name="Acao">Texto do botão de correção (ex.: "Usar 144 Hz"), quando o app consegue corrigir.</param>
 /// <param name="Alvo">O que a correção usa: o dispositivo do monitor.</param>
 /// <param name="Valor">O valor da correção: o Hz.</param>
 /// <param name="TextoLink">Texto do botão do link.</param>
 /// <param name="ArgumentosLink">Argumentos, quando o link é um programa (ex.: perfmon /rel).</param>
+/// <param name="ForaDoRelatorio">True quando o relatório do atendimento já fala disso de outro jeito (evita recomendação repetida).</param>
 public record Diagnostico(string Area, string Titulo, Situacao Situacao, string Detalhe,
     string? Link = null, string? Acao = null, string? Alvo = null, int Valor = 0,
-    string TextoLink = "Site do fabricante", string? ArgumentosLink = null)
+    string TextoLink = "Site do fabricante", string? ArgumentosLink = null, bool ForaDoRelatorio = false)
 {
     public bool TemLink => Link != null;
     public bool TemAcao => Acao != null;
@@ -46,6 +47,7 @@ public static class Hardware
         Tentar(lista, "Placa de vídeo", PlacaDeVideo);
         Tentar(lista, "Dispositivos", Dispositivos);
         Tentar(lista, "Bateria", Bateria);
+        Tentar(lista, "Windows", SaudeSistema.Verificar);   // reinício pendente, suporte, memória virtual, TRIM, espaço
         Tentar(lista, "Histórico", Historico.Verificar);
         Log.Info($"Hardware: {lista.Count} verificações, {lista.Count(d => d.Situacao >= Situacao.Atencao)} para revisar.");
         return lista;

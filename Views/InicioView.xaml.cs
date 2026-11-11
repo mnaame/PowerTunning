@@ -31,6 +31,7 @@ public partial class InicioView : UserControl
             // A pontuação é recalculada sempre que o Início aparece: ajustes podem ter
             // sido ligados ou desligados nas outras telas
             await AtualizarPontuacaoAsync();
+            await AtualizarPontosAsync();
             await AtualizarContagensAsync();
 
             if (_infoFixaCarregada) return;
@@ -84,7 +85,40 @@ public partial class InicioView : UserControl
         }
     }
 
-    // ---------- 2. Ao vivo ----------
+    // ---------- 2. Pontos de atenção ----------
+
+    /// <summary>
+    /// Verificações rápidas (reinício pendente, Windows sem suporte, disco cheio, inicialização pesada...).
+    /// Rodam de novo sempre que o Início aparece: o técnico pode ter resolvido algo em outra tela.
+    /// </summary>
+    private async Task AtualizarPontosAsync()
+    {
+        var pontos = await Task.Run(PontosDeAtencao.Verificar);
+
+        ListaPontos.ItemsSource = pontos;
+        TxtPontosResumo.Text = pontos.Count == 0 ? "" : $"{pontos.Count} para revisar";
+        TxtSemPontos.Text = "Nada a apontar nas verificações rápidas. As telas Hardware e Segurança fazem a conferência completa.";
+        TxtSemPontos.Visibility = pontos.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>O Core devolve só o nome da tela (ele não conhece as Views); aqui o nome vira o tipo.</summary>
+    private void PontoAtencao_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string destino }) return;
+
+        var tela = destino switch
+        {
+            "Hardware" => typeof(HardwareView),
+            "Limpeza" => typeof(LimpezaView),
+            "Inicializacao" => typeof(InicializacaoView),
+            "Seguranca" => typeof(SegurancaView),
+            "Reparo" => typeof(ReparoView),
+            _ => null,
+        };
+        if (tela != null) MainWindow.IrPara(tela);
+    }
+
+    // ---------- 3. Ao vivo ----------
 
     private async Task AtualizarAoVivoAsync()
     {
@@ -122,7 +156,7 @@ public partial class InicioView : UserControl
         }
     }
 
-    // ---------- 3. Sistema ----------
+    // ---------- 4. Sistema ----------
 
     private async Task AtualizarContagensAsync()
     {
@@ -145,7 +179,7 @@ public partial class InicioView : UserControl
         TxtQtdServicos.Text = servicos.ToString();
     }
 
-    // ---------- 4. Hardware ----------
+    // ---------- 5. Hardware ----------
 
     private async Task CarregarHardwareAsync()
     {

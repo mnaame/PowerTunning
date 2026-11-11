@@ -165,7 +165,7 @@ public class Fotografia
         {
             var discosRuins = f.Discos.Where(d => d.Saude != "OK").Select(d => d.Nome).ToHashSet(StringComparer.OrdinalIgnoreCase);
             f.HardwareAtencao = (await Hardware.VerificarAsync())
-                .Where(d => d.Situacao >= Situacao.Atencao)
+                .Where(d => d.Situacao >= Situacao.Atencao && !d.ForaDoRelatorio)
                 // Disco que já informou saúde ruim tem recomendação própria no relatório; não repete
                 .Where(d => !(d.Area == "Disco" && discosRuins.Any(n => d.Titulo.StartsWith(n, StringComparison.OrdinalIgnoreCase))))
                 .Select(d => $"{d.Titulo}: {d.Detalhe}")

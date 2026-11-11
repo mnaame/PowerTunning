@@ -1,9 +1,10 @@
 <!--
   Painel do Início, de cima para baixo:
     1. Pontuação de otimização (anel, etiquetas, barras por domínio e atalhos)
-    2. Visão geral do sistema (4 cartões com gráfico dos últimos 60 segundos)
-    3. Sistema (contagens) e Ações rápidas
-    4. Hardware
+    2. Pontos de atenção (avisos das verificações rápidas, cada um levando à tela que resolve)
+    3. Visão geral do sistema (4 cartões com gráfico dos últimos 60 segundos)
+    4. Sistema (contagens) e Ações rápidas
+    5. Hardware
   Os botões que levam a outras telas guardam no Tag o tipo da tela ({x:Type ...}).
 -->
 <UserControl x:Class="PowerTuning.Views.InicioView"
@@ -98,7 +99,61 @@
                 </Grid>
             </Border>
 
-            <!-- ============ 2. Visão geral do sistema (ao vivo) ============ -->
+            <!-- ============ 2. Pontos de atenção (verificações rápidas; a lista vem do código) ============ -->
+            <Border Style="{StaticResource Cartao}" Padding="0" Margin="0,0,12,24">
+                <StackPanel>
+                    <DockPanel Margin="16,14,16,12">
+                        <TextBlock x:Name="TxtPontosResumo" DockPanel.Dock="Right" Style="{StaticResource TextoSecundario}"
+                                   FontSize="12" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Stethoscope20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="Pontos de atenção" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl x:Name="ListaPontos">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- O Tag leva o nome da tela que resolve o problema; o clique abre essa tela -->
+                                <Button Style="{StaticResource LinhaClicavel}" Tag="{Binding Destino}" Click="PontoAtencao_Click">
+                                    <Button.ToolTip>
+                                        <ToolTip>
+                                            <TextBlock Text="{Binding Detalhe}" MaxWidth="440" TextWrapping="Wrap" />
+                                        </ToolTip>
+                                    </Button.ToolTip>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon x:Name="Icone" Symbol="Warning20" Foreground="{StaticResource AvisoBrush}"
+                                                       VerticalAlignment="Top" Margin="0,1,12,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <!-- Duas linhas no máximo; o texto inteiro aparece ao parar o mouse em cima -->
+                                            <TextBlock Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="12"
+                                                       Margin="0,2,0,0" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <ui:SymbolIcon Grid.Column="2" Symbol="ChevronRight16" Foreground="{StaticResource TextoSecBrush}"
+                                                       Margin="12,0,0,0"
+                                                       Visibility="{Binding TemDestino, Converter={StaticResource BoolParaVisibilidade}}" />
+                                    </Grid>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Situacao}" Value="Problema">
+                                        <Setter TargetName="Icone" Property="Symbol" Value="ErrorCircle20" />
+                                        <Setter TargetName="Icone" Property="Foreground" Value="{StaticResource PerigoBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="TxtSemPontos" Style="{StaticResource TextoSecundario}" Margin="16,0,16,14"
+                               Text="Verificando o Windows..." />
+                </StackPanel>
+            </Border>
+
+            <!-- ============ 3. Visão geral do sistema (ao vivo) ============ -->
             <TextBlock Text="Visão geral do sistema" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
             <UniformGrid Columns="4" Margin="0,0,0,12">
                 <Border Style="{StaticResource Cartao}" Padding="0" Height="150">
@@ -156,7 +211,7 @@
                 </Border>
             </UniformGrid>
 
-            <!-- ============ 3. Sistema e Ações rápidas ============ -->
+            <!-- ============ 4. Sistema e Ações rápidas ============ -->
             <UniformGrid Columns="2" Margin="0,0,0,12">
                 <Border Style="{StaticResource Cartao}" Padding="0">
                     <StackPanel>
@@ -237,7 +292,7 @@
                 </Border>
             </UniformGrid>
 
-            <!-- ============ 4. Hardware ============ -->
+            <!-- ============ 5. Hardware ============ -->
             <Border Style="{StaticResource Cartao}" Padding="20,16">
                 <StackPanel>
                     <TextBlock Text="Hardware" FontWeight="SemiBold" Margin="0,0,0,12" />

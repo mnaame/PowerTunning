@@ -63,7 +63,7 @@ public partial class HardwareView : UserControl
     private async Task VerificarAsync()
     {
         BtnVerificar.IsEnabled = false;
-        TxtStatus.Text = "Verificando memória, monitores, discos e placa de vídeo...";
+        TxtStatus.Text = "Verificando memória, monitores, discos, placa de vídeo e o Windows...";
         try
         {
             // Os que precisam de atenção aparecem primeiro
