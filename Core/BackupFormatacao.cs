@@ -60,6 +60,24 @@ public static class BackupFormatacao
                 texto.AppendLine($"{p.Nome}{(p.Versao.Length > 0 ? $"  [{p.Versao}]" : "")}{(p.Editor.Length > 0 ? $"  - {p.Editor}" : "")}");
             await File.WriteAllTextAsync(Path.Combine(pasta, "programas.txt"), texto.ToString(), Encoding.UTF8, CancellationToken.None);
             feitos.Add($"lista de {programas.Count} programas");
+
+            // A lista do winget: no Windows novo, "winget import" reinstala de uma vez os que existem no catálogo
+            linha("> winget export (lista para reinstalar com winget import)");
+            var arquivoWinget = Path.Combine(pasta, "programas-winget.json");
+            try
+            {
+                await ComandoRunner.ExecutarAsync("winget.exe",
+                    $"export -o \"{arquivoWinget}\" --accept-source-agreements --disable-interactivity", Encoding.UTF8);
+                var quantos = PacotesNoExport(arquivoWinget);
+                if (quantos > 0) feitos.Add($"lista do winget ({quantos} programas reinstaláveis)");
+                else linha("O winget não exportou nenhum programa (nenhum dos instalados está no catálogo dele).");
+            }
+            catch (Exception ex)
+            {
+                // PC sem o winget (Windows 10 antigo, sem o Instalador de Aplicativo): fica só o programas.txt
+                linha("Winget indisponível neste PC: ficou só a lista em texto.");
+                Log.Erro($"winget export: {ex.Message}");
+            }
         }
 
         if (opcoes.Chave && !cancelamento.IsCancellationRequested)
@@ -84,6 +102,23 @@ public static class BackupFormatacao
         if (feitos.Count > 0)
             Atendimento.Registrar($"Backup antes de formatar: {string.Join(", ", feitos)}");
         return new ResultadoBackup(pasta, feitos, falhas);
+    }
+
+    /// <summary>Quantos programas o "winget export" gravou (o arquivo tem Sources[].Packages[]). 0 se não existir ou estiver vazio.</summary>
+    public static int PacotesNoExport(string arquivo)
+    {
+        if (!File.Exists(arquivo)) return 0;
+        try
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(arquivo));
+            return json.RootElement.GetProperty("Sources").EnumerateArray()
+                .Sum(s => s.TryGetProperty("Packages", out var p) ? p.GetArrayLength() : 0);
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Ler {arquivo}: {ex.Message}");
+            return 0;
+        }
     }
 
     private static long TamanhoPasta(string pasta)
@@ -118,7 +153,9 @@ public static class BackupFormatacao
         }
         if (o.Programas)
         {
-            t.AppendLine("3) Programas: veja o programas.txt. No Power Tuning, a aba Pacotes > Kit pós-formatação instala os mais comuns de uma vez.");
+            t.AppendLine("3) Programas: veja o programas.txt. Se existir o programas-winget.json, reinstale de uma vez os que estão no catálogo do winget:");
+            t.AppendLine("   winget import -i \"<letra do pendrive>:\\<esta pasta>\\programas-winget.json\" --accept-package-agreements --accept-source-agreements");
+            t.AppendLine("   (Programas que não estão no catálogo, ou pagos, precisam ser instalados à mão. No Power Tuning, Pacotes > Kit pós-formatação também ajuda.)");
             t.AppendLine();
         }
         if (o.Chave)

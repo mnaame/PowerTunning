@@ -19,15 +19,17 @@
         </StackPanel>
 
         <ui:TextBox x:Name="TxtBusca" Grid.Row="1" Margin="0,0,0,10" TextChanged="Busca_TextChanged"
-                    PlaceholderText="Filtrar por nome ou PID..." Icon="{ui:SymbolIcon Search20}" />
+                    PlaceholderText="Filtrar por nome, descrição ou PID..." Icon="{ui:SymbolIcon Search20}" />
 
-        <!-- SortMemberPath: ordena pela memória em bytes (número), não pelo texto "1,2 GB" -->
+        <!-- SortMemberPath: ordena pelo número (bytes, % de CPU), não pelo texto "1,2 GB" ou "3,5%" -->
         <DataGrid x:Name="Grade" Grid.Row="2" SelectionMode="Extended">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTextColumn Header="Memória" Binding="{Binding Memoria}" SortMemberPath="MemoriaBytes" Width="120" ElementStyle="{StaticResource CelulaTexto}" />
-                <DataGridTextColumn Header="Threads" Binding="{Binding Threads}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="190" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Descrição" Binding="{Binding Descricao}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="CPU" Binding="{Binding CpuTexto}" SortMemberPath="Cpu" Width="80" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Memória" Binding="{Binding Memoria}" SortMemberPath="MemoriaBytes" Width="110" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="80" ElementStyle="{StaticResource CelulaTexto}" />
+                <DataGridTextColumn Header="Threads" Binding="{Binding Threads}" Width="80" ElementStyle="{StaticResource CelulaTexto}" />
             </DataGrid.Columns>
         </DataGrid>
 

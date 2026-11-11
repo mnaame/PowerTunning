@@ -101,6 +101,76 @@ public partial class RedeView : UserControl
         });
     }
 
+    /// <summary>Diagnóstico em camadas (placa → roteador → internet → DNS → navegação) com veredito.</summary>
+    private async void Diagnosticar_Click(object sender, RoutedEventArgs e)
+    {
+        await Ocupado(async () =>
+        {
+            Escrever("> Diagnosticar a conexão");
+            var r = await DiagnosticoRede.DiagnosticarAsync(linha => Dispatcher.Invoke(() => Escrever("  " + linha)));
+            Escrever((r.Funcionando ? "RESULTADO: " : "PROBLEMA: ") + r.Veredito + Environment.NewLine);
+        });
+    }
+
+    // ---------- Wi-Fi salvo ----------
+
+    private List<RedeWifi> _redesWifi = [];
+
+    private async void ListarWifi_Click(object sender, RoutedEventArgs e)
+    {
+        PainelWifi.IsEnabled = false;
+        TxtWifi.Text = "Lendo as redes salvas...";
+        try
+        {
+            _redesWifi = await WifiSalvo.ListarAsync();
+            GradeWifi.ItemsSource = _redesWifi;
+            BtnMostrarSenhas.Content = "Mostrar senhas";
+            TxtWifi.Text = _redesWifi.Count == 0
+                ? "Nenhuma rede Wi-Fi salva (ou o PC não tem Wi-Fi)."
+                : $"{_redesWifi.Count} rede(s) salva(s).";
+        }
+        catch (Exception ex)
+        {
+            TxtWifi.Text = $"Erro: {ex.Message}";
+            Log.Erro($"Wi-Fi salvo: {ex.Message}");
+        }
+        finally
+        {
+            PainelWifi.IsEnabled = true;
+            BtnMostrarSenhas.IsEnabled = BtnCopiarSenha.IsEnabled = _redesWifi.Count > 0;
+        }
+    }
+
+    private void MostrarSenhas_Click(object sender, RoutedEventArgs e)
+    {
+        var mostrar = _redesWifi.Any(r => !r.Mostrar);
+        foreach (var rede in _redesWifi) rede.Mostrar = mostrar;   // a grade atualiza sozinha (Observavel)
+        BtnMostrarSenhas.Content = mostrar ? "Esconder senhas" : "Mostrar senhas";
+    }
+
+    private void CopiarSenha_Click(object sender, RoutedEventArgs e)
+    {
+        if (GradeWifi.SelectedItem is not RedeWifi rede)
+        {
+            TxtWifi.Text = "Selecione uma rede na lista.";
+            return;
+        }
+        if (rede.Senha.Length == 0)
+        {
+            TxtWifi.Text = $"\"{rede.Nome}\" não tem senha salva.";
+            return;
+        }
+        try
+        {
+            Clipboard.SetText(rede.Senha);
+            TxtWifi.Text = $"Senha de \"{rede.Nome}\" copiada.";
+        }
+        catch (Exception ex)
+        {
+            TxtWifi.Text = $"Não foi possível copiar agora ({ex.Message}). Tente de novo.";
+        }
+    }
+
     private async void FlushDns_Click(object sender, RoutedEventArgs e) =>
         await Ocupado(() => RodarAsync("ipconfig.exe", "/flushdns"));
 

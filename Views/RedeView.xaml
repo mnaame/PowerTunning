@@ -12,7 +12,7 @@
         <StackPanel Margin="0,0,0,10">
             <TextBlock Text="Rede" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,0"
-                       Text="Ferramentas de diagnóstico e DNS, e as otimizações de rede (Nagle, CTCP, IPv6, NetBIOS...)." />
+                       Text="Diagnóstico da conexão, DNS, redes Wi-Fi salvas e as otimizações de rede (Nagle, CTCP, IPv6, NetBIOS...)." />
         </StackPanel>
 
         <TabControl Grid.Row="1">
@@ -64,8 +64,11 @@
                         <ui:SymbolIcon Symbol="DataUsage20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
                         <TextBlock Text="Diagnóstico" FontWeight="SemiBold" FontSize="14" />
                     </StackPanel>
+                                    <ui:Button Appearance="Primary" Content="Diagnosticar a conexão" Icon="{ui:SymbolIcon Stethoscope20}"
+                                               Margin="0,0,0,8" HorizontalAlignment="Stretch" Click="Diagnosticar_Click"
+                                               ToolTip="Testa placa, roteador, internet, DNS e navegação e diz onde a conexão quebra" />
                                     <DockPanel Margin="0,0,0,8">
-                                        <ui:Button Appearance="Primary" DockPanel.Dock="Right" Content="Ping" Margin="8,0,0,0" Click="Ping_Click" />
+                                        <ui:Button DockPanel.Dock="Right" Content="Ping" Margin="8,0,0,0" Click="Ping_Click" />
                                         <ui:TextBox x:Name="TxtHost" Text="8.8.8.8" PlaceholderText="Endereço ou site" />
                                     </DockPanel>
                                     <ui:Button Content="Limpar cache DNS" Margin="0,0,0,8"
@@ -114,7 +117,39 @@
                 </Grid>
             </TabItem>
 
-            <!-- ========== Aba 2: otimizações (a mesma página de ajustes de Otimizar/Privacidade) ========== -->
+            <!-- ========== Aba 2: redes Wi-Fi salvas, com a senha ========== -->
+            <TabItem Header="Wi-Fi salvo">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="As redes que este PC já conhece. Útil quando o cliente esqueceu a senha do Wi-Fi e precisa conectar outro aparelho. As senhas ficam escondidas até você clicar em &quot;Mostrar senhas&quot; e nunca são gravadas no log." />
+                    <DataGrid x:Name="GradeWifi" Grid.Row="1" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Rede" Binding="{Binding Nome}" Width="*" ElementStyle="{StaticResource CelulaTexto}" />
+                            <DataGridTextColumn Header="Segurança" Binding="{Binding Seguranca}" Width="220" ElementStyle="{StaticResource CelulaTexto}" />
+                            <DataGridTextColumn Header="Senha" Binding="{Binding SenhaVisivel}" Width="240" ElementStyle="{StaticResource CelulaTexto}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                        <WrapPanel x:Name="PainelWifi">
+                            <ui:Button x:Name="BtnListarWifi" Content="Ler redes salvas" Appearance="Primary" Icon="{ui:SymbolIcon Wifi120}"
+                                       Margin="0,0,8,0" Click="ListarWifi_Click" />
+                            <ui:Button x:Name="BtnMostrarSenhas" Content="Mostrar senhas" Icon="{ui:SymbolIcon Eye20}" Margin="0,0,8,0"
+                                       IsEnabled="False" Click="MostrarSenhas_Click" />
+                            <ui:Button x:Name="BtnCopiarSenha" Content="Copiar senha da selecionada" Icon="{ui:SymbolIcon Copy20}"
+                                       IsEnabled="False" Click="CopiarSenha_Click" />
+                        </WrapPanel>
+                        <TextBlock x:Name="TxtWifi" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ========== Aba 3: otimizações (a mesma página de ajustes de Otimizar/Privacidade) ========== -->
             <TabItem Header="Otimizações">
                 <ContentControl x:Name="AbaOtimizacoes" Margin="0,12,0,0" />
             </TabItem>

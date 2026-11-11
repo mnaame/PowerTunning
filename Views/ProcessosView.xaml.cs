@@ -6,15 +6,6 @@ using PowerTuning.Core;
 
 namespace PowerTuning.Views;
 
-public class ProcessoItem
-{
-    public string Nome { get; init; } = "";
-    public int Pid { get; init; }
-    public long MemoriaBytes { get; init; }
-    public string Memoria => Formato.Bytes(MemoriaBytes);
-    public int Threads { get; init; }
-}
-
 public partial class ProcessosView : UserControl
 {
     // Processos que derrubam o Windows se forem finalizados
@@ -34,32 +25,33 @@ public partial class ProcessosView : UserControl
 
     private async void Atualizar_Click(object sender, RoutedEventArgs e) => await CarregarAsync();
 
+    private bool _carregando;
+
     private async Task CarregarAsync()
     {
-        _processos = await Task.Run(() =>
+        if (_carregando) return;
+        _carregando = true;
+        PainelAcoes.IsEnabled = false;
+        TxtStatus.Text = "Medindo o uso de CPU (1 segundo)...";
+        try
         {
-            var lista = new List<ProcessoItem>();
-            foreach (var p in Process.GetProcesses())
-            {
-                using (p)
-                {
-                    try
-                    {
-                        lista.Add(new ProcessoItem { Nome = p.ProcessName, Pid = p.Id, MemoriaBytes = p.WorkingSet64, Threads = p.Threads.Count });
-                    }
-                    catch
-                    {
-                        // o processo terminou enquanto líamos: ignora
-                    }
-                }
-            }
-            return lista.OrderByDescending(p => p.MemoriaBytes).ToList();
-        });
+            // 1 segundo de amostra: tempo suficiente para a CPU de cada processo ficar estável
+            var lista = await Task.Run(() => Processos.Listar(TimeSpan.FromSeconds(1)));
+            // Quem mais pesa primeiro: CPU alta e, entre os parados, os que mais usam memória
+            _processos = lista.OrderByDescending(p => p.Cpu >= 1 ? p.Cpu : 0).ThenByDescending(p => p.MemoriaBytes).ToList();
 
-        Grade.ItemsSource = _processos;
-        AplicarFiltro();
-        TxtResumo.Text = $"{_processos.Count} processos · {Formato.Bytes(_processos.Sum(p => p.MemoriaBytes))} de memória em uso · " +
-                         $"{_processos.Sum(p => p.Threads)} threads. Clique no título da coluna para ordenar.";
+            Grade.ItemsSource = _processos;
+            AplicarFiltro();
+            TxtResumo.Text = $"{_processos.Count} processos · CPU {Math.Min(100, _processos.Sum(p => p.Cpu)):0}% · " +
+                             $"{Formato.Bytes(_processos.Sum(p => p.MemoriaBytes))} de memória em uso · {_processos.Sum(p => p.Threads)} threads. " +
+                             "Clique no título da coluna para ordenar.";
+            TxtStatus.Text = "";
+        }
+        finally
+        {
+            _carregando = false;
+            PainelAcoes.IsEnabled = true;
+        }
     }
 
     private void Busca_TextChanged(object sender, TextChangedEventArgs e) => AplicarFiltro();
@@ -70,7 +62,8 @@ public partial class ProcessosView : UserControl
         var termo = TxtBusca.Text.Trim();
         var visao = CollectionViewSource.GetDefaultView(Grade.ItemsSource);
         visao.Filter = o =>
-            o is ProcessoItem p && (termo.Length == 0 || p.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase) || p.Pid.ToString() == termo);
+            o is ProcessoItem p && (termo.Length == 0 || p.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase) ||
+                                    p.Descricao.Contains(termo, StringComparison.OrdinalIgnoreCase) || p.Pid.ToString() == termo);
 
         // Título com o total, ou "12 de 165" quando há filtro
         var visiveis = visao.Cast<object>().Count();
@@ -126,15 +119,11 @@ public partial class ProcessosView : UserControl
     private void AbrirLocal_Click(object sender, RoutedEventArgs e)
     {
         if (Grade.SelectedItem is not ProcessoItem item) return;
-        try
+        if (item.Caminho.Length == 0)
         {
-            using var p = Process.GetProcessById(item.Pid);
-            var caminho = p.MainModule?.FileName;
-            if (caminho != null) Sistema.Abrir("explorer.exe", $"/select,\"{caminho}\"");
+            TxtStatus.Text = "O Windows não informa o arquivo deste processo (processo protegido do sistema ou do antivírus).";
+            return;
         }
-        catch (Exception ex)
-        {
-            TxtStatus.Text = $"Não foi possível descobrir o arquivo: {ex.Message}";
-        }
+        Sistema.Abrir("explorer.exe", $"/select,\"{item.Caminho}\"");
     }
 }

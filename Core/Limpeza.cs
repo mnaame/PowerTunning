@@ -16,6 +16,12 @@ public class AlvoLimpeza : Observavel
 
     /// <summary>"*" = todos os arquivos (com subpastas). Outro valor = só arquivos com esse padrão, sem subpastas.</summary>
     public string Padrao { get; init; } = "*";
+
+    /// <summary>
+    /// Arquivos exatos (com %variáveis%), para o que fica numa pasta protegida, como o
+    /// C:\Windows\MEMORY.DMP. Só esses arquivos são apagados: a pasta em si nunca é varrida.
+    /// </summary>
+    public string[] Arquivos { get; init; } = [];
     public bool EhLixeira { get; init; }
 
     /// <summary>Comandos rodados antes/depois (ex.: parar o Windows Update para liberar o cache).</summary>
@@ -136,6 +142,14 @@ public static class Limpeza
         },
         new AlvoLimpeza
         {
+            Nome = "Despejo completo de tela azul (MEMORY.DMP)",
+            Descricao = @"C:\Windows\MEMORY.DMP: cópia da memória gravada na última tela azul. Costuma ter vários GB. " +
+                        "Mantenha se alguém ainda vai analisar o erro; os minidumps (acima) já bastam para descobrir o driver culpado.",
+            Arquivos = [@"%windir%\MEMORY.DMP"],
+            Selecionado = false,
+        },
+        new AlvoLimpeza
+        {
             Nome = "Logs de atualização e instalação do Windows",
             Descricao = "Logs do CBS, do DISM e da instalação do Windows (Panther). Mantenha se o Windows Update está falhando.",
             Pastas = [@"%windir%\Logs\CBS", @"%windir%\Logs\DISM", @"%windir%\Panther"],
@@ -207,11 +221,17 @@ public static class Limpeza
         AttributesToSkip = FileAttributes.ReparsePoint, // não segue atalhos de pasta (junctions)
     };
 
+    /// <summary>Os arquivos exatos do alvo que existem agora (cada um conferido de novo antes de apagar).</summary>
+    private static List<FileInfo> ArquivosExatos(AlvoLimpeza alvo) =>
+        alvo.Arquivos.Select(a => new FileInfo(Environment.ExpandEnvironmentVariables(a)))
+            .Where(f => f.Exists)
+            .ToList();
+
     public static long CalcularTamanho(AlvoLimpeza alvo)
     {
         if (alvo.EhLixeira) return TamanhoLixeira();
 
-        long total = 0;
+        long total = ArquivosExatos(alvo).Sum(a => a.Length);
         foreach (var pasta in ResolverPastas(alvo))
         {
             if (!Directory.Exists(pasta)) continue;
@@ -281,6 +301,23 @@ public static class Limpeza
         int removidos = 0, falhas = 0;
         try
         {
+            foreach (var arquivo in ArquivosExatos(alvo))
+            {
+                try
+                {
+                    var tamanho = arquivo.Length;
+                    arquivo.Delete();
+                    liberado += tamanho;
+                    removidos++;
+                    Log.Info($"Limpeza: apagado {arquivo.FullName} ({Formato.Bytes(tamanho)})");
+                }
+                catch (Exception ex)
+                {
+                    falhas++;
+                    Log.Erro($"Limpeza de {arquivo.FullName}: {ex.Message}");
+                }
+            }
+
             foreach (var pasta in ResolverPastas(alvo).ToList())
             {
                 var r = await Task.Run(() => LimparPasta(pasta, alvo.Padrao));

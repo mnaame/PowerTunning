@@ -12,10 +12,16 @@ public abstract class Observavel : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected void Definir<T>(ref T campo, T valor, [CallerMemberName] string? nomePropriedade = null)
+    /// <summary>Grava o valor e avisa a tela. Devolve true quando o valor mudou de fato.</summary>
+    protected bool Definir<T>(ref T campo, T valor, [CallerMemberName] string? nomePropriedade = null)
     {
-        if (EqualityComparer<T>.Default.Equals(campo, valor)) return;
+        if (EqualityComparer<T>.Default.Equals(campo, valor)) return false;
         campo = valor;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nomePropriedade));
+        Avisar(nomePropriedade);
+        return true;
     }
+
+    /// <summary>Avisa a tela que uma propriedade "calculada" (que depende de outra) mudou.</summary>
+    protected void Avisar(string? nomePropriedade) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nomePropriedade));
 }

@@ -1,22 +1,53 @@
 <UserControl x:Class="PowerTuning.Views.ReparoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="170" />
         </Grid.RowDefinitions>
 
         <StackPanel>
             <TextBlock Text="Reparo" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12"
-                       Text="Ferramentas de diagnóstico e reparo do Windows, com a saída de cada comando aqui embaixo. Ordem clássica para Windows corrompido: DISM RestoreHealth e depois SFC." />
+                       Text="Soluções rápidas para os chamados mais comuns e as ferramentas de reparo do Windows, com a saída de cada comando aqui embaixo. Ordem clássica para Windows corrompido: DISM RestoreHealth e depois SFC." />
         </StackPanel>
 
-        <UniformGrid x:Name="PainelReparo" Grid.Row="1" Columns="2">
+        <!-- Os cartões rolam; o console fica sempre visível embaixo -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <c:PainelColunas x:Name="PainelReparo" Colunas="2">
+            <!-- Soluções rápidas: um clique para os chamados mais comuns -->
+            <Border Style="{StaticResource Cartao}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <ui:SymbolIcon Symbol="Flash20" Foreground="{StaticResource DestaqueClaroBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Soluções rápidas" FontWeight="SemiBold" FontSize="14" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10" TextWrapping="Wrap"
+                               Text="Os chamados mais comuns, resolvidos com as ferramentas do próprio Windows. Cada um pede confirmação e entra no atendimento." />
+                    <WrapPanel>
+                        <ui:Button Content="Destravar fila de impressão" Icon="{ui:SymbolIcon Print20}" Tag="fila-impressao"
+                                   Click="SolucaoRapida_Click" Margin="0,0,8,8"
+                                   ToolTip="Documento preso que não sai nem cancela: limpa a fila e reinicia o serviço de impressão" />
+                        <ui:Button Content="Reiniciar o áudio" Icon="{ui:SymbolIcon Speaker220}" Tag="audio"
+                                   Click="SolucaoRapida_Click" Margin="0,0,8,8"
+                                   ToolTip="Som sumiu ou ícone do som com X: reinicia os serviços de áudio do Windows" />
+                        <ui:Button Content="Acertar o relógio" Icon="{ui:SymbolIcon Clock20}" Tag="relogio"
+                                   Click="SolucaoRapida_Click" Margin="0,0,8,8"
+                                   ToolTip="Hora errada quebra sites (&quot;conexão não é particular&quot;), o Windows Update e a ativação" />
+                        <ui:Button Content="Reparar a Loja" Icon="{ui:SymbolIcon StoreMicrosoft20}" Tag="loja"
+                                   Click="SolucaoRapida_Click" Margin="0,0,8,8"
+                                   ToolTip="Loja que não abre ou não baixa: registra de novo e limpa o cache (wsreset)" />
+                        <ui:Button Content="CHKDSK completo no reinício" Icon="{ui:SymbolIcon HardDrive20}" Tag="chkdsk-boot"
+                                   Click="SolucaoRapida_Click" Margin="0,0,8,8"
+                                   ToolTip="Agenda o chkdsk C: /f para rodar antes do Windows abrir, no próximo reinício" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Cartao}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -39,7 +70,7 @@
                         <TextBlock Text="Arquivos e disco" FontWeight="SemiBold" FontSize="14" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
-                               Text="SFC compara os arquivos do sistema com os originais e corrige. CHKDSK procura erros no sistema de arquivos do C: sem desligar o PC." />
+                               Text="SFC compara os arquivos do sistema com os originais e corrige. CHKDSK procura erros no sistema de arquivos do C: sem desligar o PC (para corrigir, use &quot;CHKDSK completo no reinício&quot;)." />
                     <WrapPanel>
                         <ui:Button Appearance="Primary" Content="SFC /scannow" Tag="sfc" Click="Executar_Click" Margin="0,0,8,8" />
                         <ui:Button Content="CHKDSK C: (verificação online)" Tag="chkdsk" Click="Executar_Click" Margin="0,0,8,8" />
@@ -84,7 +115,7 @@
                         <TextBlock Text="Antes de formatar" FontWeight="SemiBold" FontSize="14" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,8" TextWrapping="Wrap"
-                               Text="Salva numa pasta (de preferência no pendrive) o que dá trabalho recuperar depois, com um LEIA-ME de como restaurar. Os drivers ocupam de 2 a 4 GB. Documentos e fotos não entram: copie à parte." />
+                               Text="Salva numa pasta (de preferência no pendrive) o que dá trabalho recuperar depois, com um LEIA-ME de como restaurar. A lista de programas inclui o arquivo do winget, que reinstala de uma vez com &quot;winget import&quot;. Os drivers ocupam de 2 a 4 GB. Documentos e fotos não entram: copie à parte." />
                     <WrapPanel Margin="0,0,0,6">
                         <CheckBox x:Name="ChkBkDrivers" Content="Drivers" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
                         <CheckBox x:Name="ChkBkWifi" Content="Wi-Fi com senha" IsChecked="True" Foreground="{StaticResource TextoBrush}" Margin="0,0,12,4" />
@@ -95,7 +126,8 @@
                                Click="BackupFormatacao_Click" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
-        </UniformGrid>
+        </c:PainelColunas>
+        </ScrollViewer>
 
         <DockPanel Grid.Row="2" Margin="0,4,0,8">
             <ui:Button x:Name="BtnCancelar" DockPanel.Dock="Right" Content="Cancelar"

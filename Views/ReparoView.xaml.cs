@@ -64,6 +64,60 @@ public partial class ReparoView : UserControl
         await ExecutarAoVivoAsync(comando.Programa, comando.Argumentos, comando.Codificacao, titulo);
     }
 
+    // ---------- Soluções rápidas ----------
+
+    /// <summary>
+    /// Cada solução: a pergunta de confirmação e a função do Core que resolve.
+    /// Um "dicionário" liga o Tag do botão à solução, sem precisar de um if para cada uma.
+    /// </summary>
+    private static readonly Dictionary<string, (string Pergunta, Func<Action<string>, Task<ResultadoSolucao>> Executar)> Solucoes = new()
+    {
+        ["fila-impressao"] = ("Destravar a fila de impressão?\n\nO serviço de impressão é reiniciado e TODOS os documentos esperando na fila são apagados " +
+                              "(o cliente manda imprimir de novo). Impressoras e drivers continuam instalados.",
+                              SolucoesRapidas.LimparFilaImpressaoAsync),
+        ["audio"] = ("Reiniciar os serviços de áudio?\n\nO som para por um ou dois segundos em todos os programas.",
+                     SolucoesRapidas.ReiniciarAudioAsync),
+        ["relogio"] = ("Sincronizar o relógio com o servidor de hora da internet?\n\nSe o serviço Horário do Windows estiver desativado, ele volta para Manual (o padrão).",
+                       SolucoesRapidas.AcertarRelogioAsync),
+        ["loja"] = ("Reparar a Loja da Microsoft?\n\nA Loja é registrada de novo para esta conta e o cache dela é limpo. No fim o Windows abre a Loja sozinho. " +
+                    "Se a Loja tiver sido removida, ela é baixada de novo (precisa de internet).",
+                    SolucoesRapidas.RepararLojaAsync),
+        ["chkdsk-boot"] = ("Agendar o CHKDSK completo (chkdsk C: /f) para o próximo reinício?\n\nEle roda antes do Windows abrir e pode levar de 5 minutos (SSD) " +
+                           "a mais de 1 hora (HD grande). O PC não pode ser desligado durante a verificação.",
+                           SolucoesRapidas.AgendarChkdskAsync),
+    };
+
+    private async void SolucaoRapida_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string chave } botao || !Solucoes.TryGetValue(chave, out var solucao)) return;
+        var titulo = botao.Content?.ToString() ?? chave;
+        if (MessageBox.Show(solucao.Pergunta, titulo, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        PainelReparo.IsEnabled = false;
+        BarraProgresso.IsIndeterminate = true;
+        TxtProgresso.Text = $"{titulo}...";
+        Escrever($"> {titulo}");
+        try
+        {
+            // A linha chega de outra thread; Dispatcher.Invoke leva o texto para a thread da tela
+            var r = await solucao.Executar(linha => Dispatcher.Invoke(() => Escrever(linha)));
+            Escrever((r.Sucesso ? "OK: " : "ATENÇÃO: ") + r.Mensagem + Environment.NewLine);
+            TxtProgresso.Text = r.Sucesso ? $"{titulo}: concluído." : $"{titulo}: não deu certo (detalhes no console).";
+        }
+        catch (Exception ex)
+        {
+            Escrever($"Erro: {ex.Message}{Environment.NewLine}");
+            TxtProgresso.Text = "Erro.";
+            Log.Erro($"{titulo}: {ex}");
+        }
+        finally
+        {
+            PainelReparo.IsEnabled = true;
+            BarraProgresso.IsIndeterminate = false;
+        }
+    }
+
     private async Task ExecutarAoVivoAsync(string programa, string argumentos, Encoding? codificacao, string titulo)
     {
         _cancelamento = new CancellationTokenSource();
