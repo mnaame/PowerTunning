@@ -34,7 +34,8 @@ public static class MonitorBarra
     public static Action? SairDoApp { get; set; }
 
     private const string ClasseMensagens = "PowerTuningMonitor";
-    private const int WmLeitura = WM_APP + 2, WmBandeja = WM_APP + 1;
+    private const int WmLeitura = WM_APP + 2, WmBandeja = WM_APP + 1, WmAviso = WM_APP + 3, WmTirarAviso = WM_APP + 4;
+    private const uint IdAviso = 900, IdPrimeiraBateria = 200;
     private static readonly Guid EstadoDaTela = new("6fe69556-704a-47a0-8f24-c28d936fda47"); // GUID_CONSOLE_DISPLAY_STATE
 
     // Os delegates precisam ficar guardados: se o coletor de lixo apagar, o Windows chamaria um endereço inválido
@@ -52,6 +53,15 @@ public static class MonitorBarra
     private static readonly bool[] IconeMostrado = new bool[Sensores.Quantidade];
     private static readonly string[] TextoIcone = new string[Sensores.Quantidade];
     private static readonly IntPtr[] Icone = new IntPtr[Sensores.Quantidade];
+
+    // Bandeja das baterias: um ícone por aparelho (chave -> id, ícone, texto desenhado)
+    private static readonly Dictionary<string, (uint Id, IntPtr Icone, string Assinatura)> IconesBateria = [];
+    private static uint _proximoIdBateria = IdPrimeiraBateria;
+    // Aviso de bateria fraca: balão do Windows, que precisa de um ícone na bandeja (temporário no modo barra)
+    private static (string Titulo, string Texto)? _avisoPendente;
+    private static bool _iconeAvisoMostrado;
+    private static IntPtr _iconeApp;
+    private static System.Threading.Timer? _timerAviso;
 
     /// <summary>Carrega as opções e, se a barra estiver ligada, começa. Chame na thread da interface.</summary>
     public static void Iniciar()
@@ -84,6 +94,10 @@ public static class MonitorBarra
         if (precisa && _thread == null) Comecar();
         else if (!precisa && _thread != null) Parar();
         else Atualizar(true);
+
+        // Baterias: junto com o monitor, quando ligadas e com o BatteryHub instalado
+        if (_thread != null && Config.Baterias) Baterias.Iniciar();
+        else if (Baterias.Rodando) Baterias.Parar();
     }
 
     private static void Comecar()
@@ -104,6 +118,7 @@ public static class MonitorBarra
         Acordar.Set();
         _thread.Join(2000);
         _thread = null;
+        Baterias.Parar();
         RemoverTudo();
         Leituras?.Dispose();
         Leituras = null;
@@ -164,6 +179,14 @@ public static class MonitorBarra
         ChangeWindowMessageFilterEx(_janela, WmBandeja, MSGFLT_ALLOW, IntPtr.Zero);
         var guid = EstadoDaTela;
         RegisterPowerSettingNotification(_janela, ref guid, 0);
+
+        // As baterias leem em outra thread: avisam a janela por mensagem, e a janela redesenha
+        Baterias.Mudou += () => PostMessage(_janela, WmLeitura, 0, IntPtr.Zero);
+        Baterias.Avisar = (titulo, texto) =>
+        {
+            _avisoPendente = (titulo, texto);
+            PostMessage(_janela, WmAviso, 0, IntPtr.Zero);
+        };
     }
 
     private static IntPtr TratarMensagem(IntPtr janela, int msg, IntPtr wp, IntPtr lp)
@@ -185,7 +208,17 @@ public static class MonitorBarra
                     LerAmbiente();
                     Atualizar(true);
                     return IntPtr.Zero;
+                case WmAviso:
+                    MostrarAviso();
+                    return IntPtr.Zero;
+                case WmTirarAviso:
+                    TirarIconeAviso();
+                    return IntPtr.Zero;
+                case WM_DEVICECHANGE:
+                    if (wp == 0x0007 && Baterias.Rodando) Baterias.AparelhoMudou(); // DBT_DEVNODES_CHANGED: algo entrou/saiu
+                    return 1;
                 case WM_POWERBROADCAST:
+                    if (wp == PBT_APMRESUMEAUTOMATIC && Baterias.Rodando) Baterias.AparelhoMudou(); // voltou da suspensão
                     if (wp == PBT_POWERSETTINGCHANGE)
                     {
                         var s = Marshal.PtrToStructure<POWERBROADCAST_SETTING>(lp);
@@ -201,6 +234,9 @@ public static class MonitorBarra
             {
                 // O Explorer reiniciou: a barra e os ícones antigos sumiram junto com ele
                 Array.Clear(IconeMostrado);
+                foreach (var (_, i) in IconesBateria) if (i.Icone != IntPtr.Zero) DestroyIcon(i.Icone);
+                IconesBateria.Clear();
+                _iconeAvisoMostrado = false;
                 DestruirBarras();
                 Atualizar(true);
                 return IntPtr.Zero;
@@ -327,7 +363,27 @@ public static class MonitorBarra
             lista.Add(Segmento.Icone(DesenhoBarra.IconeDisco));
             lista.Add(Temp(Medida.SsdTemp));
         }
+        lista.AddRange(SegmentosBaterias(frente));
         return [.. lista];
+    }
+
+    // Cores das baterias (tema escuro / claro): fraca = vermelho, carregando = azul, cheia na tomada = verde
+    private static int CorFraca => _temaClaro ? RGB(200, 25, 25) : RGB(255, 75, 65);
+    private static int CorCarregando => _temaClaro ? RGB(0, 100, 180) : RGB(60, 170, 255);
+    private static int CorCheia => _temaClaro ? RGB(35, 135, 30) : RGB(70, 210, 110);
+
+    /// <summary>"🎧 30%  🖱 93%⚡": ícone do tipo, porcentagem e, se for o caso, o raio (carregando) ou o ✓ (cheia).</summary>
+    private static IEnumerable<Segmento> SegmentosBaterias(int frente)
+    {
+        if (!Config.Baterias) yield break;
+        foreach (var a in Baterias.Aparelhos.Where(a => !a.Oculto && a.Leitura.Conectado))
+        {
+            var alfa = a.Apagado ? 110 : 255;
+            yield return Segmento.IconeColorido(a.Icone, frente, alfa);
+            yield return Segmento.DeTexto(a.Texto, a.Fraca ? CorFraca : frente, alfa);
+            if (a.Cheia) yield return Segmento.IconeColorido('', CorCheia, alfa, anexo: true);           // CheckMark
+            else if (a.Leitura.Carregando) yield return Segmento.IconeColorido('', CorCarregando, alfa, anexo: true); // LightningBolt
+        }
     }
 
     private static void AtualizarIconesBandeja(bool forcar)
@@ -352,7 +408,83 @@ public static class MonitorBarra
             else Bandeja(m, NIM_MODIFY);
             if (antigo != IntPtr.Zero) DestroyIcon(antigo);
         }
+        AtualizarIconesBaterias(forcar);
     }
+
+    /// <summary>Modo bandeja: um ícone de pilha por aparelho, com a porcentagem dentro.</summary>
+    private static void AtualizarIconesBaterias(bool forcar)
+    {
+        var quer = Config.Ligado && Config.Modo == ModoMonitor.Bandeja && Config.Baterias
+            ? Baterias.Aparelhos.Where(a => !a.Oculto && a.Leitura.Conectado).ToList()
+            : [];
+        foreach (var chave in IconesBateria.Keys.ToList())
+            if (quer.All(a => a.Chave != chave)) TirarIconeBateria(chave);
+
+        foreach (var a in quer)
+        {
+            var texto = a.TemPorcentagem ? a.Porcentagem.ToString() : "--";
+            var cor = a.Fraca ? CorFraca : a.Cheia ? CorCheia : a.Leitura.Carregando ? CorCarregando : CorCheia;
+            var assinatura = $"{texto}|{cor}|{a.Apagado}|{_temaClaro}|{_tamanhoIcone}|{a.Nome}|{a.Situacao}";
+            var existe = IconesBateria.TryGetValue(a.Chave, out var atual);
+            if (existe && !forcar && atual.Assinatura == assinatura) continue;
+
+            var px = DesenhoIcones.PixelsIconeBateria(a.TemPorcentagem ? a.Porcentagem : 0, texto, cor, _temaClaro, _tamanhoIcone);
+            if (a.Apagado) for (var i = 0; i < px.Length; i++) px[i] = (int)((((uint)px[i] >> 24) * 110 / 255) << 24) | (px[i] & 0xFFFFFF);
+            var icone = DesenhoIcones.CriarIcone(px, _tamanhoIcone);
+            var id = existe ? atual.Id : _proximoIdBateria++;
+            var dados = new NOTIFYICONDATA
+            {
+                cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(), hWnd = _janela, uID = id,
+                uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE, uCallbackMessage = WmBandeja, hIcon = icone,
+                szTip = Limitar($"{a.Nome}: {a.Texto} ({a.Situacao})", 127), szInfo = "", szInfoTitle = "",
+            };
+            Shell_NotifyIcon(existe ? NIM_MODIFY : NIM_ADD, ref dados);
+            if (existe && atual.Icone != IntPtr.Zero) DestroyIcon(atual.Icone);
+            IconesBateria[a.Chave] = (id, icone, assinatura);
+        }
+    }
+
+    private static void TirarIconeBateria(string chave)
+    {
+        if (!IconesBateria.Remove(chave, out var atual)) return;
+        var dados = new NOTIFYICONDATA { cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(), hWnd = _janela, uID = atual.Id, szTip = "", szInfo = "", szInfoTitle = "" };
+        Shell_NotifyIcon(NIM_DELETE, ref dados);
+        if (atual.Icone != IntPtr.Zero) DestroyIcon(atual.Icone);
+    }
+
+    private static string Limitar(string texto, int maximo) => texto.Length <= maximo ? texto : texto[..(maximo - 1)] + "…";
+
+    /// <summary>
+    /// Balão "Bateria fraca" do Windows. Ele precisa de um ícone na bandeja: no modo barra, o Power Tuning
+    /// põe o próprio ícone por 1 minuto e depois tira (como o Wireless Battery faz).
+    /// </summary>
+    private static void MostrarAviso()
+    {
+        if (_avisoPendente is not { } aviso) return;
+        _avisoPendente = null;
+        if (_iconeApp == IntPtr.Zero && Environment.ProcessPath is { } exe) ExtractIconEx(exe, 0, IntPtr.Zero, out _iconeApp, 1);
+        var dados = new NOTIFYICONDATA
+        {
+            cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(), hWnd = _janela, uID = IdAviso,
+            uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_INFO, uCallbackMessage = WmBandeja, hIcon = _iconeApp,
+            szTip = "Power Tuning", szInfoTitle = Limitar(aviso.Titulo, 63), szInfo = Limitar(aviso.Texto, 255), dwInfoFlags = NIIF_WARNING,
+        };
+        Shell_NotifyIcon(_iconeAvisoMostrado ? NIM_MODIFY : NIM_ADD, ref dados);
+        _iconeAvisoMostrado = true;
+        _timerAviso?.Dispose();
+        _timerAviso = new System.Threading.Timer(_ => PostMessage(_janela, WmTirarAviso, 0, IntPtr.Zero), null, 60_000, Timeout.Infinite);
+    }
+
+    private static void TirarIconeAviso()
+    {
+        if (!_iconeAvisoMostrado) return;
+        var dados = new NOTIFYICONDATA { cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(), hWnd = _janela, uID = IdAviso, szTip = "", szInfo = "", szInfoTitle = "" };
+        Shell_NotifyIcon(NIM_DELETE, ref dados);
+        _iconeAvisoMostrado = false;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint ExtractIconEx(string arquivo, int indice, IntPtr grandes, out IntPtr pequeno, uint quantidade);
 
     private static void Bandeja(int m, int acao)
     {
@@ -397,6 +529,8 @@ public static class MonitorBarra
             IconeMostrado[m] = false;
             if (Icone[m] != IntPtr.Zero) { DestroyIcon(Icone[m]); Icone[m] = IntPtr.Zero; }
         }
+        foreach (var chave in IconesBateria.Keys.ToList()) TirarIconeBateria(chave);
+        TirarIconeAviso();
         DestruirBarras();
     }
 
@@ -418,6 +552,41 @@ public static class MonitorBarra
     }
 
     /// <summary>Liga a temperatura da CPU: instala o PawnIO (com confirmação) se ainda não estiver instalado.</summary>
+    private static List<AparelhoBateria> _aparelhosDoMenu = [];
+
+    /// <summary>Esconde ou volta a mostrar um aparelho na barra (continua sendo lido e aparece na tela Monitor).</summary>
+    public static void AlternarOculto(string chave)
+    {
+        if (!Config.AparelhosOcultos.Remove(chave)) Config.AparelhosOcultos.Add(chave);
+        Aplicar();
+    }
+
+    /// <summary>
+    /// Liga as baterias. Na primeira vez, baixa o BatteryHub (com confirmação): é um programa separado, de
+    /// código aberto, que o Power Tuning usa como "motor" para conversar com os receptores sem fio.
+    /// </summary>
+    public static async Task<string> LigarBateriasAsync()
+    {
+        if (!MotorBatteryHub.Instalado)
+        {
+            var texto = "Mostrar a bateria dos aparelhos sem fio (mouse, fone, teclado, controle)?\n\n" +
+                        $"O Power Tuning usa o BatteryHub {MotorBatteryHub.Versao} para isso: um programa pequeno (1,5 MB), gratuito e de código " +
+                        "aberto (licença GPL-3.0), que conversa com mais de 100 marcas. Ele é baixado do GitHub oficial do projeto, conferido " +
+                        "pela assinatura publicada e guardado em Arquivos de Programas\\PowerTuning.";
+            if (MessageBox(IntPtr.Zero, texto, "Power Tuning - baterias", 0x4 | 0x20 | 0x40000) != 6) return "Cancelado.";
+            var (ok, mensagem) = await MotorBatteryHub.InstalarAsync();
+            if (!ok)
+            {
+                MessageBox(IntPtr.Zero, mensagem, "Power Tuning - baterias", 0x30 | 0x40000);
+                return mensagem;
+            }
+        }
+        Config.Baterias = true;
+        Aplicar();
+        Baterias.LerAgora();
+        return "Baterias ligadas.";
+    }
+
     public static async Task<string> LigarTemperaturaCpuAsync(bool perguntar)
     {
         PawnIO.Iniciar();
@@ -450,6 +619,7 @@ public static class MonitorBarra
         var menu = CreatePopupMenu();
         var intervalos = CreatePopupMenu();
         var onde = CreatePopupMenu();
+        var ondeNoMenu = false;
         try
         {
             AppendMenu(menu, MF_STRING, 500, "Abrir o Power Tuning");
@@ -466,6 +636,22 @@ public static class MonitorBarra
             if (PawnIO.Estado is not (EstadoPawnIO.Ok or EstadoPawnIO.NaoSuportado))
                 AppendMenu(menu, MF_STRING, 320, "Ligar a temperatura da CPU...");
             AppendMenu(menu, MF_SEPARATOR, 0, null);
+
+            // Baterias: cada aparelho marcado aparece na barra; clicar esconde ou mostra
+            AppendMenu(menu, MF_STRING | (Config.Baterias ? MF_CHECKED : 0), 700, "Bateria dos aparelhos sem fio");
+            _aparelhosDoMenu = Config.Baterias ? Baterias.Aparelhos.Take(20).ToList() : [];
+            for (var i = 0; i < _aparelhosDoMenu.Count; i++)
+            {
+                var a = _aparelhosDoMenu[i];
+                AppendMenu(menu, MF_STRING | (a.Oculto ? 0 : MF_CHECKED), 600 + i, $"      {a.Tipo}: {a.Nome}  ({a.Texto})");
+            }
+            if (Config.Baterias)
+            {
+                if (_aparelhosDoMenu.Count == 0)
+                    AppendMenu(menu, MF_STRING | MF_GRAYED, 0, Baterias.UltimaLeitura == null ? "      Procurando aparelhos..." : "      Nenhum aparelho com bateria encontrado");
+                AppendMenu(menu, MF_STRING, 701, "      Atualizar as baterias agora");
+            }
+            AppendMenu(menu, MF_SEPARATOR, 0, null);
             AppendMenu(menu, MF_STRING | (Config.Modo == ModoMonitor.Barra ? MF_CHECKED : 0), 310, "Números grandes na barra de tarefas");
             if (Config.Modo == ModoMonitor.Barra)
             {
@@ -473,6 +659,7 @@ public static class MonitorBarra
                 AppendMenu(onde, MF_STRING | (Config.MostrarEm == MostrarEm.Todas ? MF_CHECKED : 0), 331, "Todas as barras de tarefas");
                 AppendMenu(onde, MF_STRING | (Config.MostrarEm == MostrarEm.Outras ? MF_CHECKED : 0), 332, "Só nos outros monitores");
                 AppendMenu(menu, MF_POPUP, onde, "Mostrar em");
+                ondeNoMenu = true;
                 AppendMenu(menu, MF_STRING, 311, "Mover para a esquerda");
                 AppendMenu(menu, MF_STRING, 312, "Mover para a direita");
                 AppendMenu(menu, MF_STRING, 313, "Voltar à posição original");
@@ -492,7 +679,11 @@ public static class MonitorBarra
             PostMessage(_janela, WM_NULL, IntPtr.Zero, IntPtr.Zero);
             ExecutarComando(cmd);
         }
-        finally { DestroyMenu(menu); } // apaga os submenus junto
+        finally
+        {
+            DestroyMenu(menu); // apaga junto os submenus que estão dentro dele
+            if (!ondeNoMenu) DestroyMenu(onde);
+        }
     }
 
     private static void ExecutarComando(int cmd)
@@ -524,6 +715,14 @@ public static class MonitorBarra
                 break;
             case 399: SairDoApp?.Invoke(); break;
             case 500: AbrirPowerTuning?.Invoke(); break;
+            case >= 600 and < 620 when cmd - 600 < _aparelhosDoMenu.Count:
+                AlternarOculto(_aparelhosDoMenu[cmd - 600].Chave);
+                break;
+            case 700:
+                if (Config.Baterias) { Config.Baterias = false; Aplicar(); }
+                else _ = LigarBateriasAsync();
+                break;
+            case 701: Baterias.LerAgora(); break;
         }
     }
 

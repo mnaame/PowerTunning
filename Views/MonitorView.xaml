@@ -59,6 +59,76 @@
                 </DockPanel>
             </Border>
 
+            <!-- Baterias (BatteryHub) -->
+            <TextBlock Text="Bateria dos aparelhos sem fio" Style="{StaticResource RotuloCartao}" Margin="4,8,0,4" />
+            <Border Style="{StaticResource Cartao}">
+                <DockPanel>
+                    <ui:ToggleSwitch x:Name="ChaveBaterias" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                     Checked="ChaveBaterias_Mudou" Unchecked="ChaveBaterias_Mudou" />
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Mostrar a bateria de mouse, fone, teclado e controle" Style="{StaticResource ValorCartao}" />
+                        <TextBlock x:Name="TxtBaterias" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <StackPanel x:Name="PainelBaterias">
+                <ItemsControl x:Name="ListaBaterias">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <c:PainelColunas Colunas="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Cartao}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <!-- Mesmo ícone da barra (fonte de ícones do Windows) -->
+                                    <TextBlock Text="{Binding Icone}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="26"
+                                               VerticalAlignment="Top" Margin="0,4,12,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Nome}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="11" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Estimativa}" Style="{StaticResource TextoSecundario}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Texto}" FontSize="24" FontWeight="SemiBold" Foreground="{Binding Cor}"
+                                               VerticalAlignment="Top" Margin="12,0,0,0" />
+                                    <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
+                                        <CheckBox Content="Na barra" IsChecked="{Binding Visivel}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <TextBlock Text="Aviso:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <ComboBox ItemsSource="{Binding Opcoes}" DisplayMemberPath="Rotulo" SelectedValuePath="Valor"
+                                                  SelectedValue="{Binding Limite}" MinWidth="120" Margin="0,0,12,0" />
+                                        <ui:TextBox Text="{Binding NomePersonalizado, UpdateSourceTrigger=LostFocus}" PlaceholderText="Nome na barra"
+                                                    MinWidth="150" MaxLength="64" />
+                                    </WrapPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="4,0,0,8">
+                    <ui:Button x:Name="BtnAtualizarBaterias" Content="Atualizar agora" Icon="{ui:SymbolIcon ArrowSync24}" Margin="0,0,12,0"
+                               Click="BtnAtualizarBaterias_Click" />
+                    <TextBlock Text="Conferir a cada" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox x:Name="ComboIntervaloBaterias" SelectionChanged="ComboIntervaloBaterias_Mudou" Margin="0,0,12,0">
+                        <ComboBoxItem Content="30 segundos" Tag="30" />
+                        <ComboBoxItem Content="1 minuto" Tag="60" />
+                        <ComboBoxItem Content="2 minutos" Tag="120" />
+                        <ComboBoxItem Content="5 minutos" Tag="300" />
+                    </ComboBox>
+                    <CheckBox x:Name="CaixaHistorico" Content="Guardar histórico (30 dias, só neste PC)" VerticalAlignment="Center"
+                              Click="CaixaHistorico_Click" />
+                </WrapPanel>
+            </StackPanel>
+
             <!-- Opções -->
             <TextBlock Text="Opções da barra" Style="{StaticResource RotuloCartao}" Margin="4,8,0,4" />
             <Border Style="{StaticResource Cartao}">

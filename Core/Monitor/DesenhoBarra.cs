@@ -18,11 +18,20 @@ internal struct Segmento
     /// <summary>255 = texto normal; menos que isso = rótulo apagado ("VRAM") ou aparelho dormindo.</summary>
     public int Alfa;
 
+    /// <summary>Ícone colado no texto anterior (o ⚡ de "carregando" depois do número), mais estreito.</summary>
+    public bool Anexo;
+    /// <summary>Ícone com cor própria (Cor/Alfa); sem isso ele usa a cor do texto da barra.</summary>
+    public bool Colorir;
+
     public int X, Y, W, Linha;
     public bool Pequena;
 
     public static Segmento Icone(char c, int formaReserva = -1) => new() { Glifo = true, Caractere = c, FormaReserva = formaReserva, Texto = "" };
     public static Segmento DeTexto(string t, int cor, int alfa = 255) => new() { Texto = t, Cor = cor, Alfa = alfa, Linha = -1 };
+
+    /// <summary>Ícone com cor própria; anexo = colado ao texto anterior.</summary>
+    public static Segmento IconeColorido(char c, int cor, int alfa = 255, bool anexo = false) =>
+        new() { Glifo = true, Caractere = c, FormaReserva = -1, Texto = "", Cor = cor, Alfa = alfa, Colorir = true, Anexo = anexo };
 }
 
 /// <summary>
@@ -83,6 +92,13 @@ internal sealed class DesenhoBarra : IDisposable
         {
             if (!t.Valida) return new Resultado(W, H, new int[W * H], larguraCheia);
             t.Limpar();
+            // Ícones com cor própria pintam as colunas deles antes dos textos (o texto vizinho vence na borda)
+            foreach (var s in sg)
+            {
+                if (!s.Glifo || !s.Colorir) continue;
+                for (var k = Math.Max(0, s.X / SS); k <= (s.X + s.W) / SS && k < W; k++)
+                    for (var r = 0; r < 2; r++) { corColuna[r, k] = s.Cor; alfaColuna[r, k] = s.Alfa; }
+            }
             for (var i = 0; i < sg.Length; i++)
             {
                 if (sg[i].Glifo) continue;
@@ -154,7 +170,11 @@ internal sealed class DesenhoBarra : IDisposable
             Tinta(dc, '0', out var topo, out var h, out _, out _);
             for (var i = 0; i < sg.Length; i++)
             {
-                if (sg[i].Glifo) { if (i > 0) X += SC(14) * SS; sg[i].W = gs; }
+                if (sg[i].Glifo)
+                {
+                    if (i > 0) X += (sg[i].Anexo ? SC(2) : SC(14)) * SS;
+                    sg[i].W = sg[i].Anexo ? gs * 5 / 8 : gs;
+                }
                 else
                 {
                     var anterior = i > 0 ? sg[i - 1] : default;
@@ -177,8 +197,8 @@ internal sealed class DesenhoBarra : IDisposable
         {
             if (sg[i].Glifo)
             {
-                if (i > 0) X += SC(10) * SS;
-                sg[i].X = X; sg[i].W = gs; X += gs;
+                if (i > 0) X += (sg[i].Anexo ? SC(2) : SC(10)) * SS;
+                sg[i].X = X; sg[i].W = sg[i].Anexo ? gs * 5 / 8 : gs; X += sg[i].W;
                 i++;
                 continue;
             }

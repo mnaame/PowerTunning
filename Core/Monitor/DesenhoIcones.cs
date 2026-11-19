@@ -94,7 +94,7 @@ internal sealed class TelaGdi : IDisposable
 /// <summary>Formas desenhadas à mão (chip de CPU, pente de RAM, placa de vídeo) e o ícone da bandeja.</summary>
 internal static class DesenhoIcones
 {
-    public const int FormaCpu = 0, FormaRam = 1, FormaGpu = 2;
+    public const int FormaCpu = 0, FormaRam = 1, FormaGpu = 2, FormaBateria = 3;
 
     // Forma de cada medida e se ela é temperatura (temperatura vira o ícone cheio, colorido pelo calor)
     private static readonly int[] FormaDe = [FormaCpu, FormaCpu, FormaRam, FormaGpu, FormaGpu, FormaRam, FormaRam];
@@ -103,7 +103,7 @@ internal static class DesenhoIcones
     private static readonly int[] CorEscuro = [RGB(80, 190, 255), 0, RGB(185, 145, 255), RGB(118, 215, 90), 0, RGB(118, 215, 90), 0];
     private static readonly int[] CorClaro = [RGB(0, 100, 180), 0, RGB(110, 60, 200), RGB(35, 135, 30), 0, RGB(35, 135, 30), 0];
 
-    private static readonly IntPtr[,] Fontes = new IntPtr[3, 4]; // [forma, quantidade de dígitos]
+    private static readonly IntPtr[,] Fontes = new IntPtr[4, 4]; // [forma, quantidade de dígitos]
 
     /// <summary>Desenha a forma na grade 16x16 e devolve a área de dentro (onde vão a barra de nível e o número).</summary>
     public static float[] Forma(TelaGdi t, int forma, bool solida)
@@ -125,6 +125,11 @@ internal static class DesenhoIcones
                 t.CaixaRedonda(0, 0.5f, 16, 13.5f, 1, true);
                 if (!solida) t.CaixaRedonda(1, 1.5f, 15, 12.5f, 0.4f, false);
                 return [0.75f, 1.25f, 15.25f, 12.75f];
+            case FormaBateria:
+                t.Caixa(14.5f, 5.5f, 16, 10.5f, true);  // polo da pilha
+                t.CaixaRedonda(0, 2.5f, 14.75f, 13.5f, 1.2f, true);
+                if (!solida) t.CaixaRedonda(1, 3.5f, 13.75f, 12.5f, 0.5f, false);
+                return [1.5f, 4, 13.25f, 12];
             default:
                 t.Caixa(0, 0.5f, 1, 16, true);   // suporte da placa
                 t.Caixa(0, 0.5f, 2, 1.5f, true);
@@ -154,7 +159,7 @@ internal static class DesenhoIcones
 
     public static void ApagarFontes()
     {
-        for (var a = 0; a < 3; a++)
+        for (var a = 0; a < 4; a++)
             for (var b = 0; b < 4; b++)
                 if (Fontes[a, b] != IntPtr.Zero) { DeleteObject(Fontes[a, b]); Fontes[a, b] = IntPtr.Zero; }
     }
@@ -245,6 +250,54 @@ internal static class DesenhoIcones
                 Sobrepor(ref r, ref g, ref b, ref a, cor, F);
                 Sobrepor(ref r, ref g, ref b, ref a, frente, T);
             }
+            var A = (int)(a * 255 + 0.5);
+            px[i] = A != 0 ? (A << 24) | ((int)(r + .5) << 16) | ((int)(g + .5) << 8) | (int)(b + .5) : 0;
+        }
+        return px;
+    }
+
+    /// <summary>
+    /// Ícone de bateria de um aparelho na bandeja: a pilha com a carga preenchendo da esquerda para a
+    /// direita e a porcentagem no meio. Cor: vermelha com 15% ou menos, azul carregando, verde nos outros casos.
+    /// </summary>
+    public static int[] PixelsIconeBateria(int porcentagem, string texto, int cor, bool temaClaro, int tamanho)
+    {
+        var S = tamanho * TelaGdi.SS;
+        var cob = new byte[3][];
+        float[] dentro = [0, 0, 0, 0];
+        using (var t = new TelaGdi(S, S) { S = S })
+        {
+            if (!t.Valida) return new int[tamanho * tamanho];
+            for (var camada = 0; camada < 3; camada++)
+            {
+                t.Limpar();
+                if (camada == 0) dentro = Forma(t, FormaBateria, false);
+                else if (camada == 1)
+                {
+                    var p = Math.Clamp(porcentagem, 0, 100);
+                    if (p > 0) t.Caixa(dentro[0], dentro[1], dentro[0] + (dentro[2] - dentro[0]) * p / 100f, dentro[3], true);
+                }
+                else
+                {
+                    int ix = t.P(dentro[0]), iy = t.P(dentro[1]), iw = t.P(dentro[2]) - ix, ih = t.P(dentro[3]) - iy;
+                    var antes = SelectObject(t.Dc, FontePara(t, FormaBateria, Math.Min(texto.Length, 3), iw - S / 32, ih - S / 32));
+                    GetTextMetrics(t.Dc, out var tm);
+                    GetTextExtentPoint32(t.Dc, texto, texto.Length, out var ts);
+                    var alturaMaiuscula = tm.tmAscent - tm.tmInternalLeading;
+                    TextOut(t.Dc, ix + (iw - ts.Cx) / 2, iy + (ih - alturaMaiuscula) / 2 - tm.tmInternalLeading, texto, texto.Length);
+                    SelectObject(t.Dc, antes);
+                }
+                cob[camada] = t.Cobertura(tamanho, tamanho);
+            }
+        }
+        var frente = temaClaro ? RGB(25, 25, 25) : RGB(255, 255, 255);
+        var px = new int[tamanho * tamanho];
+        for (var i = 0; i < px.Length; i++)
+        {
+            double r = 0, g = 0, b = 0, a = 0;
+            Sobrepor(ref r, ref g, ref b, ref a, cor, cob[1][i] / 255.0 * 0.55);
+            Sobrepor(ref r, ref g, ref b, ref a, cor, cob[0][i] / 255.0);
+            Sobrepor(ref r, ref g, ref b, ref a, frente, cob[2][i] / 255.0);
             var A = (int)(a * 255 + 0.5);
             px[i] = A != 0 ? (A << 24) | ((int)(r + .5) << 16) | ((int)(g + .5) << 8) | (int)(b + .5) : 0;
         }

@@ -66,7 +66,7 @@ internal sealed class BarraTarefas : IDisposable
 
         var assinatura = $"{altura}|{dpi}|{temaClaro}|{sg.Length}|{_compacta}|" +
                          string.Concat(sg.Where(s => !s.Glifo).Select(s => $"{s.Texto}{s.Cor:X6}{s.Alfa}|")) +
-                         string.Concat(sg.Where(s => s.Glifo).Select(s => (int)s.Caractere + ","));
+                         string.Concat(sg.Where(s => s.Glifo).Select(s => $"{(int)s.Caractere}{s.Cor:X6}{s.Alfa},"));
         if (!forcar && assinatura == _assinatura) { Posicionar(deslocamento); return; }
         _assinatura = assinatura;
 
