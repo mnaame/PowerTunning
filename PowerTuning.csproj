@@ -39,6 +39,16 @@
   </ItemGroup>
 
   <!--
+    "EmbeddedResource" = arquivo gravado dentro do .exe e lido pelo código (GetManifestResourceStream).
+    Os módulos assinados do PawnIO (LGPL-2.1, ver Assets\PawnIO\COPYING.txt) que leem o sensor da CPU.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\PawnIO\IntelMSR.bin" />
+    <EmbeddedResource Include="Assets\PawnIO\AMDFamily17.bin" />
+    <EmbeddedResource Include="Assets\PawnIO\COPYING.txt" />
+  </ItemGroup>
+
+  <!--
     O WPF tira System.IO dos "usings automáticos" porque existe um Path no WPF
     (System.Windows.Shapes.Path) que conflita com System.IO.Path. Como nosso código
     não desenha formas, importamos System.IO para o projeto inteiro de uma vez.

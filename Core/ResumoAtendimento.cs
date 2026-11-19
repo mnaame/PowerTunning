@@ -44,7 +44,7 @@ public static class ResumoAtendimento
         ("Reparos", ["Reparo:"]),
         ("Rede", ["Rede:"]),
         ("Serviços e processos", ["Serviço ", "Finalizou o processo"]),
-        ("Hardware", ["Trocou a taxa"]),
+        ("Hardware", ["Trocou a taxa", "Instalou o driver"]),
         ("Políticas", ["Removeu a política"]),
         ("Backup", ["Backup antes de formatar"]),
     ];
