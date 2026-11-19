@@ -1,4 +1,4 @@
-# Prompt para o Claude Code — Projeto Power Tuning (v0.9)
+# Prompt para o Claude Code — Projeto Power Tuning (v0.10)
 
 > Como usar: abra o Claude Code, cole tudo abaixo da linha e mande. Ele lê a pasta, entende o estado do projeto e continua de onde parou.
 
@@ -22,11 +22,12 @@ Trabalho com suporte de TI e sou **iniciante em programação**; este é o meu p
 2. `README.md`: o que cada tela faz.
 3. `git log --oneline -15`: o histórico recente.
 
-## Estado atual (v0.9.0)
+## Estado atual (v0.10.0)
 
 - **113 ajustes** próprios (escritos a partir da documentação da Microsoft; nada copiado de outros otimizadores), com risco, presets, backup e desfazer.
 - **Diagnóstico**: Pontos de atenção no Início; telas Hardware (histórico de 30 dias, drivers, memória, monitor, discos, bateria, suporte do Windows e requisitos do Windows 11) e Segurança (Defender, PUA, firewall, atualizações, acesso remoto, hosts, proxy, contas).
 - **Ferramentas**: soluções rápidas no Reparo (fila de impressão, áudio, relógio, Loja, CHKDSK no reinício), diagnóstico de conexão e Wi-Fi salvo na Rede, processos com CPU e descrição, limpeza, apps estilo Revo, winget e kit pós-formatação, backup antes de formatar.
+- **Monitor** (v0.10): barra na barra de tarefas com CPU, RAM, GPU, VRAM e temperaturas (porte do TraySense) e a bateria dos aparelhos sem fio (BatteryHub como programa separado), em segundo plano e com início automático.
 - **Atendimento**: fotografia antes/depois, ações registradas e anotação manual, roteiro sugerido, relatório HTML e PDF (com logo e garantia), resumo para o WhatsApp.
 
 ## Ideias para as próximas versões (me pergunte antes de começar)
@@ -38,6 +39,6 @@ Trabalho com suporte de TI e sou **iniciante em programação**; este é o meu p
 5. **Assinatura digital do .exe**: sem ela o SmartScreen avisa "aplicativo não reconhecido" no PC do cliente.
 6. **Testes automáticos do Core** num projeto de testes permanente (xUnit), rodando a cada build.
 
-Não entram (já decidido): exclusões no Defender, limpador de registro, leitura de temperatura da CPU.
+Não entram (já decidido): exclusões no Defender, limpador de registro. (A temperatura da CPU entrou na v0.10, pelo PawnIO, só com confirmação.)
 
 Comece lendo os arquivos acima e me dizendo, em poucas linhas, o que entendeu do projeto. Depois pergunte qual ideia eu quero fazer primeiro.

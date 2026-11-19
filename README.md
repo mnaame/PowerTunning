@@ -10,6 +10,7 @@ São **113 ajustes**, com busca, etiqueta de risco, "ver o que faz", desfazer e 
 
 | Tela | Função |
 |---|---|
+| Monitor | **Barra na barra de tarefas** (ao lado do relógio) com uso e temperatura da CPU, RAM, uso e temperatura da GPU, VRAM e temperatura do SSD, a cada 1, 2 ou 5 s, e a **bateria dos aparelhos sem fio** (mouse, fone, teclado, controle: vermelho com 15% ou menos, ⚡ carregando, ✓ cheio na tomada, aviso de bateria fraca, histórico de 30 dias com gráfico e estimativa de duração). Também pode virar ícones na bandeja. Continua funcionando com a janela fechada e pode iniciar com o Windows. Botão direito na barra = opções; esquerdo = Gerenciador de Tarefas. A temperatura da CPU usa o driver PawnIO (instalado só com confirmação) e as baterias usam o BatteryHub (baixado só quando você liga) |
 | Início | Pontuação de otimização (anel e notas de Desempenho, Privacidade e Usabilidade), **Pontos de atenção** (reinício pendente, Windows sem suporte, disco cheio, inicialização pesada, app aberto com outra conta; cada aviso leva à tela que resolve), gráficos ao vivo de CPU, RAM, disco e rede, contagens, ações rápidas e hardware |
 | Hardware | Histórico de 30 dias (telas azuis com o código traduzido, desligamentos inesperados, erros de hardware e de disco, programas travando), aparelhos com erro no Gerenciador de Dispositivos, saúde da bateria, teste de velocidade dos discos, memória abaixo da velocidade (XMP/EXPO) ou em canal único, monitor abaixo do Hz máximo (com troca e volta automática em 15 s), saúde/temperatura/desgaste dos discos, driver de vídeo velho, Windows sem suporte (e o que falta para o Windows 11), reinício pendente, dias sem reiniciar, memória virtual desligada, TRIM desligado e discos quase cheios; o que precisa de atenção entra no relatório |
 | Otimizar | Ajustes de Meus ajustes, Desempenho, Jogos, Resposta e uso, Energia (com o plano próprio "Power Tuning - Desempenho máximo") e Sistema, mais os 4 modos do Windows Update |
@@ -120,15 +121,24 @@ Tudo fica em `%LocalAppData%\PowerTuning\`:
 - `backup-ajustes.json`: valores originais antes de ligar cada ajuste (o desligar restaura daqui)
 - `estado-ajustes.json`: ajustes feitos só com comandos (sem como ler do registro)
 - `backups-politicas\`: arquivos .reg exportados antes de remover políticas
+- `monitor.json`: opções da barra (importadas do TraySense na primeira vez, se ele já foi usado no PC)
+- `baterias-historico.tsv`: histórico local das baterias (30 dias, até 2 MB)
+- `instancia.json` / `pedido.json`: controle de "um Power Tuning só"
+
+Em `Arquivos de Programas\PowerTuning\` (só administrador grava, por isso nada ali pode ser trocado por outro programa): a cópia do .exe usada pelo "Iniciar com o Windows" (tarefa agendada `PowerTuning-Monitor`) e a pasta `BatteryHub\`.
 
 Antes de mudanças grandes, use o botão **Ponto de restauração** das páginas de ajustes (o "Aplicar" em lote também oferece criar um). Teste em máquina virtual antes de usar em PCs de clientes.
 
 ## Fora desta versão
 
-Ficaram de fora de propósito: temperatura da CPU (o Windows não informa de forma confiável), limpador de registro (não traz ganho e pode quebrar programas), exclusões no Defender, teste de estresse e remoção completa do Edge.
+Ficaram de fora de propósito: limpador de registro (não traz ganho e pode quebrar programas), exclusões no Defender, teste de estresse e remoção completa do Edge.
 
 ## Créditos e licença
 
 O catálogo de ajustes, os modos do Windows Update e os alvos de limpeza foram escritos para o Power Tuning a partir da documentação oficial da Microsoft (políticas de grupo e Policy CSP) e das políticas publicadas pelo Google, pela Mozilla e pelos fabricantes. Até a versão 0.3 eles vinham do RyTuneX (AGPL-3.0); a versão 0.4 substituiu todo esse conteúdo.
 
 O visual usa o **WPF-UI** (<https://github.com/lepoco/wpfui>), licença **MIT**: uso comercial livre, mantendo o aviso de copyright (está na tela Configurações).
+
+O **monitor da barra de tarefas** foi portado do TraySense (<https://github.com/DMTWEAKS/traysense>), do mesmo autor do Power Tuning. Ele embute os módulos **IntelMSR** e **AMDFamily17** do PawnIO.Modules 0.2.9 (namazso, licença **LGPL-2.1**, sem alteração, texto em `Assets\PawnIO\COPYING.txt`).
+
+As **baterias** usam o **BatteryHub** 1.1.0 (<https://github.com/krisgfx9/Wireless-Device-Battery-Monitor>) e o **HeadsetControl** 4.3.0 (<https://github.com/Sapd/HeadsetControl>), ambos **GPL-3.0**. Eles NÃO fazem parte do código do Power Tuning: são programas separados, baixados sem alteração do GitHub oficial (SHA-256 conferido) quando o usuário liga as baterias, e o Power Tuning só lê a resposta de `BatteryHub.exe --json`. Não copie código do BatteryHub para este projeto: ele tem uns 150 autores e a GPL obrigaria o Power Tuning inteiro a virar GPL.

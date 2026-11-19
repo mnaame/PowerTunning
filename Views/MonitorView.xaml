@@ -127,6 +127,24 @@
                     <CheckBox x:Name="CaixaHistorico" Content="Guardar histórico (30 dias, só neste PC)" VerticalAlignment="Center"
                               Click="CaixaHistorico_Click" />
                 </WrapPanel>
+
+                <!-- Histórico de um aparelho -->
+                <Border x:Name="CartaoHistorico" Style="{StaticResource Cartao}">
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock Text="Histórico" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ComboBox x:Name="ComboAparelhoHistorico" DisplayMemberPath="Nome" MinWidth="220" Margin="0,0,12,0"
+                                      SelectionChanged="Historico_Mudou" />
+                            <RadioButton x:Name="Radio24h" GroupName="Periodo" Content="24 horas" IsChecked="True" Checked="Historico_Mudou" Margin="0,0,8,0" />
+                            <RadioButton x:Name="Radio7d" GroupName="Periodo" Content="7 dias" Checked="Historico_Mudou" Margin="0,0,8,0" />
+                            <RadioButton x:Name="Radio30d" GroupName="Periodo" Content="30 dias" Checked="Historico_Mudou" Margin="0,0,12,0" />
+                            <ui:Button Content="Apagar o histórico deste aparelho" Icon="{ui:SymbolIcon Delete24}" Appearance="Danger"
+                                       Click="ApagarHistorico_Click" />
+                        </WrapPanel>
+                        <c:GraficoBateria x:Name="Grafico" Height="160" Margin="0,12,0,4" />
+                        <TextBlock x:Name="TxtResumoHistorico" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Opções -->

@@ -194,6 +194,51 @@ public partial class MonitorView : UserControl
             var resta = HistoricoBaterias.TempoRestante(a.Chave);
             item.Estimativa = resta is { } t ? $"Dura mais uns {(t.TotalHours >= 1 ? $"{t.TotalHours:F0} h" : $"{t.TotalMinutes:F0} min")} (estimativa pela descarga recente)" : "";
         }
+        AtualizarHistorico(forcar: false);
+    }
+
+    // ---------- histórico ----------
+
+    private DateTime _historicoDesenhadoEm;
+
+    /// <summary>Liga o seletor de aparelhos do histórico à lista de aparelhos e redesenha (no máximo 1 vez por minuto sozinho).</summary>
+    private void AtualizarHistorico(bool forcar)
+    {
+        if (ComboAparelhoHistorico.ItemsSource == null) ComboAparelhoHistorico.ItemsSource = _baterias;
+        if (ComboAparelhoHistorico.SelectedItem == null && _baterias.Count > 0) ComboAparelhoHistorico.SelectedIndex = 0;
+        CartaoHistorico.Visibility = _baterias.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (!forcar && DateTime.Now - _historicoDesenhadoEm < TimeSpan.FromMinutes(1)) return;
+        _historicoDesenhadoEm = DateTime.Now;
+
+        if (ComboAparelhoHistorico.SelectedItem is not ItemBateria item) return;
+        var periodo = Radio30d.IsChecked == true ? TimeSpan.FromDays(30) : Radio7d.IsChecked == true ? TimeSpan.FromDays(7) : TimeSpan.FromHours(24);
+        var pontos = HistoricoBaterias.Pontos(item.Chave, periodo);
+        Grafico.Mostrar(pontos, periodo);
+        if (pontos.Count == 0)
+        {
+            TxtResumoHistorico.Text = MonitorBarra.Config.HistoricoBaterias
+                ? "Ainda sem pontos neste período. O histórico começa a ser gravado com o monitor ligado (no máximo uma leitura a cada 30 min)."
+                : "O histórico está desligado.";
+            return;
+        }
+        var ultimo = pontos[^1];
+        TxtResumoHistorico.Text = $"Última: {ultimo.Porcentagem}% às {ultimo.Quando:dd/MM HH:mm} · menor {pontos.Min(p => p.Porcentagem)}% · " +
+                                  $"maior {pontos.Max(p => p.Porcentagem)}% · variação {ultimo.Porcentagem - pontos[0].Porcentagem:+0;-0;0} pontos · " +
+                                  $"{pontos.Count} leitura(s). Azul = carregando.";
+    }
+
+    private void Historico_Mudou(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded) AtualizarHistorico(forcar: true);
+    }
+
+    private void ApagarHistorico_Click(object sender, RoutedEventArgs e)
+    {
+        if (ComboAparelhoHistorico.SelectedItem is not ItemBateria item) return;
+        if (MessageBox.Show($"Apagar todo o histórico de bateria de \"{item.Nome}\"?", "Power Tuning",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        HistoricoBaterias.Limpar(item.Chave);
+        AtualizarHistorico(forcar: true);
     }
 
     private async void ChaveBaterias_Mudou(object sender, RoutedEventArgs e)

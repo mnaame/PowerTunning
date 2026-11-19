@@ -115,6 +115,20 @@
                         <Run FontWeight="SemiBold" Text="WPF-UI" />
                         <Run Text="(github.com/lepoco/wpfui), licença MIT: controles e visual Fluent." />
                     </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,6,0,0">
+                        <Run FontWeight="SemiBold" Text="Módulos do PawnIO" />
+                        <Run Text="IntelMSR e AMDFamily17 0.2.9 (github.com/namazso/PawnIO.Modules), de namazso, licença LGPL-2.1, embutidos sem alteração: leem a temperatura da CPU. O driver PawnIO 2.2.0 é baixado do GitHub oficial só quando você liga essa leitura." />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,6,0,0">
+                        <Run FontWeight="SemiBold" Text="BatteryHub" />
+                        <Run Text="(antigo Wireless Battery, github.com/krisgfx9/Wireless-Device-Battery-Monitor), licença GPL-3.0, e o" />
+                        <Run FontWeight="SemiBold" Text="HeadsetControl" />
+                        <Run Text="4.3.0 (github.com/Sapd/HeadsetControl), licença GPL-3.0: programas separados, sem alteração, baixados do GitHub oficial só quando você liga as baterias. O código-fonte deles está nesses endereços; o Power Tuning só lê a resposta do BatteryHub." />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,6,0,0">
+                        <Run FontWeight="SemiBold" Text="Monitor da barra de tarefas" />
+                        <Run Text="portado do TraySense (github.com/DMTWEAKS/traysense), do mesmo autor do Power Tuning." />
+                    </TextBlock>
                 </StackPanel>
             </Border>
         </StackPanel>
