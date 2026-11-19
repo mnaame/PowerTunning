@@ -23,8 +23,20 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) => Navegacao.Navigate(App.ContinuarAtendimento ? typeof(AtendimentoView) : typeof(InicioView));
 
         // A faixa azul acompanha o atendimento: aparece ao iniciar, conta as ações, some ao encerrar
-        Atendimento.Mudou += () => Dispatcher.BeginInvoke(AtualizarFaixaAtendimento);
+        Atendimento.Mudou += AoMudarAtendimento;
         AtualizarFaixaAtendimento();
+    }
+
+    private void AoMudarAtendimento() => Dispatcher.BeginInvoke(AtualizarFaixaAtendimento);
+
+    /// <summary>
+    /// Com o monitor ligado, o app continua aberto depois que a janela fecha. Sem cancelar a inscrição,
+    /// o evento estático seguraria esta janela fechada na memória.
+    /// </summary>
+    protected override void OnClosed(EventArgs e)
+    {
+        Atendimento.Mudou -= AoMudarAtendimento;
+        base.OnClosed(e);
     }
 
     private void AtualizarFaixaAtendimento()
@@ -68,6 +80,7 @@ public partial class MainWindow : FluentWindow
             "Apps" => typeof(AppsView),
             "Rede" => typeof(RedeView),
             "Atendimento" => typeof(AtendimentoView),
+            "Monitor" => typeof(MonitorView),
             _ => null,
         };
         if (tela != null) IrPara(tela);

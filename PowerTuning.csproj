@@ -42,6 +42,11 @@
     "EmbeddedResource" = arquivo gravado dentro do .exe e lido pelo código (GetManifestResourceStream).
     Os módulos assinados do PawnIO (LGPL-2.1, ver Assets\PawnIO\COPYING.txt) que leem o sensor da CPU.
   -->
+  <!-- O projeto de testes (fora desta pasta) enxerga as classes "internal" (desenho da barra) -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerTuning.Testes" />
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="Assets\PawnIO\IntelMSR.bin" />
     <EmbeddedResource Include="Assets\PawnIO\AMDFamily17.bin" />

@@ -24,6 +24,15 @@ public partial class App : Application
     /// </summary>
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Um Power Tuning só: se já houver um aberto (talvez só com a barra), ele mostra a janela e este fecha
+        if (!InstanciaUnica.Garantir(e.Args))
+        {
+            Shutdown();
+            return;
+        }
+        // O app não fecha sozinho quando a janela fecha: com o monitor ligado, ele continua na barra de tarefas
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         Log.MigrarPastaAntiga();
         Ajustes.MigracaoIds.Aplicar(); // backups de ajustes que mudaram de Id no catálogo novo
         Atendimento.Carregar();        // retoma o atendimento que estava aberto, se houver
@@ -47,6 +56,81 @@ public partial class App : Application
 
         AplicarCorDeDestaque();
         base.OnStartup(e);
+
+        // Monitor da barra de tarefas (CPU, GPU, temperaturas, baterias)
+        MonitorBarra.AbrirPowerTuning = AbrirJanela;
+        MonitorBarra.SairDoApp = Shutdown;
+        MonitorBarra.Iniciar();
+        InicioAutomatico.AtualizarCopia();
+        InstanciaUnica.Escutar(
+            argumentos => Dispatcher.BeginInvoke(() => PedidoDeOutraCopia(argumentos)),
+            () => Dispatcher.BeginInvoke(Shutdown));
+
+        // Aberto pelo logon: só a barra, sem janela. Se a barra foi desligada, não há o que fazer
+        if (e.Args.Contains(InicioAutomatico.Argumento))
+        {
+            if (MonitorBarra.MantemAppAberto) EntrarEmSegundoPlano();
+            else Shutdown();
+            return;
+        }
+        AbrirJanela();
+    }
+
+    /// <summary>Mostra a janela principal: cria uma nova se ela foi fechada, ou traz a aberta para a frente.</summary>
+    public void AbrirJanela()
+    {
+        if (MainWindow is PowerTuning.MainWindow aberta && aberta.IsLoaded)
+        {
+            if (aberta.WindowState == WindowState.Minimized) aberta.WindowState = WindowState.Normal;
+            aberta.Activate();
+            aberta.Topmost = true;   // truque para vir para a frente mesmo quando outro app está em foco
+            aberta.Topmost = false;
+            return;
+        }
+        Nativo.ModoEficiencia(false);
+        var janela = new PowerTuning.MainWindow();
+        MainWindow = janela;
+        MonitorBarra.JanelaAberta = true;
+        janela.Closed += (_, _) =>
+        {
+            MonitorBarra.JanelaAberta = false;
+            if (ReferenceEquals(MainWindow, janela)) MainWindow = null;
+            if (MonitorBarra.MantemAppAberto) EntrarEmSegundoPlano();
+            else Shutdown();
+        };
+        janela.Show();
+        janela.Activate();
+    }
+
+    /// <summary>
+    /// Sem janela, só a barra: liga o modo de eficiência do Windows e devolve a memória que a interface usava.
+    /// </summary>
+    private static void EntrarEmSegundoPlano()
+    {
+        Log.Info("Power Tuning em segundo plano (só o monitor da barra de tarefas).");
+        Nativo.ModoEficiencia(true);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        Nativo.SetProcessWorkingSetSize(Nativo.GetCurrentProcess(), -1, -1);
+    }
+
+    /// <summary>Outra cópia do app foi aberta (atalho, ou a tarefa da volta do atendimento): mostra a janela.</summary>
+    private void PedidoDeOutraCopia(string[] argumentos)
+    {
+        if (argumentos.Contains(Atendimento.ArgumentoContinuar))
+        {
+            ContinuarAtendimento = true;
+            _ = Atendimento.RemoverTarefaDeVoltaAsync();
+            Log.Info("Pedido de outra cópia: continuar o atendimento");
+            if (MainWindow is PowerTuning.MainWindow aberta && aberta.IsLoaded) PowerTuning.MainWindow.IrPara(typeof(Views.AtendimentoView));
+        }
+        AbrirJanela();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        MonitorBarra.Parar();
+        base.OnExit(e);
     }
 
     /// <summary>

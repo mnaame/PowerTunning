@@ -1,0 +1,116 @@
+<!--
+  Monitor da barra de tarefas: as leituras ao vivo e as opções da barra (as mesmas do menu do botão direito).
+  A barra em si não é desenhada aqui: ela é uma janela nativa presa na barra de tarefas (Core/Monitor).
+-->
+<UserControl x:Class="PowerTuning.Views.MonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles"
+             Loaded="Tela_Loaded" Unloaded="Tela_Unloaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="Monitor" Style="{StaticResource Titulo}" />
+            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" TextWrapping="Wrap"
+                       Text="CPU, RAM, GPU e temperaturas na barra de tarefas, ao lado do relógio, atualizados a cada poucos segundos. A barra continua funcionando com a janela do Power Tuning fechada. Botão direito na barra = opções; botão esquerdo = Gerenciador de Tarefas." />
+
+            <!-- Liga/desliga -->
+            <Border Style="{StaticResource Cartao}">
+                <DockPanel>
+                    <ui:ToggleSwitch x:Name="ChaveLigado" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                     Checked="ChaveLigado_Mudou" Unchecked="ChaveLigado_Mudou" />
+                    <StackPanel>
+                        <TextBlock Text="Mostrar na barra de tarefas" Style="{StaticResource ValorCartao}" />
+                        <TextBlock x:Name="TxtSituacao" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Leituras ao vivo -->
+            <TextBlock Text="Agora" Style="{StaticResource RotuloCartao}" Margin="4,8,0,4" />
+            <ItemsControl x:Name="ListaLeituras">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <c:PainelColunas Colunas="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cartao}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Nome}" Style="{StaticResource RotuloCartao}" />
+                                <TextBlock Text="{Binding Valor}" FontSize="24" FontWeight="SemiBold" Foreground="{Binding Cor}" />
+                                <TextBlock Text="{Binding Detalhe}" Style="{StaticResource TextoSecundario}" FontSize="11" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Temperatura da CPU (PawnIO) -->
+            <Border x:Name="CartaoPawnIO" Style="{StaticResource Cartao}">
+                <DockPanel>
+                    <ui:Button x:Name="BtnPawnIO" DockPanel.Dock="Right" VerticalAlignment="Center" Appearance="Primary"
+                               Content="Ligar a temperatura da CPU" Icon="{ui:SymbolIcon Temperature24}" Click="BtnPawnIO_Click" />
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Sensor da CPU (PawnIO)" Style="{StaticResource ValorCartao}" />
+                        <TextBlock x:Name="TxtPawnIO" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Opções -->
+            <TextBlock Text="Opções da barra" Style="{StaticResource RotuloCartao}" Margin="4,8,0,4" />
+            <Border Style="{StaticResource Cartao}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="O que mostrar" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <StackPanel x:Name="PainelMedidas" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Jeito de mostrar" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <RadioButton x:Name="RadioBarra" GroupName="Modo" Content="Números na barra de tarefas" Checked="Modo_Mudou" />
+                        <RadioButton x:Name="RadioBandeja" GroupName="Modo" Content="Um ícone por medida na bandeja" Checked="Modo_Mudou" Margin="0,4,0,0" />
+
+                        <TextBlock Text="Mostrar em" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <ComboBox x:Name="ComboOnde" SelectionChanged="ComboOnde_Mudou">
+                            <ComboBoxItem Content="Barra de tarefas principal" />
+                            <ComboBoxItem Content="Todas as barras de tarefas" />
+                            <ComboBoxItem Content="Só nos outros monitores" />
+                        </ComboBox>
+
+                        <TextBlock Text="Atualizar a cada" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <ComboBox x:Name="ComboIntervalo" SelectionChanged="ComboIntervalo_Mudou">
+                            <ComboBoxItem Content="1 segundo" Tag="1000" />
+                            <ComboBoxItem Content="2 segundos" Tag="2000" />
+                            <ComboBoxItem Content="5 segundos (menor consumo)" Tag="5000" />
+                        </ComboBox>
+
+                        <TextBlock Text="Posição na barra" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <WrapPanel>
+                            <ui:Button Content="Esquerda" Icon="{ui:SymbolIcon ArrowLeft24}" Margin="0,0,6,0" Tag="-10" Click="Mover_Click" />
+                            <ui:Button Content="Direita" Icon="{ui:SymbolIcon ArrowRight24}" Margin="0,0,6,0" Tag="10" Click="Mover_Click" />
+                            <ui:Button Content="Original" Icon="{ui:SymbolIcon ArrowReset24}" Tag="0" Click="Mover_Click" />
+                        </WrapPanel>
+
+                        <DockPanel Margin="0,14,0,0">
+                            <ui:ToggleSwitch x:Name="ChaveInicio" DockPanel.Dock="Right" Checked="ChaveInicio_Mudou" Unchecked="ChaveInicio_Mudou" />
+                            <StackPanel>
+                                <TextBlock Text="Iniciar com o Windows" FontWeight="SemiBold" />
+                                <TextBlock Style="{StaticResource TextoSecundario}" FontSize="11" TextWrapping="Wrap"
+                                           Text="Abre só a barra ao entrar no Windows, como administrador (o sensor da CPU precisa). Usa uma cópia do app em Arquivos de Programas." />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

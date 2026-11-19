@@ -23,14 +23,22 @@ public partial class AtendimentoView : UserControl
     public AtendimentoView()
     {
         InitializeComponent();
-
-        // O evento pode vir de outra thread (ex.: um ajuste aplicado em Task.Run).
-        // Dispatcher.BeginInvoke "agenda" a atualização na thread da tela.
-        Atendimento.Mudou += () => Dispatcher.BeginInvoke(Atualizar);
     }
+
+    // O evento pode vir de outra thread (ex.: um ajuste aplicado em Task.Run).
+    // Dispatcher.BeginInvoke "agenda" a atualização na thread da tela.
+    private void AoMudarAtendimento() => Dispatcher.BeginInvoke(Atualizar);
+
+    /// <summary>
+    /// Cancela a inscrição no evento estático ao sair da tela. Sem isso, o evento (que vive enquanto o app
+    /// vive) seguraria esta tela, e a janela inteira, na memória depois de fechada, com o app em segundo plano.
+    /// </summary>
+    private void Tela_Unloaded(object sender, RoutedEventArgs e) => Atendimento.Mudou -= AoMudarAtendimento;
 
     private async void Tela_Loaded(object sender, RoutedEventArgs e)
     {
+        Atendimento.Mudou -= AoMudarAtendimento; // Loaded pode vir mais de uma vez: nunca inscrever em dobro
+        Atendimento.Mudou += AoMudarAtendimento;
         Atualizar();
 
         // O app foi aberto pela tarefa agendada depois de reiniciar: mede o boot e finaliza sozinho

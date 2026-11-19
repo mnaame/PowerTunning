@@ -66,6 +66,8 @@
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem Content="Início" TargetPageType="{x:Type views:InicioView}"
                                        Icon="{ui:SymbolIcon Home24}" />
+                <ui:NavigationViewItem Content="Monitor" TargetPageType="{x:Type views:MonitorView}"
+                                       Icon="{ui:SymbolIcon Gauge24}" />
                 <ui:NavigationViewItem Content="Hardware" TargetPageType="{x:Type views:HardwareView}"
                                        Icon="{ui:SymbolIcon DeveloperBoard24}" />
                 <ui:NavigationViewItem Content="Otimizar" TargetPageType="{x:Type views:OtimizarPagina}"

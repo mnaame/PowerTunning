@@ -8,7 +8,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             Loaded="Tela_Loaded">
+             Loaded="Tela_Loaded" Unloaded="Tela_Unloaded">
 
     <UserControl.Resources>
         <!-- Cartão de um número da fotografia -->
