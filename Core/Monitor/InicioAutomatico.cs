@@ -26,7 +26,7 @@ public static class InicioAutomatico
     /// O .exe publicado é um arquivo só (single-file). Rodando pelo Visual Studio/dotnet run o app tem
     /// várias DLLs ao lado, e copiar só o .exe não funcionaria: aí a tarefa aponta para o próprio .exe.
     /// </summary>
-    private static bool ArquivoUnico => string.IsNullOrEmpty(typeof(InicioAutomatico).Assembly.Location);
+    private static bool ArquivoUnico => !File.Exists(Path.Combine(AppContext.BaseDirectory, "PowerTuning.dll"));
 
     /// <summary>A tarefa existe (o Agendador guarda cada tarefa como um arquivo em System32\Tasks).</summary>
     public static bool Ligado => File.Exists(Path.Combine(Environment.SystemDirectory, "Tasks", NomeTarefa));
