@@ -84,6 +84,8 @@ public partial class HardwareView : UserControl
         }
     }
 
+    private void Drivers_Click(object sender, RoutedEventArgs e) => MainWindow.IrPara(typeof(DriversView));
+
     private void Link_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is Diagnostico { Link: { } link } d) Sistema.Abrir(link, d.ArgumentosLink);

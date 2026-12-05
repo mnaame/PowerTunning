@@ -1,0 +1,159 @@
+<UserControl x:Class="PowerTuning.Views.DriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:PowerTuning.Controles"
+             Loaded="Tela_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="140" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Drivers" Style="{StaticResource Titulo}" />
+            <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" TextWrapping="Wrap"
+                       Text="Drivers do Windows Update com a versão instalada ao lado da oferecida, e as ferramentas oficiais dos fabricantes para vídeo e chipset. Nada de bancos de drivers de terceiros: só fontes da Microsoft e das próprias marcas." />
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <RadioButton x:Name="AbaWindowsUpdate" Content="Windows Update" Style="{StaticResource Chip}" GroupName="abasDrivers"
+                         IsChecked="True" Checked="Aba_Checked" />
+            <RadioButton x:Name="AbaFabricantes" Content="Fabricantes" Style="{StaticResource Chip}" GroupName="abasDrivers" Checked="Aba_Checked" />
+        </WrapPanel>
+
+        <!-- ============ Aba Windows Update ============ -->
+        <Grid x:Name="PainelWindowsUpdate" Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Aparece quando algo impede o Windows Update de oferecer drivers (ver Drivers.ConferirBloqueios) -->
+            <Border x:Name="CartaoBloqueio" Style="{StaticResource Cartao}" Margin="0,0,0,10" Visibility="Collapsed">
+                <DockPanel>
+                    <ui:SymbolIcon Symbol="Warning24" FontSize="24" Foreground="{StaticResource AvisoBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                    <ui:Button x:Name="BtnResolverBloqueio" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                               Click="ResolverBloqueio_Click" />
+                    <StackPanel>
+                        <TextBlock x:Name="TxtBloqueioTitulo" Style="{StaticResource ValorCartao}" Foreground="{StaticResource AvisoBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="TxtBloqueio" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <DataGrid x:Name="Grade" Grid.Row="1">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="56">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox MinWidth="0" Padding="0" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsChecked="{Binding Marcado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <!-- A dica (ToolTip) mostra o texto completo: nome inteiro do aparelho e quem publicou cada driver -->
+                    <DataGridTextColumn Header="Aparelho" Binding="{Binding Aparelho}" Width="2*" MinWidth="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CelulaTexto}">
+                                <Setter Property="ToolTip" Value="{Binding Titulo}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="90" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTextColumn Header="Instalado agora" Binding="{Binding AtualTexto}" Width="1.3*" MinWidth="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CelulaTexto}">
+                                <Setter Property="ToolTip" Value="{Binding AtualCompleto}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Oferecido" Binding="{Binding NovoTexto}" Width="1.6*" MinWidth="150">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource CelulaTexto}">
+                                <Setter Property="ToolTip" Value="{Binding NovoCompleto}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Tamanho" Binding="{Binding TamanhoTexto}" SortMemberPath="Tamanho" Width="95" ElementStyle="{StaticResource CelulaTexto}" />
+                    <DataGridTextColumn Header="Situação" Binding="{Binding Estado}" Width="125" ElementStyle="{StaticResource CelulaTexto}" />
+                    <!-- Aviso curto em amarelo; a explicação completa fica na dica (ToolTip) -->
+                    <DataGridTemplateColumn Header="Aviso" Width="*" MinWidth="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Aviso}" ToolTip="{Binding AvisoDetalhe}" TextTrimming="CharacterEllipsis"
+                                           Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource AvisoBrush}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <DockPanel Grid.Row="2" Margin="0,12,0,4">
+                <WrapPanel x:Name="PainelAcoes" DockPanel.Dock="Left">
+                    <ui:Button x:Name="BtnProcurar" Appearance="Primary" Content="Procurar drivers" Icon="{ui:SymbolIcon Search20}"
+                               Click="Procurar_Click" Margin="0,0,8,8" />
+                    <ui:Button x:Name="BtnInstalar" Appearance="Primary" Content="Instalar marcados" Icon="{ui:SymbolIcon ArrowDownload20}"
+                               Click="Instalar_Click" Margin="0,0,8,8" IsEnabled="False" />
+                    <ui:Button x:Name="BtnGerenciador" Content="Gerenciador de Dispositivos" Icon="{ui:SymbolIcon Open20}"
+                               Click="Gerenciador_Click" Margin="0,0,8,8"
+                               ToolTip="Para reverter um driver: aparelho > Propriedades > Driver > Reverter driver." />
+                    <ui:Button x:Name="BtnCancelar" Content="Cancelar" Click="Cancelar_Click" IsEnabled="False" Margin="0,0,8,8" />
+                </WrapPanel>
+                <TextBlock x:Name="TxtStatus" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Margin="4,0,0,8" Text="Clique em &quot;Procurar drivers&quot; (leva de alguns segundos a 2 minutos)." />
+            </DockPanel>
+        </Grid>
+
+        <!-- ============ Aba Fabricantes ============ -->
+        <Grid x:Name="PainelFabricantes" Grid.Row="2" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="TxtFabricantes" Style="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,0,0,10"
+                       Text="O Windows Update costuma ter drivers de vídeo e chipset mais antigos. Para eles, use o programa oficial da marca, sugerido pelo hardware deste PC." />
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ListaFerramentas">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <c:PainelColunas Colunas="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Cartao}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Border Style="{StaticResource Etiqueta}" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding SituacaoTexto}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Nome}" Style="{StaticResource ValorCartao}" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Motivo}" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Observacao}" Style="{StaticResource TextoSecundario}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <!-- Tag="{Binding}": o botão carrega a própria ferramenta, e o clique sabe qual é -->
+                                        <ui:Button Content="Instalar" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload20}" Tag="{Binding}"
+                                                   Click="InstalarFerramenta_Click" Margin="0,0,8,0"
+                                                   Visibility="{Binding PodeInstalar, Converter={StaticResource BoolParaVisibilidade}}" />
+                                        <ui:Button Content="Abrir" Appearance="Primary" Icon="{ui:SymbolIcon Open20}" Tag="{Binding}"
+                                                   Click="AbrirFerramenta_Click" Margin="0,0,8,0"
+                                                   Visibility="{Binding PodeAbrir, Converter={StaticResource BoolParaVisibilidade}}" />
+                                        <ui:Button Content="{Binding TextoSite}" Icon="{ui:SymbolIcon Globe20}" Tag="{Binding}" Click="SiteFerramenta_Click" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Andamento das duas abas (busca, download, instalação, winget) -->
+        <TextBox x:Name="TxtConsole" Grid.Row="3" Margin="0,8,0,0" Style="{StaticResource Console}" />
+    </Grid>
+</UserControl>

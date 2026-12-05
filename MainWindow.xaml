@@ -70,6 +70,8 @@
                                        Icon="{ui:SymbolIcon Gauge24}" />
                 <ui:NavigationViewItem Content="Hardware" TargetPageType="{x:Type views:HardwareView}"
                                        Icon="{ui:SymbolIcon DeveloperBoard24}" />
+                <ui:NavigationViewItem Content="Drivers" TargetPageType="{x:Type views:DriversView}"
+                                       Icon="{ui:SymbolIcon ArrowSyncCircle24}" />
                 <ui:NavigationViewItem Content="Otimizar" TargetPageType="{x:Type views:OtimizarPagina}"
                                        Icon="{ui:SymbolIcon Rocket24}" />
                 <ui:NavigationViewItem Content="Serviços" TargetPageType="{x:Type views:ServicosView}"

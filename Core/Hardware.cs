@@ -307,7 +307,7 @@ public static class Hardware
             yield return new("Dispositivos", $"{problemas.Count} aparelho(s) com problema", Situacao.Atencao,
                 string.Join("; ", problemas.Take(6).Select(p => $"{p.Nome}: {(CodigosDispositivo.TryGetValue(p.Codigo, out var t) ? t : $"erro {p.Codigo}")}")) +
                 (problemas.Count > 6 ? $"; e mais {problemas.Count - 6}" : "") + "." +
-                (semDriver > 0 ? " Para os sem driver: Windows Update > Opções avançadas > Atualizações opcionais, ou o site do fabricante da placa-mãe/notebook." : ""),
+                (semDriver > 0 ? " Para os sem driver: tela Drivers do Power Tuning (Windows Update e ferramentas dos fabricantes)." : ""),
                 Link: "devmgmt.msc", TextoLink: "Gerenciador de Dispositivos");
         }
         else

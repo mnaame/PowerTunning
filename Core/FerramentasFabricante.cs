@@ -14,6 +14,7 @@ public class FerramentaFabricante : Observavel
     public required string Site { get; init; }          // página oficial (download ou suporte)
     public string? IdWinget { get; init; }               // null = o fabricante não publica no winget (só o site)
     public string Observacao { get; init; } = "";
+    public string TextoSite { get; init; } = "Site oficial";   // "Pesquisar" quando o link é uma pesquisa (marca desconhecida)
     public string[] Executaveis { get; init; } = [];     // caminhos com %ProgramFiles%, para o botão Abrir
     public string[] NomesNaLista { get; init; } = [];    // como o programa aparece no "winget list" quando instalado por fora
 
@@ -187,6 +188,7 @@ public static class FerramentasFabricante
             {
                 Nome = $"Procurar os drivers da {outra}",
                 Motivo = $"Fabricante informado pelo PC: {outra}",
+                TextoSite = "Pesquisar",
                 Site = "https://www.bing.com/search?q=" + Uri.EscapeDataString($"{outra} drivers download site oficial"),
                 Observacao = "Marca fora da lista do app: confira se o site aberto é mesmo o do fabricante antes de baixar.",
             });

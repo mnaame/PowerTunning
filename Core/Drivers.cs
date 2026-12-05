@@ -33,21 +33,27 @@ public class DriverDisponivel : Observavel
     /// <summary>"Baixando...", "Instalado", "Falhou": preenchido durante a instalação.</summary>
     public string Estado { get => _estado; set => Definir(ref _estado, value); }
 
-    public string AtualTexto => VersaoAtual == null
+    // Textos curtos para a tabela ("1.0.0.14 · 08/10/2017") e completos, com o fornecedor, para a dica e a confirmação
+    public string AtualTexto => VersaoAtual == null ? "sem driver" : $"{VersaoAtual}{(DataAtual is { } d ? $" · {d:dd/MM/yyyy}" : "")}";
+    public string AtualCompleto => VersaoAtual == null
         ? "sem driver"
         : $"{VersaoAtual}{(DataAtual is { } d ? $" de {d:dd/MM/yyyy}" : "")}{(ProvedorAtual.Length > 0 ? $" ({ProvedorAtual})" : "")}";
 
-    public string NovoTexto =>
+    public string NovoTexto => $"{(VersaoNova.Length > 0 ? VersaoNova : "?")}{(DataNova is { } d ? $" · {d:dd/MM/yyyy}" : "")}";
+    public string NovoCompleto =>
         $"{(VersaoNova.Length > 0 ? VersaoNova : "versão não informada")}{(DataNova is { } d ? $" de {d:dd/MM/yyyy}" : "")}" +
         $"{(Fornecedor.Length > 0 ? $" ({Fornecedor})" : "")}";
 
     public string TamanhoTexto => Tamanho > 0 ? Formato.Bytes(Tamanho) : "";
 
-    /// <summary>Por que o driver veio desmarcado (vazio quando está tudo certo).</summary>
-    public string Aviso => Firmware
+    /// <summary>Por que o driver veio desmarcado, curto para a tabela (vazio quando está tudo certo).</summary>
+    public string Aviso => Firmware ? "Firmware/BIOS" : MaisAntigo ? "Mais antigo" : "";
+
+    /// <summary>A explicação completa do aviso (dica da tabela e confirmação antes de instalar).</summary>
+    public string AvisoDetalhe => Firmware
         ? "Firmware/BIOS: não desligue o PC durante a instalação. Em notebook, só na tomada."
         : MaisAntigo
-            ? "Mais antigo que o instalado. Só instale se o atual estiver com problema."
+            ? "Mais antigo que o instalado. Só instale se o driver atual estiver com problema."
             : "";
 }
 
@@ -262,7 +268,7 @@ public static class Drivers
                         reiniciar |= pedeReinicio;
                         d.Estado = pedeReinicio ? "Instalado (reiniciar)" : "Instalado";
                         linha($"Instalado: {d.Aparelho} {d.VersaoNova}");
-                        Log.Info($"Driver instalado pelo Windows Update: {d.Titulo} (antes: {d.AtualTexto}).");
+                        Log.Info($"Driver instalado pelo Windows Update: {d.Titulo} (antes: {d.AtualCompleto}).");
                         Atendimento.Registrar($"Instalou o driver {d.Aparelho} {d.VersaoNova}".TrimEnd() + " (Windows Update)");
                         break;
                     case "FALHOU" when d != null:

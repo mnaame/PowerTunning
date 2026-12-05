@@ -72,6 +72,7 @@ public partial class MainWindow : FluentWindow
         Type? tela = nome switch
         {
             "Hardware" => typeof(HardwareView),
+            "Drivers" => typeof(DriversView),
             "Limpeza" => typeof(LimpezaView),
             "Inicializacao" => typeof(InicializacaoView),
             "Seguranca" => typeof(SegurancaView),
