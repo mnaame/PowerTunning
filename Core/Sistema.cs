@@ -24,14 +24,20 @@ public static class Sistema
     /// Roda um script PowerShell sem se preocupar com aspas: o texto vai codificado
     /// em Base64 (-EncodedCommand), do jeito que o próprio PowerShell recomenda.
     /// </summary>
-    public static Task<ResultadoComando> PowerShellAsync(string script)
+    public static Task<ResultadoComando> PowerShellAsync(string script) =>
+        ComandoRunner.ExecutarAsync("powershell.exe", ArgumentosPowerShell(script), Encoding.UTF8);
+
+    /// <summary>
+    /// Os argumentos do powershell.exe para rodar o script codificado (com a saída em UTF-8).
+    /// Use com <see cref="ComandoRunner.ExecutarAoVivoAsync"/> quando o script é demorado e a tela
+    /// precisa mostrar o andamento ou poder cancelar.
+    /// </summary>
+    public static string ArgumentosPowerShell(string script)
     {
         // Força a saída em UTF-8 para acentos não virem quebrados
         var completo = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; " + script;
         var codificado = Convert.ToBase64String(Encoding.Unicode.GetBytes(completo));
-        return ComandoRunner.ExecutarAsync("powershell.exe",
-            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {codificado}",
-            Encoding.UTF8);
+        return $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {codificado}";
     }
 
     /// <summary>Abre algo com o programa padrão do Windows: um site, uma pasta, "ms-settings:..." etc.</summary>
