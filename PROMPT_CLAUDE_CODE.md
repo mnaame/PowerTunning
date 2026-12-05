@@ -22,11 +22,11 @@ Trabalho com suporte de TI e sou **iniciante em programação**; este é o meu p
 2. `README.md`: o que cada tela faz.
 3. `git log --oneline -15`: o histórico recente.
 
-## Estado atual (v0.10.0)
+## Estado atual (v0.10.1)
 
 - **113 ajustes** próprios (escritos a partir da documentação da Microsoft; nada copiado de outros otimizadores), com risco, presets, backup e desfazer.
 - **Diagnóstico**: Pontos de atenção no Início; telas Hardware (histórico de 30 dias, drivers, memória, monitor, discos, bateria, suporte do Windows e requisitos do Windows 11) e Segurança (Defender, PUA, firewall, atualizações, acesso remoto, hosts, proxy, contas).
-- **Ferramentas**: soluções rápidas no Reparo (fila de impressão, áudio, relógio, Loja, CHKDSK no reinício), diagnóstico de conexão e Wi-Fi salvo na Rede, processos com CPU e descrição, limpeza, apps estilo Revo, winget e kit pós-formatação, backup antes de formatar.
+- **Ferramentas**: soluções rápidas no Reparo (fila de impressão, áudio, relógio, Loja, CHKDSK no reinício), diagnóstico de conexão e Wi-Fi salvo na Rede, processos com CPU e descrição e "Liberar memória em cache" (lista de espera do Windows, v0.10.1), limpeza, apps estilo Revo, winget e kit pós-formatação, backup antes de formatar.
 - **Monitor** (v0.10): barra na barra de tarefas com CPU, RAM, GPU, VRAM e temperaturas (porte do TraySense) e a bateria dos aparelhos sem fio (BatteryHub como programa separado), em segundo plano e com início automático.
 - **Atendimento**: fotografia antes/depois, ações registradas e anotação manual, roteiro sugerido, relatório HTML e PDF (com logo e garantia), resumo para o WhatsApp.
 

@@ -15,7 +15,9 @@
         <StackPanel>
             <!-- O número entre parênteses é preenchido pelo código e acompanha a busca -->
             <TextBlock x:Name="TxtTitulo" Text="Processos" Style="{StaticResource Titulo}" />
-            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" />
+            <TextBlock x:Name="TxtResumo" Style="{StaticResource TextoSecundario}" Margin="0,4,0,4" />
+            <!-- Lista de espera do Windows (standby): preenchida por MemoriaCache.Ler() -->
+            <TextBlock x:Name="TxtMemoria" Style="{StaticResource TextoSecundario}" Margin="0,0,0,12" />
         </StackPanel>
 
         <ui:TextBox x:Name="TxtBusca" Grid.Row="1" Margin="0,0,0,10" TextChanged="Busca_TextChanged"
@@ -36,6 +38,8 @@
         <WrapPanel x:Name="PainelAcoes" Grid.Row="3" Margin="0,12,0,0">
             <ui:Button Content="Atualizar" Click="Atualizar_Click" Margin="0,0,8,8" />
             <ui:Button Content="Abrir local do arquivo" Click="AbrirLocal_Click" Margin="0,0,8,8" />
+            <ui:Button Content="Liberar memória em cache" Icon="{ui:SymbolIcon Broom20}" Click="LiberarMemoria_Click" Margin="0,0,8,8"
+                       ToolTip="Esvazia a lista de espera do Windows (o mesmo que o &quot;Empty Standby List&quot; do RAMMap)" />
             <ui:Button Content="Finalizar processo" Appearance="Danger" Click="Finalizar_Click" Margin="0,0,8,8" />
         </WrapPanel>
 

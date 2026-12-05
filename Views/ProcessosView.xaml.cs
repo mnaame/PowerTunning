@@ -45,11 +45,55 @@ public partial class ProcessosView : UserControl
             TxtResumo.Text = $"{_processos.Count} processos · CPU {Math.Min(100, _processos.Sum(p => p.Cpu)):0}% · " +
                              $"{Formato.Bytes(_processos.Sum(p => p.MemoriaBytes))} de memória em uso · {_processos.Sum(p => p.Threads)} threads. " +
                              "Clique no título da coluna para ordenar.";
+            await MostrarMemoriaAsync();
             TxtStatus.Text = "";
         }
         finally
         {
             _carregando = false;
+            PainelAcoes.IsEnabled = true;
+        }
+    }
+
+    /// <summary>Linha "Memória em cache: ..." abaixo do resumo.</summary>
+    private async Task MostrarMemoriaAsync()
+    {
+        var m = await Task.Run(MemoriaCache.Ler);
+        TxtMemoria.Text = m == null
+            ? ""
+            : $"Memória em cache: {Formato.Bytes(m.EmCache)} · livre: {Formato.Bytes(m.Livre)} · " +
+              $"disponível para programas: {Formato.Bytes(m.Disponivel)} de {Formato.Bytes(m.Total)}.";
+    }
+
+    private async void LiberarMemoria_Click(object sender, RoutedEventArgs e)
+    {
+        // Regra 2 do projeto: ação que mexe no sistema pede confirmação. Aqui ela também explica ao
+        // técnico o que esperar, para não prometer ao cliente um ganho que não existe.
+        if (MessageBox.Show(
+                "Esvaziar a memória em cache (lista de espera) do Windows?\n\n" +
+                "Nenhum programa é fechado e nada se perde. O Windows guarda ali o que leu do disco para abrir " +
+                "mais rápido da próxima vez e devolve esse espaço sozinho quando um programa precisa.\n\n" +
+                "Ajuda em PCs com pouca RAM ou com engasgos em jogos. O efeito é temporário: o cache volta a encher " +
+                "com o uso, e a próxima abertura de programas fica um pouco mais lenta.",
+                "Liberar memória em cache", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        PainelAcoes.IsEnabled = false;
+        TxtStatus.Text = "Liberando a memória em cache...";
+        try
+        {
+            var r = await Task.Run(MemoriaCache.Liberar);
+            TxtStatus.Text = $"Memória em cache: {Formato.Bytes(r.Antes.EmCache)} → {Formato.Bytes(r.Depois.EmCache)} " +
+                             $"({Formato.Bytes(r.Liberado)} liberados). Disponível agora: {Formato.Bytes(r.Depois.Disponivel)}.";
+            await MostrarMemoriaAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Liberar memória em cache: {ex.Message}");
+            TxtStatus.Text = $"Não foi possível liberar a memória em cache: {ex.Message}";
+        }
+        finally
+        {
             PainelAcoes.IsEnabled = true;
         }
     }
