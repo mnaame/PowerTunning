@@ -161,7 +161,10 @@ public static class Baterias
         }
         UltimaLeitura = agora;
         foreach (var a in novos.Where(a => a.NaUltimaLeitura)) ConferirAviso(a);
+#if MONITOR_LEVE
+        // Só o monitor leve grava o histórico (o Power Tuning lê para a tela Monitor; se os dois gravassem, dobraria)
         HistoricoBaterias.Registrar(novos);
+#endif
         Mudou?.Invoke();
     }
 

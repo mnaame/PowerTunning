@@ -30,7 +30,7 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        // O app não fecha sozinho quando a janela fecha: com o monitor ligado, ele continua na barra de tarefas
+        // Quem fecha o app é a própria janela (Closed), e a tarefa antiga do logon fecha sem abrir janela nenhuma
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         Log.MigrarPastaAntiga();
@@ -57,22 +57,27 @@ public partial class App : Application
         AplicarCorDeDestaque();
         base.OnStartup(e);
 
-        // Monitor da barra de tarefas (CPU, GPU, temperaturas, baterias)
-        MonitorBarra.AbrirPowerTuning = AbrirJanela;
-        MonitorBarra.SairDoApp = Shutdown;
+        // Monitor da barra de tarefas: quem desenha a barra é o monitor leve (outro programa, PowerTuningMonitor.exe).
+        // Aqui só se carregam as opções (a tela Monitor lê os sensores enquanto está aberta).
         MonitorBarra.Iniciar();
-        InicioAutomatico.AtualizarCopia();
         InstanciaUnica.Escutar(
             argumentos => Dispatcher.BeginInvoke(() => PedidoDeOutraCopia(argumentos)),
             () => Dispatcher.BeginInvoke(Shutdown));
 
-        // Aberto pelo logon: só a barra, sem janela. Se a barra foi desligada, não há o que fazer
-        if (e.Args.Contains(InicioAutomatico.Argumento))
+        // Aberto pela tarefa do logon da v0.10/0.11 (que abria o Power Tuning inteiro sem janela):
+        // troca a tarefa pela do monitor leve, abre o monitor e fecha
+        if (e.Args.Contains(MonitorLeve.ArgumentoAntigo))
         {
-            if (MonitorBarra.MantemAppAberto) EntrarEmSegundoPlano();
-            else Shutdown();
+            Log.Info("App aberto pela tarefa antiga do monitor: migrando para o monitor leve.");
+            // Fecha no fim, a não ser que o usuário tenha aberto o Power Tuning pelo atalho nesse meio-tempo
+            Task.Run(MonitorLeve.ConferirAsync).ContinueWith(_ => Dispatcher.BeginInvoke(() =>
+            {
+                if (MainWindow == null) Shutdown();
+            }));
             return;
         }
+        // Monitor leve de acordo com as opções (versão nova, tarefa do logon), sem travar a abertura
+        _ = Task.Run(MonitorLeve.ConferirAsync);
         AbrirJanela();
     }
 
@@ -87,31 +92,12 @@ public partial class App : Application
             aberta.Topmost = false;
             return;
         }
-        Nativo.ModoEficiencia(false);
         var janela = new PowerTuning.MainWindow();
         MainWindow = janela;
-        MonitorBarra.JanelaAberta = true;
-        janela.Closed += (_, _) =>
-        {
-            MonitorBarra.JanelaAberta = false;
-            if (ReferenceEquals(MainWindow, janela)) MainWindow = null;
-            if (MonitorBarra.MantemAppAberto) EntrarEmSegundoPlano();
-            else Shutdown();
-        };
+        // Fechar a janela fecha o Power Tuning de vez (desde a v0.12 a barra é do monitor leve, que continua)
+        janela.Closed += (_, _) => Shutdown();
         janela.Show();
         janela.Activate();
-    }
-
-    /// <summary>
-    /// Sem janela, só a barra: liga o modo de eficiência do Windows e devolve a memória que a interface usava.
-    /// </summary>
-    private static void EntrarEmSegundoPlano()
-    {
-        Log.Info("Power Tuning em segundo plano (só o monitor da barra de tarefas).");
-        Nativo.ModoEficiencia(true);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        Nativo.SetProcessWorkingSetSize(Nativo.GetCurrentProcess(), -1, -1);
     }
 
     /// <summary>Outra cópia do app foi aberta (atalho, ou a tarefa da volta do atendimento): mostra a janela.</summary>

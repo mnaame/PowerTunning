@@ -106,6 +106,7 @@ public partial class MonitorView : UserControl
     {
         MonitorBarra.Leu -= AtualizarLeituras;
         MonitorBarra.Leu += AtualizarLeituras;
+        MonitorBarra.Recarregar(); // as opções podem ter mudado pelo menu da barra (monitor leve)
         MonitorBarra.Visualizar(true);
         MostrarOpcoes();
         AtualizarLeituras();
@@ -128,15 +129,25 @@ public partial class MonitorView : UserControl
         RadioBandeja.IsChecked = c.Modo == ModoMonitor.Bandeja;
         ComboOnde.SelectedIndex = (int)c.MostrarEm;
         ComboIntervalo.SelectedIndex = c.IntervaloMs switch { 1000 => 0, 5000 => 2, _ => 1 };
-        ChaveInicio.IsChecked = InicioAutomatico.Ligado;
         ChaveBaterias.IsChecked = c.Baterias;
         PainelBaterias.Visibility = c.Baterias ? Visibility.Visible : Visibility.Collapsed;
         ComboIntervaloBaterias.SelectedIndex = c.IntervaloBateriasSeg switch { <= 30 => 0, <= 60 => 1, <= 120 => 2, _ => 3 };
         CaixaHistorico.IsChecked = c.HistoricoBaterias;
         TxtSituacao.Text = c.Ligado
-            ? "Ligado. Fechar a janela deixa o Power Tuning rodando só com a barra (para sair de vez: botão direito na barra > Sair)."
+            ? "Ligado. Pode fechar o Power Tuning: a barra continua, e volta sozinha toda vez que o Windows inicia."
             : "Desligado. As leituras abaixo aparecem só enquanto esta tela está aberta.";
+        MostrarMonitorLeve();
         _carregando = false;
+    }
+
+    private DateTime _monitorLeveMostradoEm;
+
+    /// <summary>Se o monitor leve está aberto e quanta memória usa (no máximo a cada 5 s: lista os processos).</summary>
+    private void MostrarMonitorLeve(bool forcar = true)
+    {
+        if (!forcar && DateTime.Now - _monitorLeveMostradoEm < TimeSpan.FromSeconds(5)) return;
+        _monitorLeveMostradoEm = DateTime.Now;
+        TxtMonitorLeve.Text = MonitorLeve.Situacao();
     }
 
     private void AtualizarLeituras()
@@ -169,6 +180,7 @@ public partial class MonitorView : UserControl
         }
         MostrarPawnIO();
         AtualizarBaterias();
+        MostrarMonitorLeve(forcar: false);
     }
 
     /// <summary>Atualiza a lista de aparelhos sem recriar os cartões (para não tirar o foco de quem está digitando um nome).</summary>
@@ -296,13 +308,35 @@ public partial class MonitorView : UserControl
 
     // ---------- opções ----------
 
-    private void ChaveLigado_Mudou(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Ligar = grava a opção e liga o monitor leve (arquivos em Arquivos de Programas, tarefa do logon, abre agora).
+    /// Desligar = fecha o monitor e apaga a tarefa e os arquivos. Quem faz tudo é o Core (MonitorLeve).
+    /// </summary>
+    private async void ChaveLigado_Mudou(object sender, RoutedEventArgs e)
     {
         if (_carregando) return;
-        MonitorBarra.Config.Ligado = ChaveLigado.IsChecked == true;
-        MonitorBarra.Aplicar();
-        Log.Info($"Monitor: barra {(MonitorBarra.Config.Ligado ? "ligada" : "desligada")} pela tela Monitor.");
-        MostrarOpcoes();
+        var ligar = ChaveLigado.IsChecked == true;
+        ChaveLigado.IsEnabled = false;
+        TxtMonitorLeve.Text = ligar ? "Abrindo o monitor leve..." : "Fechando o monitor leve...";
+        try
+        {
+            MonitorBarra.Config.Ligado = ligar;
+            MonitorBarra.Aplicar(); // grava antes: o monitor leve lê "Ligado" quando abre
+            if (!ligar) await MonitorLeve.DesligarAsync();
+            else if (await MonitorLeve.LigarAsync() is { } erro)
+            {
+                MonitorBarra.Config.Ligado = false;
+                MonitorBarra.Aplicar();
+                MessageBox.Show($"Não foi possível ligar o monitor na barra de tarefas:\n\n{erro}", "Power Tuning",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            Log.Info($"Monitor: barra {(MonitorBarra.Config.Ligado ? "ligada" : "desligada")} pela tela Monitor.");
+        }
+        finally
+        {
+            ChaveLigado.IsEnabled = true;
+            MostrarOpcoes();
+        }
     }
 
     private void Medida_Click(object sender, RoutedEventArgs e)
@@ -339,26 +373,14 @@ public partial class MonitorView : UserControl
         if (sender is FrameworkElement { Tag: string passo }) MonitorBarra.Mover(int.Parse(passo));
     }
 
-    private async void ChaveInicio_Mudou(object sender, RoutedEventArgs e)
-    {
-        if (_carregando) return;
-        ChaveInicio.IsEnabled = false;
-        try
-        {
-            if (ChaveInicio.IsChecked == true) await InicioAutomatico.LigarAsync();
-            else await InicioAutomatico.DesligarAsync();
-        }
-        finally
-        {
-            ChaveInicio.IsEnabled = true;
-            MostrarOpcoes();
-        }
-    }
-
     private async void BtnPawnIO_Click(object sender, RoutedEventArgs e)
     {
         BtnPawnIO.IsEnabled = false;
-        try { await MonitorBarra.LigarTemperaturaCpuAsync(perguntar: false); }
+        try
+        {
+            await MonitorBarra.LigarTemperaturaCpuAsync(perguntar: false);
+            MonitorLeve.AvisarMudanca(); // o monitor leve liga o sensor da CPU recém-instalado
+        }
         finally
         {
             BtnPawnIO.IsEnabled = true;

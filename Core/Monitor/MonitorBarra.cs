@@ -14,10 +14,22 @@ namespace PowerTuning.Core;
 /// - ao terminar cada leitura, ela avisa a thread da interface com uma mensagem (WM_SAMPLED);
 /// - a thread da interface redesenha a barra só se algum número mudou;
 /// - com a tela desligada, a leitura para (economia de energia), e volta quando a tela liga.
-/// Tudo o que mexe em janela roda na thread da interface (a do WPF), que já recebe as mensagens do Windows.
+/// Tudo o que mexe em janela roda na thread da interface, que recebe as mensagens do Windows.
+///
+/// Desde a v0.12 este arquivo é compilado em DOIS programas:
+/// - no monitor leve (PowerTuningMonitor.exe, símbolo MONITOR_LEVE): desenha a barra, os ícones e os avisos;
+/// - no Power Tuning: só lê os sensores enquanto a tela Monitor está aberta. Quem desenha é o monitor leve.
 /// </summary>
 public static class MonitorBarra
 {
+#if MONITOR_LEVE
+    /// <summary>Este processo é o monitor leve: desenha a barra, os ícones da bandeja e os avisos.</summary>
+    private static readonly bool DesenhaBarra = true;
+#else
+    /// <summary>No Power Tuning a barra é do monitor leve: aqui só se lê para a tela Monitor.</summary>
+    private static readonly bool DesenhaBarra = false;
+#endif
+
     public static ConfigMonitor Config { get; private set; } = new();
 
     /// <summary>Leituras atuais (null antes de iniciar). Lidas pela tela Monitor.</summary>
@@ -26,10 +38,7 @@ public static class MonitorBarra
     /// <summary>Depois de cada leitura (na thread da interface).</summary>
     public static event Action? Leu;
 
-    /// <summary>A barra está ligada: o app continua rodando mesmo sem a janela aberta.</summary>
-    public static bool MantemAppAberto => Config.Ligado;
-
-    /// <summary>Definidos pelo App: abrir a janela principal e fechar o app inteiro (itens do menu).</summary>
+    /// <summary>Definidos pelo monitor leve: abrir o Power Tuning e fechar o monitor (itens do menu).</summary>
     public static Action? AbrirPowerTuning { get; set; }
     public static Action? SairDoApp { get; set; }
 
@@ -87,10 +96,33 @@ public static class MonitorBarra
         Atualizar(true);
     }
 
+    /// <summary>
+    /// Relê as opções do monitor.json (o Power Tuning gravou outras). No monitor leve é chamado quando o
+    /// Power Tuning toca o sinal "recarregar"; no Power Tuning, quando a tela Monitor abre (as opções
+    /// podem ter mudado pelo menu da barra). Se o arquivo estiver no meio de uma gravação, fica com as atuais.
+    /// </summary>
+    public static void Recarregar()
+    {
+        if (ConfigMonitor.TentarCarregar() is not { } nova) return;
+        Config = nova;
+        // A temperatura da CPU pode ter sido ligada agora (o PawnIO foi instalado pelo Power Tuning)
+        if (DesenhaBarra && PawnIO.Estado != EstadoPawnIO.Ok && (Config.Mascara & (1u << (int)Medida.CpuTemp)) != 0 && PawnIO.DriverInstalado())
+        {
+            PawnIO.Iniciar();
+            Leituras?.Remontar();
+        }
+        Leituras?.DefinirMascara(Config.Mascara);
+        foreach (var b in Barras) b.EsquecerPosicao();
+        Acordar.Set();
+        AtualizarEstado();
+        Atualizar(true);
+        if (DesenhaBarra && !Config.Ligado) SairDoApp?.Invoke(); // desligado pela tela Monitor
+    }
+
     /// <summary>Liga ou desliga a leitura e a janela de mensagens conforme a barra e a tela Monitor.</summary>
     private static void AtualizarEstado()
     {
-        var precisa = Config.Ligado || _visualizacoes > 0;
+        var precisa = DesenhaBarra ? Config.Ligado : _visualizacoes > 0;
         if (precisa && _thread == null) Comecar();
         else if (!precisa && _thread != null) Parar();
         else Atualizar(true);
@@ -141,7 +173,7 @@ public static class MonitorBarra
                 try
                 {
                     sensores.Ler();
-                    if (Config.Ligado && Config.Modo == ModoMonitor.Barra && volta++ % (Config.IntervaloMs < 2000 ? 2u : 1u) == 0)
+                    if (DesenhaBarra && Config.Ligado && Config.Modo == ModoMonitor.Barra && volta++ % (Config.IntervaloMs < 2000 ? 2u : 1u) == 0)
                         VarreduraBarras.Varrer();
                 }
                 catch (Exception ex) { Log.Erro($"Monitor: leitura: {ex.Message}"); }
@@ -150,6 +182,7 @@ public static class MonitorBarra
             }
             Acordar.WaitOne(_pausado ? Timeout.Infinite : Config.IntervaloMs);
         }
+        VarreduraBarras.Liberar();
     }
 
     // ---------- janela de mensagens ----------
@@ -182,11 +215,13 @@ public static class MonitorBarra
 
         // As baterias leem em outra thread: avisam a janela por mensagem, e a janela redesenha
         Baterias.Mudou += () => PostMessage(_janela, WmLeitura, 0, IntPtr.Zero);
-        Baterias.Avisar = (titulo, texto) =>
-        {
-            _avisoPendente = (titulo, texto);
-            PostMessage(_janela, WmAviso, 0, IntPtr.Zero);
-        };
+        // O balão de bateria fraca é só do monitor leve (senão, com a tela Monitor aberta, apareceria duas vezes)
+        if (DesenhaBarra)
+            Baterias.Avisar = (titulo, texto) =>
+            {
+                _avisoPendente = (titulo, texto);
+                PostMessage(_janela, WmAviso, 0, IntPtr.Zero);
+            };
     }
 
     private static IntPtr TratarMensagem(IntPtr janela, int msg, IntPtr wp, IntPtr lp)
@@ -263,6 +298,7 @@ public static class MonitorBarra
     /// <summary>Como o TraySense: na primeira leitura, oferece ligar a temperatura da CPU uma vez e devolve memória.</summary>
     private static void PrimeiraLeitura()
     {
+        if (!DesenhaBarra) return;
         if (Config.Ligado && Leituras is { } s && s.Ligada(Medida.CpuTemp) && !s.Ok(Medida.CpuTemp) &&
             PawnIO.Estado is not (EstadoPawnIO.Ok or EstadoPawnIO.NaoSuportado) && !Config.PerguntouTempCpu)
         {
@@ -270,7 +306,8 @@ public static class MonitorBarra
             Config.Salvar();
             _ = LigarTemperaturaCpuAsync(perguntar: true);
         }
-        if (!JanelaAberta) SetProcessWorkingSetSize(GetCurrentProcess(), -1, -1);
+        // Devolve ao Windows a memória usada só na partida (o .NET carregando, a primeira leitura)
+        SetProcessWorkingSetSize(GetCurrentProcess(), -1, -1);
     }
 
     private static void LerAmbiente()
@@ -285,7 +322,7 @@ public static class MonitorBarra
 
     private static void Atualizar(bool forcar)
     {
-        if (_janela == IntPtr.Zero) return;
+        if (_janela == IntPtr.Zero || !DesenhaBarra) return;
         AtualizarIconesBandeja(forcar);
         if (!Config.Ligado || Config.Modo != ModoMonitor.Barra) { DestruirBarras(); return; }
 
@@ -668,10 +705,9 @@ public static class MonitorBarra
             AppendMenu(intervalos, MF_STRING | (Config.IntervaloMs == 2000 ? MF_CHECKED : 0), 201, "2 segundos");
             AppendMenu(intervalos, MF_STRING | (Config.IntervaloMs == 5000 ? MF_CHECKED : 0), 202, "5 segundos (menor consumo)");
             AppendMenu(menu, MF_POPUP, intervalos, "Atualizar a cada");
-            AppendMenu(menu, MF_STRING | (InicioAutomatico.Ligado ? MF_CHECKED : 0), 300, "Iniciar com o Windows");
             AppendMenu(menu, MF_SEPARATOR, 0, null);
-            AppendMenu(menu, MF_STRING, 398, "Esconder da barra de tarefas");
-            AppendMenu(menu, MF_STRING, 399, "Sair do Power Tuning");
+            AppendMenu(menu, MF_STRING, 399, "Fechar até o próximo logon");
+            AppendMenu(menu, MF_STRING, 398, "Desligar o monitor (não abre mais com o Windows)");
 
             GetCursorPos(out var p);
             SetForegroundWindow(_janela);
@@ -695,7 +731,6 @@ public static class MonitorBarra
                 Config.IntervaloMs = cmd switch { 200 => 1000, 201 => 2000, _ => 5000 };
                 Aplicar();
                 break;
-            case 300: _ = InicioAutomatico.AlternarAsync(); break;
             case 310:
                 Config.Modo = Config.Modo == ModoMonitor.Barra ? ModoMonitor.Bandeja : ModoMonitor.Barra;
                 Aplicar();
@@ -709,9 +744,12 @@ public static class MonitorBarra
                 Aplicar();
                 break;
             case 398:
+                // A tarefa do logon continua, mas abre, vê "desligado" e fecha na hora; o Power Tuning apaga a tarefa
+                // na próxima vez que abrir (MonitorLeve.ConferirAsync)
                 Config.Ligado = false;
-                Aplicar();
-                if (!JanelaAberta) SairDoApp?.Invoke();
+                Config.Salvar();
+                Log.Info("Monitor: desligado pelo menu da barra.");
+                SairDoApp?.Invoke();
                 break;
             case 399: SairDoApp?.Invoke(); break;
             case 500: AbrirPowerTuning?.Invoke(); break;
@@ -725,7 +763,4 @@ public static class MonitorBarra
             case 701: Baterias.LerAgora(); break;
         }
     }
-
-    /// <summary>O App informa se a janela principal está aberta (sem janela, sair do monitor fecha o app).</summary>
-    public static bool JanelaAberta { get; set; }
 }

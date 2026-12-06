@@ -188,7 +188,10 @@ public static class PawnIO
         }
 
         Log.Info("PawnIO 2.2.0 instalado (SHA-256 conferido).");
+#if !MONITOR_LEVE
+        // O atendimento só existe na janela do Power Tuning (o monitor leve não tem atendimento aberto)
         Atendimento.Registrar("Instalou o driver PawnIO (sensor de temperatura da CPU)");
+#endif
         Iniciar();
         return (true, "Temperatura da CPU ligada.");
     }

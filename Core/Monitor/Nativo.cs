@@ -254,7 +254,7 @@ internal static class Nativo
 
     /// <summary>
     /// Modo de eficiência (EcoQoS) do Windows 11: o processo roda nos núcleos econômicos e em
-    /// frequência baixa. Ligado só quando o app está em segundo plano, sem janela aberta.
+    /// frequência baixa. O monitor leve liga ao abrir (ele não tem janela).
     /// </summary>
     public static void ModoEficiencia(bool ligar)
     {

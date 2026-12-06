@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Windows.Automation;
 using static PowerTuning.Core.Nativo;
 
 namespace PowerTuning.Core;
@@ -197,7 +196,15 @@ internal static class VarreduraBarras
     private static readonly object Trava = new();
     private static List<Leitura> _ultima = [];
 
-    private static CacheRequest? _cache;
+    // Criada na primeira varredura, na thread de leitura (objeto COM: fica na thread que o criou)
+    private static AutomacaoUia? _uia;
+
+    /// <summary>Solta a UI Automation. Chamado pela thread de leitura quando ela termina.</summary>
+    public static void Liberar()
+    {
+        _uia?.Dispose();
+        _uia = null;
+    }
 
     public static bool Resultado(IntPtr barra, out int bandejaEsq, out int appsDir)
     {
@@ -221,7 +228,7 @@ internal static class VarreduraBarras
                 if (VarrerUma(barra, barra == principal, out var bandejaEsq, out var appsDir))
                     novas.Add(new Leitura(barra, bandejaEsq, appsDir));
             }
-            catch (Exception ex) when (ex is ElementNotAvailableException or COMException or InvalidOperationException)
+            catch (COMException)
             {
                 // A barra de tarefas pode mudar no meio da varredura (app abrindo/fechando): tenta na próxima volta
             }
@@ -236,27 +243,16 @@ internal static class VarreduraBarras
             FindWindowEx(barra, IntPtr.Zero, "Windows.UI.Composition.DesktopWindowContentBridge", null) == IntPtr.Zero)
             return false; // não é a barra de tarefas nova (XAML) do Windows 11
 
-        if (_cache == null)
-        {
-            _cache = new CacheRequest { AutomationElementMode = AutomationElementMode.None, TreeScope = TreeScope.Element };
-            _cache.Add(AutomationElement.ClassNameProperty);
-            _cache.Add(AutomationElement.BoundingRectangleProperty);
-            _cache.Add(AutomationElement.IsOffscreenProperty);
-        }
-
-        var raiz = AutomationElement.FromHandle(barra);
-        AutomationElementCollection itens;
-        using (_cache.Activate()) itens = raiz.FindAll(TreeScope.Descendants, Condition.TrueCondition);
+        _uia ??= AutomacaoUia.Criar();
+        if (_uia == null) return false;
 
         var larguraBarra = tr.Right - tr.Left;
-        var caixas = new List<(System.Windows.Rect R, bool App)>();
-        foreach (AutomationElement e in itens)
+        var caixas = new List<(AutomacaoUia.Caixa R, bool App)>();
+        foreach (var r in _uia.Descendentes(barra))
         {
-            var classe = e.GetCachedPropertyValue(AutomationElement.ClassNameProperty) as string ?? "";
-            var r = (System.Windows.Rect)e.GetCachedPropertyValue(AutomationElement.BoundingRectangleProperty);
-            var foraDaTela = (bool)e.GetCachedPropertyValue(AutomationElement.IsOffscreenProperty);
-            if (foraDaTela || r.IsEmpty || r.Width <= 0 || r.Height <= 0 || r.Width >= larguraBarra / 3.0 ||
-                r.Top >= tr.Bottom || r.Bottom <= tr.Top || classe == BarraTarefas.ClasseJanela)
+            var classe = r.Classe;
+            if (r.ForaDaTela || r.Largura <= 0 || r.Altura <= 0 || r.Largura >= larguraBarra / 3.0 ||
+                r.Topo >= tr.Bottom || r.Baixo <= tr.Top || classe == BarraTarefas.ClasseJanela)
                 continue;
             var app = classe.StartsWith("Taskbar.", StringComparison.Ordinal) || classe.StartsWith("StartButton", StringComparison.Ordinal) ||
                       classe.StartsWith("SearchBox", StringComparison.Ordinal);
@@ -266,9 +262,9 @@ internal static class VarreduraBarras
         int dirApps = tr.Left, esqBandeja = tr.Right;
         var temApps = false;
         foreach (var (r, app) in caixas)
-            if (app && r.Right > dirApps) { dirApps = (int)r.Right; temApps = true; }
+            if (app && r.Direita > dirApps) { dirApps = r.Direita; temApps = true; }
         foreach (var (r, app) in caixas)
-            if (!app && r.Left >= dirApps && r.Left < esqBandeja) esqBandeja = (int)r.Left;
+            if (!app && r.Esquerda >= dirApps && r.Esquerda < esqBandeja) esqBandeja = r.Esquerda;
         var area = FindWindowEx(barra, IntPtr.Zero, "TrayNotifyWnd", null);
         if (area != IntPtr.Zero && GetWindowRect(area, out var nr) && nr.Right > nr.Left && nr.Left < esqBandeja) esqBandeja = nr.Left;
         if ((principal && !temApps) || esqBandeja <= dirApps) return false;

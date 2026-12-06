@@ -15,7 +15,7 @@
     <AssemblyName>PowerTuning</AssemblyName>
     <Product>Power Tuning</Product>
     <RootNamespace>PowerTuning</RootNamespace>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <PlatformTarget>x64</PlatformTarget>
 
     <!-- O manifest pede permissão de administrador ao abrir (o "escudo" do UAC) -->
@@ -61,6 +61,31 @@
   <ItemGroup>
     <Using Include="System.IO" />
   </ItemGroup>
+
+  <!--
+    Monitor leve (v0.12): o programa pequeno que desenha a barra (pasta MonitorLeve, projeto próprio).
+    1. A pasta MonitorLeve NÃO entra na compilação deste projeto (o padrão do .NET pegaria todos os .cs das subpastas).
+    2. Antes de compilar o Power Tuning, o monitor leve é publicado em obj\monitorleve (só quando algum arquivo
+       dele mudou: Inputs/Outputs) e vai DENTRO do PowerTuning.exe como recurso. Ao ligar a barra, o Power Tuning
+       tira ele de dentro de si e grava em Arquivos de Programas. Assim continua sendo um .exe só para levar ao cliente.
+  -->
+  <PropertyGroup>
+    <MonitorLeveSaida>$(MSBuildProjectDirectory)\obj\monitorleve\</MonitorLeveSaida>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="MonitorLeve\**" />
+    <None Remove="MonitorLeve\**" />
+    <EmbeddedResource Remove="MonitorLeve\**" />
+    <Page Remove="MonitorLeve\**" />
+    <MonitorLeveFontes Include="MonitorLeve\*.cs;MonitorLeve\*.csproj;MonitorLeve\app.manifest;Core\Monitor\*.cs;Core\Log.cs;Core\Formato.cs;Assets\icone.ico" />
+    <EmbeddedResource Include="$(MonitorLeveSaida)PowerTuningMonitor.exe" LogicalName="PowerTuning.MonitorLeve.exe" Visible="false" />
+  </ItemGroup>
+  <Target Name="PublicarMonitorLeve" BeforeTargets="PrepareForBuild" Inputs="@(MonitorLeveFontes)" Outputs="$(MonitorLeveSaida)PowerTuningMonitor.exe">
+    <Message Importance="high" Text="Publicando o monitor leve (PowerTuningMonitor.exe)..." />
+    <!-- Restore separado (propriedade a mais = avaliação nova do projeto), depois o Publish em Release -->
+    <MSBuild Projects="MonitorLeve\PowerTuningMonitor.csproj" Targets="Restore" Properties="Configuration=Release;_RestaurarMonitorLeve=1" />
+    <MSBuild Projects="MonitorLeve\PowerTuningMonitor.csproj" Targets="Publish" Properties="Configuration=Release;PublishDir=$(MonitorLeveSaida)" />
+  </Target>
 
   <!-- Bibliotecas extras baixadas do NuGet (o "loja de pacotes" do .NET) -->
   <ItemGroup>

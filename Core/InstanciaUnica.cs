@@ -17,8 +17,8 @@ public sealed class PedidoAbrir
 }
 
 /// <summary>
-/// Garante um Power Tuning só. Com o monitor, o app pode ficar rodando sem janela; abrir o atalho de novo
-/// então só pede para a cópia que já está aberta mostrar a janela (e passa os argumentos para ela).
+/// Garante um Power Tuning só: abrir o atalho de novo só pede para a cópia que já está aberta mostrar a
+/// janela (e passa os argumentos para ela). O monitor leve é outro programa e tem a trava dele (SinaisMonitor).
 /// Se a cópia aberta for de outra versão (você gerou um .exe novo), ela é fechada e a nova assume.
 ///
 /// Conceitos: Mutex com nome = "trava" que o Windows enxerga entre processos; EventWaitHandle com nome
@@ -67,8 +67,8 @@ public static class InstanciaUnica
             return false;
         }
 
-        // Aberta pelo logon (segundo plano) com o app já rodando: não há nada a pedir
-        if (!argumentos.Contains(InicioAutomatico.Argumento))
+        // Aberta pela tarefa antiga do logon (v0.10/0.11) com o app já rodando: não há nada a pedir
+        if (!argumentos.Contains(MonitorLeve.ArgumentoAntigo))
         {
             ArquivoJson.Gravar(ArquivoPedido, new PedidoAbrir { Argumentos = argumentos });
             _abrir.Set();

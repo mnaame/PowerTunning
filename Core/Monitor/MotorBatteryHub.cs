@@ -155,7 +155,7 @@ public static class MotorBatteryHub
                 return null;
             }
             var json = await saida;
-            return JsonSerializer.Deserialize<List<LeituraBateria>>(json) ?? [];
+            return JsonSerializer.Deserialize(json, JsonMonitor.Default.ListLeituraBateria) ?? [];
         }
         catch (Exception ex) when (ex is JsonException or System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {

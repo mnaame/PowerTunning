@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Monitor leve da barra de tarefas (v0.12). É um programa SEPARADO do Power Tuning:
+    só a barra com CPU, RAM, GPU, temperaturas e baterias, sem a interface WPF.
+    É ele que abre no logon. O Power Tuning (a janela) só configura.
+
+    Por que separado: o WPF e a interface carregam ~230 MB de memória. Sem eles, a barra cabe em poucos MB.
+    O código da barra NÃO é copiado: os arquivos de ..\Core\Monitor entram aqui como "link"
+    (os dois projetos compilam os mesmos arquivos).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PowerTuningMonitor</AssemblyName>
+    <Product>Power Tuning - monitor</Product>
+    <RootNamespace>PowerTuning</RootNamespace>
+    <Version>0.12.0</Version>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Assets\icone.ico</ApplicationIcon>
+    <!-- Este projeto compila a barra sem WPF: o código compartilhado usa isto para pular o que é só da janela -->
+    <DefineConstants>$(DefineConstants);MONITOR_LEVE</DefineConstants>
+
+    <!--
+      Publicação: um .exe só, com o .NET dentro (o PC do cliente não precisa ter o .NET instalado),
+      "aparado" (trimming: tira do .NET tudo o que o monitor não usa) e comprimido.
+    -->
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+
+    <!--
+      Economia de memória do .NET:
+      - coletor de lixo "estação de trabalho" sem a thread de coleta em segundo plano;
+      - sem o PGO dinâmico (otimizações que gastam memória para acelerar código que roda muito; a barra roda pouco);
+      - mensagens de erro do .NET sem os textos completos (só a chave), que ficam fora do .exe.
+    -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <!-- O código da barra, compartilhado com o Power Tuning -->
+  <ItemGroup>
+    <Compile Include="..\Core\Monitor\*.cs" Exclude="..\Core\Monitor\MonitorLeve.cs" LinkBase="Compartilhado\Monitor" />
+    <Compile Include="..\Core\Log.cs" LinkBase="Compartilhado" />
+    <Compile Include="..\Core\Formato.cs" LinkBase="Compartilhado" />
+  </ItemGroup>
+
+  <!-- Os módulos assinados do PawnIO (sensor da CPU), com o mesmo nome que o Power Tuning usa -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Assets\PawnIO\IntelMSR.bin" LogicalName="PowerTuning.Assets.PawnIO.IntelMSR.bin" />
+    <EmbeddedResource Include="..\Assets\PawnIO\AMDFamily17.bin" LogicalName="PowerTuning.Assets.PawnIO.AMDFamily17.bin" />
+  </ItemGroup>
+
+</Project>

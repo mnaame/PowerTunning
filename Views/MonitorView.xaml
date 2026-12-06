@@ -12,7 +12,7 @@
         <StackPanel>
             <TextBlock Text="Monitor" Style="{StaticResource Titulo}" />
             <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,4,0,12" TextWrapping="Wrap"
-                       Text="CPU, RAM, GPU e temperaturas na barra de tarefas, ao lado do relógio, atualizados a cada poucos segundos. A barra continua funcionando com a janela do Power Tuning fechada. Botão direito na barra = opções; botão esquerdo = Gerenciador de Tarefas." />
+                       Text="CPU, RAM, GPU e temperaturas na barra de tarefas, ao lado do relógio, atualizados a cada poucos segundos. Quem desenha a barra é um programa pequeno à parte (o monitor leve), que abre sozinho com o Windows e continua com o Power Tuning fechado. Botão direito na barra = opções; botão esquerdo = Gerenciador de Tarefas." />
 
             <!-- Liga/desliga -->
             <Border Style="{StaticResource Cartao}">
@@ -22,6 +22,7 @@
                     <StackPanel>
                         <TextBlock Text="Mostrar na barra de tarefas" Style="{StaticResource ValorCartao}" />
                         <TextBlock x:Name="TxtSituacao" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock x:Name="TxtMonitorLeve" Style="{StaticResource TextoSecundario}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -188,14 +189,6 @@
                             <ui:Button Content="Original" Icon="{ui:SymbolIcon ArrowReset24}" Tag="0" Click="Mover_Click" />
                         </WrapPanel>
 
-                        <DockPanel Margin="0,14,0,0">
-                            <ui:ToggleSwitch x:Name="ChaveInicio" DockPanel.Dock="Right" Checked="ChaveInicio_Mudou" Unchecked="ChaveInicio_Mudou" />
-                            <StackPanel>
-                                <TextBlock Text="Iniciar com o Windows" FontWeight="SemiBold" />
-                                <TextBlock Style="{StaticResource TextoSecundario}" FontSize="11" TextWrapping="Wrap"
-                                           Text="Abre só a barra ao entrar no Windows, como administrador (o sensor da CPU precisa). Usa uma cópia do app em Arquivos de Programas." />
-                            </StackPanel>
-                        </DockPanel>
                     </StackPanel>
                 </Grid>
             </Border>
