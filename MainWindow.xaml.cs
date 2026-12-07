@@ -82,6 +82,7 @@ public partial class MainWindow : FluentWindow
             "Rede" => typeof(RedeView),
             "Atendimento" => typeof(AtendimentoView),
             "Monitor" => typeof(MonitorView),
+            "Jogos" => typeof(JogosView),
             _ => null,
         };
         if (tela != null) IrPara(tela);

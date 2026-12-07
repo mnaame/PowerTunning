@@ -41,6 +41,7 @@ public static class ResumoAtendimento
         ("Programas", ["Removeu o app", "Desinstalou o programa", "Pacotes:", "Kit pós-formatação", "Restaurou as sobras"]),
         ("Inicialização", ["Inicialização:"]),
         ("Otimizações do Windows", ["Ligou o ajuste", "Desligou o ajuste", "Windows Update:", "Desfez um ajuste"]),
+        ("Jogos", ["Jogos:"]),
         ("Reparos", ["Reparo:"]),
         ("Rede", ["Rede:"]),
         ("Serviços e processos", ["Serviço ", "Finalizou o processo"]),
@@ -75,7 +76,7 @@ public static class ResumoAtendimento
     /// </summary>
     public static string Curto(string texto)
     {
-        foreach (var prefixo in new[] { Atendimento.PrefixoManual, "Limpeza: ", "Inicialização: ", "Reparo: ", "Rede: ", "Pacotes: ", "Kit pós-formatação: " })
+        foreach (var prefixo in new[] { Atendimento.PrefixoManual, "Limpeza: ", "Inicialização: ", "Reparo: ", "Rede: ", "Jogos: ", "Pacotes: ", "Kit pós-formatação: " })
             if (texto.StartsWith(prefixo, StringComparison.Ordinal)) return texto[prefixo.Length..];
 
         if (texto.StartsWith("Ligou o ajuste ", StringComparison.Ordinal)) return texto["Ligou o ajuste ".Length..].Trim('"');

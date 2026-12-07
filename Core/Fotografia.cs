@@ -67,6 +67,11 @@ public class Fotografia
     public double DiscoLeituraMBs { get; set; }
     public double DiscoGravacaoMBs { get; set; }
 
+    // Processador sob carga (3 s com todos os núcleos ocupados) e o plano de energia na hora.
+    // 0 / vazio = não medido (fotografias antigas). Mostra o efeito do plano de energia no clock.
+    public double ClockCargaGhz { get; set; }
+    public string PlanoEnergia { get; set; } = "";
+
     // Hardware (tela Hardware): só o que merece atenção, como "Título: detalhe com o conselho".
     // Fotografias antigas, sem este campo, leem como lista vazia.
     public List<string> HardwareAtencao { get; set; } = [];
@@ -147,6 +152,17 @@ public class Fotografia
         catch (Exception ex)
         {
             Log.Erro($"Fotografia (segurança): {ex.Message}");
+        }
+
+        progresso?.Report("Medindo o processador sob carga (3 segundos)...");
+        try
+        {
+            f.PlanoEnergia = await ClockCpu.PlanoDeEnergiaAsync();
+            f.ClockCargaGhz = await ClockCpu.MedirSobCargaAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Erro($"Fotografia (clock da CPU): {ex.Message}");
         }
 
         progresso?.Report("Medindo a velocidade do disco C: (256 MB)...");

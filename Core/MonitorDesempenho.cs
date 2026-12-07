@@ -4,7 +4,8 @@ using System.Net.NetworkInformation;
 namespace PowerTuning.Core;
 
 /// <summary>Uma leitura do monitor: CPU, RAM e disco em %, rede em bytes por segundo.</summary>
-public record LeituraDesempenho(double Cpu, uint Ram, ulong RamEmUso, double Disco, double EnvioPorSegundo, double RecebidoPorSegundo);
+public record LeituraDesempenho(double Cpu, uint Ram, ulong RamEmUso, double Disco, double EnvioPorSegundo, double RecebidoPorSegundo,
+    double ClockGhz);
 
 /// <summary>
 /// Lê o uso de CPU, RAM, disco e rede, para os gráficos ao vivo do Início.
@@ -19,6 +20,8 @@ public sealed class MonitorDesempenho
     private readonly ManagementObjectSearcher _buscaDisco = new(
         "SELECT PercentIdleTime FROM Win32_PerfFormattedData_PerfDisk_PhysicalDisk WHERE Name = '_Total'");
 
+    private readonly ManagementObjectSearcher _buscaClock = new(ClockCpu.Consulta);
+
     private long _enviadoAnterior, _recebidoAnterior;
     private DateTime _horaAnterior;
 
@@ -27,7 +30,7 @@ public sealed class MonitorDesempenho
     {
         var (_, emUso, ram) = SistemaInfo.Memoria();
         var (envio, recebido) = LerRede();
-        return new LeituraDesempenho(SistemaInfo.UsoCpu(), ram, emUso, LerDisco(), envio, recebido);
+        return new LeituraDesempenho(SistemaInfo.UsoCpu(), ram, emUso, LerDisco(), envio, recebido, ClockCpu.LerGhz(_buscaClock));
     }
 
     /// <summary>Tempo ativo do disco (o mesmo número do Gerenciador de Tarefas) = 100% - tempo ocioso.</summary>

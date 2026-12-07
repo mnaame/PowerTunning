@@ -237,6 +237,42 @@ public static class Usabilidade
                 Dword(HKCU, Avancado, "TaskbarAnimations", 1),
             ],
         },
+        // O mesmo que "Ajustar para obter um melhor desempenho" em Opções de desempenho, mas mantendo
+        // as duas caixas que fazem falta: fontes suavizadas (FontSmoothing) e miniaturas (IconsOnly),
+        // que por isso NÃO aparecem aqui. Minimizar e barra de tarefas ficam no ajuste acima, para
+        // os dois não gravarem os mesmos valores (o backup de um desfaria o outro).
+        new Ajuste
+        {
+            Id = "IntEfeitosVisuais",
+            Categoria = "Interface",
+            Risco = Risco.Visual,
+            Icone = "DesignIdeas20",
+            Nome = "Efeitos visuais no modo desempenho (mantendo fontes e miniaturas)",
+            Descricao = "Desliga sombras, esmaecimentos, menus animados, o arrastar com conteúdo e a espiada da área de trabalho, como a opção " +
+                        "\"Ajustar para obter um melhor desempenho\" do Windows, mas deixa as fontes suavizadas e as miniaturas das fotos. " +
+                        "Faz diferença em PC sem placa de vídeo ou com pouca memória; em PC bom, quase não muda nada.",
+            Aviso = "Parte dos efeitos só some depois de sair e entrar de novo na conta do Windows.",
+            ReiniciaExplorer = true,
+            Ligar =
+            [
+                Dword(HKCU, Explorer + @"\VisualEffects", "VisualFXSetting", 3),   // 3 = "Personalizar"
+                // Máscara de bits do Windows: menus e listas animados, esmaecimento, sombra do cursor
+                Binario(HKCU, @"Control Panel\Desktop", "UserPreferencesMask", "9012038010000000"),
+                Texto(HKCU, @"Control Panel\Desktop", "DragFullWindows", "0"),
+                Dword(HKCU, Avancado, "ListviewAlphaSelect", 0),
+                Dword(HKCU, Avancado, "ListviewShadow", 0),
+                Dword(HKCU, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 0),
+            ],
+            Desligar =
+            [
+                Dword(HKCU, Explorer + @"\VisualEffects", "VisualFXSetting", 0),   // 0 = "Deixar o Windows escolher"
+                Binario(HKCU, @"Control Panel\Desktop", "UserPreferencesMask", "9E1E078012000000"),
+                Texto(HKCU, @"Control Panel\Desktop", "DragFullWindows", "1"),
+                Dword(HKCU, Avancado, "ListviewAlphaSelect", 1),
+                Dword(HKCU, Avancado, "ListviewShadow", 1),
+                Dword(HKCU, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 1),
+            ],
+        },
         new Ajuste
         {
             Id = "IntModoCompacto",

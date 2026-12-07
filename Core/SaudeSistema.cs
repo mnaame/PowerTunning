@@ -35,6 +35,7 @@ public static class SaudeSistema
         Tentar(lista, "tempo sem reiniciar", TempoSemReiniciar);
         Tentar(lista, "memória virtual", MemoriaVirtual);
         Tentar(lista, "TRIM", Trim);
+        Tentar(lista, "otimização agendada", OtimizacaoAgendada);
         Tentar(lista, "espaço em disco", EspacoEmDisco);
         return lista;
     }
@@ -373,6 +374,52 @@ public static class SaudeSistema
     {
         using var busca = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT MediaType FROM MSFT_PhysicalDisk");
         return busca.Get().Cast<ManagementBaseObject>().Any(d => Convert.ToInt32(d["MediaType"]) == 4); // 4 = SSD
+    }
+
+    // ---------- Otimização agendada das unidades ----------
+
+    /// <summary>
+    /// A tarefa "ScheduledDefrag" do Agendador é quem faz, toda semana, o TRIM do SSD e a desfragmentação
+    /// do HD. "Otimizadores" costumam desativá-la, e o SSD vai perdendo velocidade de gravação sem ninguém notar.
+    /// </summary>
+    private static IEnumerable<Diagnostico> OtimizacaoAgendada()
+    {
+        if (!TarefaDesativada(@"\Microsoft\Windows\Defrag", "ScheduledDefrag")) yield break;
+
+        yield return new("Otimização de unidades", "Otimização automática das unidades desligada", Situacao.Atencao,
+            "A tarefa do Windows que faz o TRIM do SSD (e desfragmenta o HD) toda semana está desativada, coisa comum depois de " +
+            "programas \"otimizadores\". Rode \"Otimizar unidade C: agora\" na tela Reparo e religue o agendamento em " +
+            "Otimizar unidades > Alterar configurações > Executar de acordo com um agendamento.",
+            Link: "dfrgui.exe", TextoLink: "Otimizar unidades");
+    }
+
+    /// <summary>
+    /// Lê se uma tarefa agendada está desativada pela API COM do Agendador (a mesma do taskschd.msc).
+    /// O "schtasks /query" serviria, mas a saída dele muda com o idioma ("Desabilitado"/"Disabled").
+    /// "dynamic" deixa chamar os métodos do objeto COM pelo nome, sem gerar uma biblioteca de tipos.
+    /// </summary>
+    private static bool TarefaDesativada(string pasta, string nome)
+    {
+        var tipo = Type.GetTypeFromProgID("Schedule.Service");
+        if (tipo == null) return false;
+
+        dynamic? servico = null;
+        try
+        {
+            servico = Activator.CreateInstance(tipo)!;
+            servico.Connect();
+            dynamic tarefa = servico.GetFolder(pasta).GetTask(nome);
+            return !(bool)tarefa.Enabled;
+        }
+        // Tarefa que não existe (Windows modificado ou versão sem ela): nada a apontar
+        catch (Exception ex) when (ex is COMException or FileNotFoundException or DirectoryNotFoundException)
+        {
+            return false;
+        }
+        finally
+        {
+            if (servico != null) Marshal.FinalReleaseComObject(servico);
+        }
     }
 
     // ---------- Espaço em disco ----------

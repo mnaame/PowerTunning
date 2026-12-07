@@ -46,6 +46,17 @@ public static class Comparacao
         linhas.Add(Numero("Itens de segurança OK", antes.SegurancaOk, depois.SegurancaOk,
             v => $"{v:0} de {depois.SegurancaTotal}", menorMelhor: false));
 
+        // Clock sob carga: só quando foi medido nas duas fotografias (as de versões antigas não têm)
+        if (antes.ClockCargaGhz > 0 && depois.ClockCargaGhz > 0)
+        {
+            var plano = antes.PlanoEnergia.Length > 0 && depois.PlanoEnergia.Length > 0 && antes.PlanoEnergia != depois.PlanoEnergia
+                ? $"Plano de energia: {antes.PlanoEnergia} → {depois.PlanoEnergia}. "
+                : "";
+            linhas.Add(Numero("Clock do processador sob carga", antes.ClockCargaGhz, depois.ClockCargaGhz, v => $"{v:0.0} GHz",
+                menorMelhor: false, emPercentual: true,
+                nota: plano + "Varia alguns por cento com a temperatura. Em notebook, compare sempre na tomada."));
+        }
+
         // Velocidade do disco: só quando foi medida nas duas fotografias
         if (antes.DiscoLeituraMBs > 0 && depois.DiscoLeituraMBs > 0)
             linhas.Add(Numero("Leitura do disco C:", antes.DiscoLeituraMBs, depois.DiscoLeituraMBs, v => $"{v:0} MB/s",

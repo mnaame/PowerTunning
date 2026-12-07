@@ -74,6 +74,8 @@
                                        Icon="{ui:SymbolIcon ArrowSyncCircle24}" />
                 <ui:NavigationViewItem Content="Otimizar" TargetPageType="{x:Type views:OtimizarPagina}"
                                        Icon="{ui:SymbolIcon Rocket24}" />
+                <ui:NavigationViewItem Content="Jogos" TargetPageType="{x:Type views:JogosView}"
+                                       Icon="{ui:SymbolIcon Games24}" />
                 <ui:NavigationViewItem Content="Serviços" TargetPageType="{x:Type views:ServicosView}"
                                        Icon="{ui:SymbolIcon WrenchScrewdriver24}" />
                 <ui:NavigationViewItem Content="Processos" TargetPageType="{x:Type views:ProcessosView}"

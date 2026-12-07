@@ -53,6 +53,9 @@ public partial class ReparoView : UserControl
             "dism-cleanup" => ("dism.exe", "/Online /Cleanup-Image /StartComponentCleanup", null),
             "sfc" => ("sfc.exe", "/scannow", Encoding.Unicode), // o SFC escreve em UTF-16
             "chkdsk" => ("chkdsk.exe", "C: /scan", null),
+            // /O = a otimização certa para cada tipo de disco (TRIM no SSD, desfragmentar no HD);
+            // /U mostra o andamento em %, que vira a barra de progresso; /V traz o relatório no fim
+            "otimizar" => ("defrag.exe", $"{UnidadeDoSistema()} /O /U /V", null),
             "reset-wu" => ("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " +
                                              Convert.ToBase64String(Encoding.Unicode.GetBytes(ScriptResetWu)), null),
             _ => ("", "", null),
@@ -167,6 +170,9 @@ public partial class ReparoView : UserControl
     }
 
     private void Cancelar_Click(object sender, RoutedEventArgs e) => _cancelamento?.Cancel();
+
+    /// <summary>"C:" (ou a letra em que o Windows está instalado).</summary>
+    private static string UnidadeDoSistema() => (Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\").TrimEnd('\\');
 
     private async void BackupFormatacao_Click(object sender, RoutedEventArgs e)
     {

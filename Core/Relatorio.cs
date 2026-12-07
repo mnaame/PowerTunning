@@ -299,6 +299,10 @@ public static class Relatorio
         if (Linha("Programas na inicialização") is { } ini)
             lista.Add(("Programas abrindo com o Windows", $"{ini.Antes} → {ini.Depois}", $"{ini.Variacao} programas"));
 
+        // Só vira destaque com 10% ou mais: abaixo disso é a variação normal de temperatura e turbo
+        if (Linha("Clock do processador sob carga") is { } clock && depois.ClockCargaGhz >= antes.ClockCargaGhz * 1.10)
+            lista.Add(("Processador mais rápido sob carga", $"{clock.Antes} → {clock.Depois}", $"{clock.Variacao} de clock"));
+
         if (Linha("Pontuação de otimização") is { } nota)
             lista.Add(("Pontuação de otimização", $"{nota.Antes} → {nota.Depois}", $"{nota.Variacao} · {depois.Classificacao}"));
 

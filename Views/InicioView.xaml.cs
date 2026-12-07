@@ -118,7 +118,10 @@ public partial class InicioView : UserControl
             var leitura = await Task.Run(_monitor.Ler);
 
             TxtCpuValor.Text = $"{leitura.Cpu:0}%";
-            TxtCpuDetalhe.Text = $"{Environment.ProcessorCount} threads · ligado há {SistemaInfo.TempoLigado()}";
+            // O clock vem primeiro: é a "Velocidade" do Gerenciador de Tarefas, que sobe com carga e com o plano certo
+            var clock = ClockCpu.Texto(leitura.ClockGhz);
+            TxtCpuDetalhe.Text = (clock.Length > 0 ? $"{clock} · " : "") +
+                                 $"{Environment.ProcessorCount} threads · ligado há {SistemaInfo.TempoLigado()}";
             GraficoCpu.Adicionar(leitura.Cpu);
 
             TxtRamValor.Text = $"{leitura.Ram}%";

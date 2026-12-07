@@ -70,10 +70,12 @@
                         <TextBlock Text="Arquivos e disco" FontWeight="SemiBold" FontSize="14" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource TextoSecundario}" Margin="0,0,0,10"
-                               Text="SFC compara os arquivos do sistema com os originais e corrige. CHKDSK procura erros no sistema de arquivos do C: sem desligar o PC (para corrigir, use &quot;CHKDSK completo no reinício&quot;)." />
+                               Text="SFC compara os arquivos do sistema com os originais e corrige. CHKDSK procura erros no sistema de arquivos do C: sem desligar o PC (para corrigir, use &quot;CHKDSK completo no reinício&quot;). Otimizar faz o TRIM no SSD (segundos) ou desfragmenta o HD (pode levar mais de uma hora; dá para cancelar)." />
                     <WrapPanel>
                         <ui:Button Appearance="Primary" Content="SFC /scannow" Tag="sfc" Click="Executar_Click" Margin="0,0,8,8" />
                         <ui:Button Content="CHKDSK C: (verificação online)" Tag="chkdsk" Click="Executar_Click" Margin="0,0,8,8" />
+                        <ui:Button Content="Otimizar unidade C: agora" Tag="otimizar" Click="Executar_Click" Margin="0,0,8,8"
+                                   ToolTip="O mesmo que o botão Otimizar da ferramenta Otimizar unidades do Windows: TRIM no SSD, desfragmentação no HD" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

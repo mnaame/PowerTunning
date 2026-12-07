@@ -29,7 +29,12 @@ public static class PontosDeAtencao
 
         Tentar("saúde do sistema", () => pontos.AddRange(SaudeSistema.Verificar()
             .Where(d => d.Situacao >= Situacao.Atencao)
-            .Select(d => new PontoAtencao(d.Titulo, d.Detalhe, d.Situacao, d.Area == "Espaço em disco" ? "Limpeza" : "Hardware"))));
+            .Select(d => new PontoAtencao(d.Titulo, d.Detalhe, d.Situacao, d.Area switch
+            {
+                "Espaço em disco" => "Limpeza",
+                "Otimização de unidades" => "Reparo",
+                _ => "Hardware",
+            }))));
 
         Tentar("inicialização", () =>
         {
