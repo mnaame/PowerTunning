@@ -94,6 +94,27 @@ public static class Usabilidade
         },
         new Ajuste
         {
+            // Duas chaves para o mesmo efeito: a opção da pasta (vale em qualquer edição) e a política
+            // "Desativar insights baseados em conta..." do gpedit, que a Microsoft documenta só para Pro ou superior
+            Id = "IntSemArquivosNuvem",
+            Categoria = "Interface",
+            Risco = Risco.Seguro,
+            Icone = "CloudOff20",
+            Nome = "Explorer sem arquivos da conta Microsoft",
+            Descricao = "O Início do Explorer deixa de buscar na nuvem os arquivos recentes e recomendados da conta Microsoft (Office.com, OneDrive). Os arquivos continuam na nuvem, só não aparecem ali.",
+            Ligar =
+            [
+                Dword(HKCU, Explorer, "ShowCloudFilesInQuickAccess", 0),
+                Dword(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableGraphRecentItems", 1),
+            ],
+            Desligar =
+            [
+                Dword(HKCU, Explorer, "ShowCloudFilesInQuickAccess", 1),
+                ApagarValor(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableGraphRecentItems"),
+            ],
+        },
+        new Ajuste
+        {
             Id = "IntAbrirEsteComputador",
             Categoria = "Interface",
             Risco = Risco.Visual,
